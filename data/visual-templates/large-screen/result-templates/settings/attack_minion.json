@@ -1,9 +1,9 @@
 {
   "log": true,
   "visual": false,
-  "sourceReadiness": "WAIT_UNTIL_READY",
+  "sourceReadiness": "WAIT_THEN_EXECUTE",
   "checkTarget": false,
-  "readinessTimeoutMillis": 1500,
+  "readinessTimeoutMillis": 2000,
   "targetTimeoutMillis": 1000,
   "logTimeoutMillis": 1000,
   "checkIdentity": false

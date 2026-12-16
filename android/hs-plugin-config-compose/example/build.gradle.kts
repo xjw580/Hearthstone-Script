@@ -23,7 +23,7 @@ android {
 }
 
 dependencies {
-    implementation("club.xiaojiawei.hs:hs-plugin-config-compose:v5.0.0-GA")
+    implementation("club.xiaojiawei.hs:hs-plugin-config-compose")
     implementation("androidx.activity:activity-compose:1.11.0")
     implementation("androidx.compose.foundation:foundation:1.9.0")
     implementation("androidx.compose.material3:material3:1.4.0")

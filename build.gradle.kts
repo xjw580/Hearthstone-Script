@@ -37,15 +37,21 @@ val sdkArtifacts = setOf(
     "hs-sdk-testkit",
 )
 
+val publicRoot = project(":windows:app").projectDir.resolve("../..")
+val releaseNotesDir by extra(publicRoot.resolve("doc/releases"))
+apply(from = publicRoot.resolve("gradle/release-version.gradle.kts"))
+val windowsVersion = version
+val sdkVersion = "1.0.0"
+
 allprojects {
     group = "club.xiaojiawei.hs"
     version = when (name) {
-        in sdkArtifacts, "hs-builtin-strategy", "hs-builtin-strategy-core", "hs-plugin-template" -> "1.0.0"
-        else -> "v5.0.0-GA"
+        in sdkArtifacts, "hs-builtin-strategy", "hs-builtin-strategy-core", "hs-plugin-template" -> sdkVersion
+        else -> windowsVersion
     }
 }
 
-apply(from = project(":windows:app").projectDir.resolve("../../gradle/windows-test.gradle.kts"))
+apply(from = publicRoot.resolve("gradle/windows-test.gradle.kts"))
 
 subprojects {
     plugins.withId("org.jetbrains.kotlin.jvm") {

@@ -143,7 +143,9 @@ object WorkAccountCoordinator {
     }
 
     internal fun pageTask(attempt: Long, page: String): AutomationTask =
-        AutomationTask({ work.isWorking(attempt) }, { error -> log.warn(error) { "跳过页面操作：$page" } })
+        AutomationTask({ work.isWorking(attempt) }, { error ->
+            log.error(error) { "跳过页面操作：$page，原因：${error.message ?: error.javaClass.simpleName}" }
+        })
 
     private fun resolve(schedule: WorkSchedule.Snapshot = WorkRuleStatus.scheduleSnapshot()): Target? {
         val now = LocalDateTime.now()

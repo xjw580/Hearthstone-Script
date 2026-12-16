@@ -7,8 +7,6 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
-version = providers.gradleProperty("windowsReleaseTag").getOrElse("v5.0.0-beta.1")
-
 val desktopMain = "club.xiaojiawei.hs.app.MainKt"
 val archiveName = "hs-script_${project.version}"
 val windowsJavaFx = "27.0.1"
@@ -86,6 +84,7 @@ kotlin.sourceSets.main {
 }
 
 tasks.processResources {
+    inputs.property("appVersion", project.version)
     from(publicRoot.dir("static")) {
         include("favicon.png", "payment-code.jpg", "channel.jpg")
         into("resources/img")

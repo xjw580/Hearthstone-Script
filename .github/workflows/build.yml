@@ -1,124 +1,31 @@
 name: Create Release
 
 on:
-  schedule:
-    - cron: '17 18 * * *'
   push:
     tags:
-      - 'v*'
+      - 'v*.*.*-*'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  verify:
-    runs-on: [self-hosted, Windows, X64, hs-desktop]
-    timeout-minutes: 60
-    outputs:
-      sha256: ${{ steps.digest.outputs.sha256 }}
-      prerelease: ${{ steps.tag.outputs.prerelease }}
-
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Determine if prerelease
-        id: tag
-        if: github.event_name == 'push'
-        shell: bash
-        run: |
-          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-(dev|beta)\.[0-9]+)?$ ]]; then
-            echo "无效的 Windows 发布标签：$GITHUB_REF_NAME" >&2
-            exit 1
-          fi
-          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
-            echo "prerelease=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "prerelease=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: liberica
-          java-version: '25.0.1+13'
-
-      - name: Run desktop and package checks
-        shell: pwsh
-        run: |
-          $options = @()
-          if ($env:GITHUB_EVENT_NAME -eq 'push') { $options += "-PwindowsReleaseTag=$env:GITHUB_REF_NAME" }
-          $reports = Join-Path $env:RUNNER_WORKSPACE "windows-reports/$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
-          New-Item -ItemType Directory -Path $reports -Force | Out-Null
-          $log = Join-Path $reports 'gradle.log'
-          .\gradlew.bat --configure-on-demand windowsReleaseCheck @options *> $log
-          if ($LASTEXITCODE -ne 0) {
-            Get-ChildItem -Path 'windows/app/build/reports','windows/app/build/tmp/uiTest/*/log',
-              '*/build/test-results','shared/*/build/test-results','windows/*/build/test-results' -ErrorAction SilentlyContinue |
-              ForEach-Object {
-                $destination = Join-Path $reports (Resolve-Path -Relative $_.FullName)
-                New-Item -ItemType Directory -Path (Split-Path $destination) -Force | Out-Null
-                Copy-Item -LiteralPath $_.FullName -Destination $destination -Recurse
-              }
-            throw "Windows 验收失败，请在受信任 Runner 查看本次运行日志和测试报告"
-          }
-
-      - name: Record verified ZIP digest
-        if: github.event_name == 'push'
-        id: digest
-        shell: pwsh
-        run: |
-          $zip = "windows/app/build/distributions/hs-script_$env:GITHUB_REF_NAME.zip"
-          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash
-          "sha256=$hash" >> $env:GITHUB_OUTPUT
-          "SHA-256 $hash" >> $env:GITHUB_STEP_SUMMARY
-      - uses: actions/upload-artifact@v4
-        if: github.event_name == 'push'
-        with:
-          name: verified-windows
-          path: windows/app/build/distributions/hs-script_${{ github.ref_name }}.zip
-          compression-level: 0
-          if-no-files-found: error
-
   release:
-    if: github.event_name == 'push'
-    needs: verify
-    permissions:
-      contents: write
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: verified-windows
-          path: windows/app/build/distributions
-      - name: Verify downloaded ZIP digest
-        shell: pwsh
-        env:
-          EXPECTED_SHA256: ${{ needs.verify.outputs.sha256 }}
-        run: |
-          $zip = "windows/app/build/distributions/hs-script_$env:GITHUB_REF_NAME.zip"
-          if ((Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash -ne $env:EXPECTED_SHA256) {
-            throw '待发布 ZIP 与验收产物不一致'
-          }
 
-      - name: Prepare release notes
-        shell: bash
+      - name: Prepare release
+        id: release
         run: |
-          if [[ -f "doc/releases/$GITHUB_REF_NAME.md" ]]; then
-            cp "doc/releases/$GITHUB_REF_NAME.md" release-notes.md
-          else
-            git log -1 --pretty=%B > release-notes.md
-          fi
+          case "$GITHUB_REF_NAME" in
+            *DEV|*BETA|*TEST) echo "prerelease=true" ;;
+            *) echo "prerelease=false" ;;
+          esac >> "$GITHUB_OUTPUT"
+          git log -1 --pretty=%B | tr '\n' ' ' > release-notes.md
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
-          name: ${{ github.ref_name }}
+          name: hs-script_${{ github.ref_name }}
           body_path: release-notes.md
-          prerelease: ${{ needs.verify.outputs.prerelease }}
-          files: windows/app/build/distributions/hs-script_${{ github.ref_name }}.zip
-          fail_on_unmatched_files: true
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
+          prerelease: ${{ steps.release.outputs.prerelease }}

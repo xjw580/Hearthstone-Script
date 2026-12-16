@@ -19,7 +19,8 @@ private val CARD_IDS = emptySet<String>()
 
 ```powershell
 .\gradlew.bat :hs-card-rule-generator:assemble
-java -jar hs-card-rule-generator/build/libs/hs-card-rule-generator-v5.0.0-GA-cli.jar
+$version = (.\gradlew.bat -q :hs-card-rule-generator:properties --property version | Select-String '^version: ').Line.Split(' ')[1]
+java -jar "hs-card-rule-generator/build/libs/hs-card-rule-generator-$version-cli.jar"
 ```
 
 `main()` 每次运行会替换输出目录中的生成源码和报告，并删除不再需要的 `CardRules数字.kt` 分组；其他文件保留。手工修改过的生成源码应先移出该目录。通过 API 调用 `generate()` 默认要求新目录，传入 `overwrite = true` 才替换生成文件。移动工具时需保留 JAR 同级的 `lib/`。

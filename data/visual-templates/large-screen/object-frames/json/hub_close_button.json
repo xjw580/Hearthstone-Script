@@ -29,14 +29,40 @@
         }
       ],
       "sourceAspect": 1.7519466073414904
+    },
+    {
+      "rect": {
+        "left": -0.07728119180633147,
+        "right": 0.08286778398510242,
+        "top": 0.2610062893081761,
+        "bottom": 0.360062893081761
+      },
+      "threshold": 0.7,
+      "template": "object-frames/bin/hub_close_button.bin",
+      "source": "images/object-frames/hub_close_button_card_adjustment.png",
+      "structureRegions": [
+        {
+          "left": 0.04189944134078212,
+          "right": 0.08007448789571694,
+          "top": 0.26572327044025157,
+          "bottom": 0.35377358490566035
+        },
+        {
+          "left": -0.074487895716946,
+          "right": -0.036312849162011177,
+          "top": 0.26572327044025157,
+          "bottom": 0.35377358490566035
+        }
+      ],
+      "sourceAspect": 1.6886792452830188
     }
   ],
   "searchBinding": {
     "rect": {
-      "left": -0.9563106796116504,
-      "right": 0.8883495145631068,
-      "top": -1.9473684210526319,
-      "bottom": 2.2894736842105274
+      "left": -1.33,
+      "right": 1.3,
+      "top": -1.65,
+      "bottom": 3.65
     },
     "anchor": "battlegrounds.close_ad",
     "coordinateSpace": "OBJECT"

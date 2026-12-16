@@ -36,7 +36,7 @@ object ActionOptions {
         OperationDefaults(
             log = log,
             visual = visual,
-            sourceReadiness = InputReadinessPolicyEnum.WAIT_UNTIL_READY,
+            sourceReadiness = InputReadinessPolicyEnum.WAIT_THEN_EXECUTE,
             readinessTimeoutMillis = 2000,
             targetTimeoutMillis = 4000,
             logTimeoutMillis = logTimeoutMillis,
@@ -44,16 +44,20 @@ object ActionOptions {
     } else OperationDefaults(
         log = log,
         visual = visual,
-        sourceReadiness = when (operation) {
-            ConfirmationOperationEnum.DISCOVER_READY -> InputReadinessPolicyEnum.WAIT_UNTIL_READY
-            ConfirmationOperationEnum.CHOOSE_ONE_READY, ConfirmationOperationEnum.SELECT_HERO ->
+        sourceReadiness = when {
+            operation.type == ConfirmationOperationTypeEnum.ATTACK_AND_POWER && operation.supportsReadiness ->
+                InputReadinessPolicyEnum.WAIT_THEN_EXECUTE
+
+            operation == ConfirmationOperationEnum.DISCOVER_READY -> InputReadinessPolicyEnum.WAIT_UNTIL_READY
+            operation == ConfirmationOperationEnum.CHOOSE_ONE_READY || operation == ConfirmationOperationEnum.SELECT_HERO ->
                 InputReadinessPolicyEnum.WAIT_THEN_EXECUTE
 
             else -> InputReadinessPolicyEnum.IGNORE
         },
-        readinessTimeoutMillis = when (operation) {
-            ConfirmationOperationEnum.DISCOVER_READY -> 3000
-            ConfirmationOperationEnum.SELECT_HERO -> 10000
+        readinessTimeoutMillis = when {
+            operation.type == ConfirmationOperationTypeEnum.ATTACK_AND_POWER && operation.supportsReadiness -> 2000
+            operation == ConfirmationOperationEnum.DISCOVER_READY -> 3000
+            operation == ConfirmationOperationEnum.SELECT_HERO -> 10000
             else -> 1500
         },
         logTimeoutMillis = logTimeoutMillis,

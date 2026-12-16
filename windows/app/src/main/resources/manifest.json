@@ -1,8 +1,8 @@
 {
   "appVersion": "v5.0.0-beta.1",
   "jar": {
-    "length": 3102808,
-    "sha256": "aa657af89d804230c5ee5753a2de0d9d70ad5bced7d9c750f0816de4f0eed919"
+    "length": 3103220,
+    "sha256": "258778604bc329b13e074d231b834082f3f6706fd1485a42ecab73b4a8922310"
   },
   "files": [
     {
@@ -21,7 +21,7 @@
       "path": "dll/csystem.dll",
       "target": "lib/dll/csystem.dll",
       "arch": "x64",
-      "sha256": "b18f7dc1c9556058cd5692269a234ddbdb3cd272a0729b5ac2a63a7879a89573"
+      "sha256": "1703d5e7363e1ed7b94697983ac55069320288cf9bda6103919d476e4af403a7"
     },
     {
       "path": "dll/gsystem.dll",
@@ -33,13 +33,13 @@
       "path": "dll/hs_base.dll",
       "target": "lib/dll/hs_base.dll",
       "arch": "x64",
-      "sha256": "fb5541a6cd063de9b294de0d60630b3cad9f8b1727580060ed5c9e00523a28e3"
+      "sha256": "b00386a09e54a3237b39f6ea9425aacd24a13020884297035be9f6011a77c740"
     },
     {
       "path": "dll/hs.dll",
       "target": "lib/dll/hs.dll",
       "arch": "x64",
-      "sha256": "072c2172c6c8f272ce536726b307153bb770bf2bd4aee09ba179629a05de8732"
+      "sha256": "b80f6b285667749a773e72a7b4ab2c31c333ec48a6b6fdca53d6129fb130ef6f"
     },
     {
       "path": "dll/interception.dll",
@@ -63,13 +63,13 @@
       "path": "dll/wgc_capture.dll",
       "target": "lib/dll/wgc_capture.dll",
       "arch": "x64",
-      "sha256": "204f96d99d7e532fd258fb362f3b153bebe461f6d6a8a221ddea1102b24cdd72"
+      "sha256": "3f38b426a8798b7506e25e1020ee273f700fbde82bcb1ce051f079cd6505a939"
     },
     {
       "path": "exe/hs-script.exe",
       "target": "hs-script.exe",
       "arch": "x64",
-      "sha256": "c2d02b62ae77d23796b046b75f4d8ce6eaac315e056c1fe6d7aee6ba251c13b3"
+      "sha256": "76899e4ff48358ee673ff1ad9332464503c5d295572818dcefdd5c77c5dcc253"
     },
     {
       "path": "exe/update.exe",
@@ -87,13 +87,13 @@
       "path": "licenses/Interception-LGPL-3.0.txt",
       "target": "licenses/Interception-LGPL-3.0.txt",
       "arch": "any",
-      "sha256": "ea7d049c7705dc13afc202dd18e1827f3484f8212fd3fa7b82fc4a0c363432c9"
+      "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
     },
     {
       "path": "licenses/Interception-NOTICE.txt",
       "target": "licenses/Interception-NOTICE.txt",
       "arch": "any",
-      "sha256": "3fd3d1d4988da07a8b35d17cd10e4193c79af5feceb8175d3add3d3cdd377b60"
+      "sha256": "7ee3dc1969dde7ac529748fc49ea5c8eefb3fbd9d62de2ca2999798ad50c49ea"
     },
     {
       "path": "licenses/libjpeg.LICENSE",
@@ -117,7 +117,7 @@
       "path": "licenses/nlohmann.LICENSE",
       "target": "licenses/nlohmann.LICENSE",
       "arch": "any",
-      "sha256": "46a65cffd1ea955132d95a8dd921640714a8d6b537d2e4e482d31145ae95b603"
+      "sha256": "b9715282b2f1db1359a919bb3a542dd4362fd9e38ae72d421367eb11abe62eec"
     },
     {
       "path": "licenses/zlib.LICENSE",

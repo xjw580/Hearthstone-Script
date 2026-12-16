@@ -10,7 +10,7 @@ body:
       description: "请选择出现问题的软件版本"
       options:
         - "请选择..."
-        - "v5.0.0"
+        - "v5.0.0-beta.1"
         - "其他版本（请在下方注明）"
     validations:
       required: true
