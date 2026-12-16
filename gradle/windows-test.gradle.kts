@@ -32,6 +32,7 @@ fun Task.requireCompleted() {
 
 fun suite(name: String, paths: Collection<String>, task: String) = tasks.register(name) {
     group = "verification"
+    description = "运行并校验 Windows 各模块的 $task 测试"
     dependsOn(paths.map { "$it:$task" })
     doLast {
         for (path in paths) {
@@ -52,6 +53,7 @@ val fullVision = suite("windowsFullVisionTest", listOf(desktop.path), "fullVisio
 
 val coverage = tasks.register<JacocoReport>("windowsCoverageReport") {
     group = "verification"
+    description = "生成 Windows 测试覆盖率报告"
     dependsOn(unit, integration, vision)
     doFirst {
         check(executionData.files.isNotEmpty() && executionData.files.all { it.length() > 0 }) {
@@ -78,6 +80,7 @@ for (module in modules) {
 
         fun isolated(name: String, suffix: String) = module.tasks.register<Test>(name) {
             group = "verification"
+            description = "独立运行以 ${suffix}Test 结尾的测试"
             testClassesDirs = tests.output.classesDirs
             classpath = tests.runtimeClasspath
             include("**/*${suffix}Test.class")
@@ -149,6 +152,7 @@ for (module in modules) {
 
 val regular = tasks.register("windowsCheck") {
     group = "verification"
+    description = "执行 Windows 常规测试并生成覆盖率报告"
     dependsOn(coverage)
     doLast {
         listOf(unit, integration, vision, coverage).forEach { it.get().requireCompleted() }
@@ -157,6 +161,7 @@ val regular = tasks.register("windowsCheck") {
 }
 tasks.register("windowsReleaseCheck") {
     group = "verification"
+    description = "执行 Windows 发布测试和分发包验收"
     dependsOn(regular, fullVision, ui, ":windows:app:verifyWindowsLauncher")
     doLast {
         listOf(regular, fullVision, ui).forEach { it.get().requireCompleted() }

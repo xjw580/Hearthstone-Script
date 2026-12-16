@@ -15,6 +15,7 @@ val visualSource = publicRoot.file("gradle/GenerateVisualReferences.java")
 val visualOutput = layout.buildDirectory.dir("generated/sources/visual")
 
 tasks.register<JavaExec>("generateVisualReferences") {
+    group = "visual"
     description = "根据视觉配置生成 Kotlin 引用代码"
     classpath = visualTool
     mainClass.set(visualSource.asFile.absolutePath)

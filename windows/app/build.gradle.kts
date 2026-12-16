@@ -147,6 +147,7 @@ val windowsNativeArtifacts = runtimeJars.get().incoming.artifacts.resolvedArtifa
 val packageWindowsNativeLibraries = windowsNativeExcludes.map { (module, exclusions) ->
     val source = windowsNativeArtifacts.map { it.getValue(module) }
     tasks.register<Zip>("packageWindows-${module.substringAfter(':')}") {
+        group = "distribution"
         description = "打包 Windows 依赖 ${module.substringAfter(':')}，剔除不需要的原生文件"
         archiveFileName.set(source.map { it.name })
         destinationDirectory.set(layout.buildDirectory.dir("windows-native-libs"))
@@ -185,7 +186,7 @@ val embeddedWindowsFiles = windowsReleaseStaging.map { it.dir("package") }
 val windowsPrebuiltScript = resources.file("build/windows-prebuilts.ps1")
 
 val buildWindowsNative = tasks.register<Exec>("buildWindowsNative") {
-    group = "distribution"
+    group = "manual"
     description = "根据发布 JAR 构建 Windows 原生文件"
     if (!releaseJar.isPresent) dependsOn(tasks.jar)
     onlyIf("the build targets Windows and a native repository is specified") { isWindows && nativeRepo.isPresent }
@@ -229,7 +230,7 @@ val embedWindowsJar = tasks.register<Exec>("embedWindowsJar") {
 }
 
 val packageWindowsJvm = tasks.register<Zip>("packageWindowsJvm") {
-    group = "distribution"
+    group = "manual"
     description = "打包 Windows JVM 分发程序"
     onlyIf("the JVM distribution targets Windows") { isWindows }
     archiveFileName.set("$archiveName.zip")
@@ -256,6 +257,7 @@ val packageWindowsJvm = tasks.register<Zip>("packageWindowsJvm") {
 
 val windowsSmokePackage = windowsReleaseStaging.map { it.dir("验收 路径") }
 val extractWindowsJvmPackage = tasks.register<Sync>("extractWindowsJvmPackage") {
+    group = "distribution"
     description = "解压 Windows 分发包供验收"
     onlyIf("the JVM distribution targets Windows") { isWindows }
     from(packageWindowsJvm.flatMap { it.archiveFile }.map { zipTree(it) })
@@ -263,7 +265,7 @@ val extractWindowsJvmPackage = tasks.register<Sync>("extractWindowsJvmPackage") 
 }
 
 val verifyWindowsJvmPackage = tasks.register<Exec>("verifyWindowsJvmPackage") {
-    group = "verification"
+    group = "manual"
     description = "检查 Windows JVM 分发包及外部插件加载"
     dependsOn(extractWindowsJvmPackage)
     doFirst {
@@ -303,6 +305,7 @@ val windowsReleaseTasks = listOf(
     packageWindowsJvm, extractWindowsJvmPackage, verifyWindowsJvmPackage, verifyWindowsLauncher,
 )
 val cleanWindowsReleaseStaging = tasks.register<Delete>("cleanWindowsReleaseStaging") {
+    group = "build"
     description = "清理 Windows 发布任务的临时目录"
     delete(windowsReleaseStaging)
     mustRunAfter(windowsReleaseTasks)

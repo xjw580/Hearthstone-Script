@@ -39,6 +39,7 @@ val sdk = androidComponents.sdkComponents.sdkDirectory
 androidComponents.onVariants(androidComponents.selector().withBuildType("release")) { variant ->
     val aar = variant.artifacts.get(SingleArtifact.AAR)
     val extractPluginClasses = tasks.register<Sync>("extractPluginClasses") {
+        group = "preparation"
         description = "从示例插件 AAR 提取 classes.jar"
         dependsOn(aar)
         from(aar.map { zipTree(it.asFile) }) {
@@ -47,6 +48,7 @@ androidComponents.onVariants(androidComponents.selector().withBuildType("release
         into(bytecode)
     }
     val compilePluginDex = tasks.register<JavaExec>("compilePluginDex") {
+        group = "preparation"
         description = "将示例插件的 Java 字节码转换为 DEX"
         dependsOn(extractPluginClasses)
         inputs.file(bytecode.map { it.file("classes.jar") })
@@ -63,6 +65,7 @@ androidComponents.onVariants(androidComponents.selector().withBuildType("release
         }
     }
     tasks.register<Zip>("assembleDexPluginSample") {
+        group = "distribution"
         description = "生成可导入的 Android Compose 示例插件包"
         dependsOn(compilePluginDex)
         archiveFileName.set("compose-sample-plugin.jar")

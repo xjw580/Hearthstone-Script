@@ -30,6 +30,7 @@ tasks.named<KotlinJvmCompile>("compileTestKotlin") {
 val runtimeLibraries = configurations.runtimeClasspath
 
 val executableJar = tasks.register<Jar>("executableJar") {
+    group = "distribution"
     description = "生成卡牌规则工具的可执行 JAR"
     archiveClassifier.set("cli")
     from(sourceSets.main.get().output)
@@ -41,6 +42,7 @@ val executableJar = tasks.register<Jar>("executableJar") {
 }
 
 val copyRuntimeDependencies = tasks.register<Sync>("copyRuntimeDependencies") {
+    group = "preparation"
     description = "将卡牌规则工具的运行依赖复制到 lib 目录"
     from(runtimeLibraries)
     into(layout.buildDirectory.dir("libs/lib"))
