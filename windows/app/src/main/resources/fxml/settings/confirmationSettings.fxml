@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import club.xiaojiawei.controls.NotificationManager?>
+<?import club.xiaojiawei.factory.NotificationFactory?>
+<?import club.xiaojiawei.hs.app.component.ConfigSwitch?>
+<?import club.xiaojiawei.hs.app.component.Navigation?>
+<?import club.xiaojiawei.hs.app.component.SettingHBox?>
+<?import javafx.scene.control.TitledPane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<StackPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+           fx:id="rootPane" stylesheets="@../css/settings/advancedSettings.css"
+           fx:controller="club.xiaojiawei.hs.app.controller.javafx.settings.ActionConfirmationSettingsController">
+    <Navigation fx:id="navigation">
+        <TitledPane fx:id="cardConfirmPane" text="卡牌确认"
+                    styleClass="titled-pane-ui, titled-pane-ui-big, titled-pane-ui-pure, item-titled-pane">
+            <VBox styleClass="settings-list">
+                <SettingHBox name="缓存卡牌特征" tabWindow="CONFIRMATION_SETTINGS" group="动作确认"
+                             tip="缺少卡牌特征时读取原画计算；开启后写入本地，重启后也无需重复计算">
+                    <ConfigSwitch config="CACHE_CARD_FEATURES"/>
+                </SettingHBox>
+            </VBox>
+        </TitledPane>
+    </Navigation>
+    <NotificationManager fx:id="notificationManager" notificationPos="BOTTOM_CENTER">
+        <NotificationFactory showingCloseBtn="false" size="SMALL"/>
+    </NotificationManager>
+</StackPane>

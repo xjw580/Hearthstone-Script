@@ -1,0 +1,34 @@
+{
+  "id": "send_emote_bubble",
+  "label": "表情气泡外观",
+  "kind": "RESULT",
+  "regions": [
+    {
+      "threshold": 0.6,
+      "template": "result-templates/mt/emotes/send_emote_bubble_1.mt",
+      "rect": {
+        "left": 0.5263157894736841,
+        "right": 1.752631578947368,
+        "top": -1.1359447004608294,
+        "bottom": -1.0023041474654377
+      },
+      "anchor": "match.friendly_hero",
+      "node": "face",
+      "coordinateSpace": "OBJECT"
+    },
+    {
+      "threshold": 0.6,
+      "template": "result-templates/mt/emotes/send_emote_bubble_2.mt",
+      "rect": {
+        "left": 0.5473684210526315,
+        "right": 0.8473684210526315,
+        "top": -0.48617511520737317,
+        "bottom": -0.24193548387096767
+      },
+      "anchor": "match.friendly_hero",
+      "node": "face",
+      "coordinateSpace": "OBJECT"
+    }
+  ],
+  "source": "images/result-templates/emotes/send_emote_bubble.png"
+}

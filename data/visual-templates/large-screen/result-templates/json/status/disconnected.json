@@ -1,0 +1,25 @@
+{
+  "id" : "disconnected",
+  "label" : "断开连接",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/sources/source-5820199253960165243-断开.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : -0.9852941176470589,
+      "right" : 0.04411764705882357,
+      "top" : -3.9366197183098595,
+      "bottom" : -0.1478873239436623
+    },
+    "anchor" : "connection.confirm_disconnected",
+    "coordinateSpace" : "OBJECT",
+    "verificationRect" : {
+      "left" : -0.5,
+      "top" : -0.22,
+      "right" : 0.5,
+      "bottom" : 0.0
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/status/disconnected_1.mt",
+    "source" : "images/result-templates/sources/source-5820199253960165243-断开.png"
+  } ]
+}

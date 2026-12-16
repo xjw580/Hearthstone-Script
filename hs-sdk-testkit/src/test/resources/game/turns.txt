@@ -1,0 +1,40 @@
+PowerTaskList.DebugPrintPower() - CREATE_GAME
+GameState.DebugPrintGame() - PlayerID=1, PlayerName=甲
+GameState.DebugPrintGame() - PlayerID=2, PlayerName=乙
+PowerTaskList.DebugPrintPower() - GameEntity EntityID=1
+PowerTaskList.DebugPrintPower() - tag=STEP value=BEGIN_MULLIGAN
+PowerTaskList.DebugPrintPower() - Player EntityID=2 PlayerID=1
+PowerTaskList.DebugPrintPower() - tag=FIRST_PLAYER value=1
+PowerTaskList.DebugPrintPower() - tag=CURRENT_PLAYER value=1
+PowerTaskList.DebugPrintPower() - Player EntityID=3 PlayerID=2
+PowerTaskList.DebugPrintPower() - tag=CURRENT_PLAYER value=0
+PowerTaskList.DebugPrintPower() - FULL_ENTITY - Creating ID=10 CardID=SAMPLE
+PowerTaskList.DebugPrintPower() - tag=CONTROLLER value=1
+PowerTaskList.DebugPrintPower() - tag=ZONE value=HAND
+PowerTaskList.DebugPrintPower() - tag=CARDTYPE value=MINION
+PowerTaskList.DebugPrintPower() - TAG_CHANGE Entity=1 tag=TURN value=1
+GameState.DebugPrintEntityChoices() - id=7 Player=甲 TaskList= ChoiceType=MULLIGAN CountMin=0 CountMax=1
+GameState.DebugPrintEntityChoices() - Entities[0]=10
+ChoiceCardMgr.WaitThenShowChoices() - id=7 BEGIN
+GameState.DebugPrintEntitiesChosen() - id=7 Player=甲 EntitiesCount=1
+GameState.DebugPrintEntitiesChosen() - Entities[0]=10
+PowerTaskList.DebugPrintPower() - TAG_CHANGE Entity=10 tag=ZONE value=DECK
+PowerTaskList.DebugPrintPower() - TAG_CHANGE Entity=2 tag=MULLIGAN_STATE value=DONE
+PowerTaskList.DebugPrintPower() - TAG_CHANGE Entity=1 tag=STEP value=MAIN_ACTION
+PowerTaskList.DebugPrintPower() - TAG_CHANGE Entity=10 tag=ZONE value=HAND
+PowerTaskList.DebugPrintPower() - BLOCK_START BlockType=PLAY Entity=10 EffectCardId=
+PowerTaskList.DebugPrintPower() - TAG_CHANGE Entity=10 tag=ZONE value=PLAY
+PowerTaskList.DebugPrintPower() - BLOCK_END
+PowerTaskList.DebugPrintPower() - BLOCK_START BlockType=DEATHS Entity=10 EffectCardId=
+PowerTaskList.DebugPrintPower() - TAG_CHANGE Entity=10 tag=ZONE value=GRAVEYARD
+PowerTaskList.DebugPrintPower() - BLOCK_END
+GameState.DebugPrintOptions() - id=11
+GameState.DebugPrintOptions() - option 0 type=END_TURN mainEntity= error=NONE errorParam=
+GameState.DebugPrintGame() - PlayerID=1, PlayerName=甲
+PowerTaskList.DebugPrintPower() - TAG_CHANGE Entity=2 tag=CURRENT_PLAYER value=0
+PowerTaskList.DebugPrintPower() - TAG_CHANGE Entity=3 tag=CURRENT_PLAYER value=1
+PowerTaskList.DebugPrintPower() - TAG_CHANGE Entity=1 tag=TURN value=2
+GameState.DebugPrintOptions() - id=12
+GameState.DebugPrintOptions() - option 0 type=END_TURN mainEntity= error=NONE errorParam=
+GameState.DebugPrintGame() - PlayerID=2, PlayerName=乙
+PowerTaskList.DebugPrintPower() - TAG_CHANGE Entity=1 tag=STATE value=COMPLETE

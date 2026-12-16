@@ -1,0 +1,46 @@
+{
+  "controls": [
+    {
+      "id": "adventure.choose",
+      "label": "冒险模式：选择",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/result-templates/pages/enter_adventure.png"
+    },
+    {
+      "id": "adventure.practice",
+      "label": "冒险模式：练习",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/result-templates/pages/enter_adventure.png"
+    },
+    {
+      "id": "adventure.back",
+      "label": "冒险模式：返回",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/result-templates/pages/enter_adventure.png"
+    },
+    {
+      "id": "adventure.start",
+      "label": "冒险模式：开始",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/adventure.png"
+    },
+    {
+      "id": "adventure.first_opponent",
+      "label": "冒险模式：第一个对手",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/result-templates/pages/enter_practice_opponent.png"
+    },
+    {
+      "id": "adventure.opponent_back",
+      "label": "冒险模式：从对手选择返回",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/result-templates/pages/enter_practice_opponent.png"
+    },
+    {
+      "id": "adventure.previous_deck_page",
+      "label": "冒险模式：上一页套牌",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/adventure.png"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "controls": [
+    {
+      "id": "emote.thanks",
+      "label": "表情：感谢",
+      "coordinateSpace": "PROJECTED"
+    },
+    {
+      "id": "emote.praise",
+      "label": "表情：称赞",
+      "coordinateSpace": "PROJECTED"
+    },
+    {
+      "id": "emote.greet",
+      "label": "表情：问候",
+      "coordinateSpace": "PROJECTED"
+    },
+    {
+      "id": "emote.threaten",
+      "label": "表情：威胁",
+      "coordinateSpace": "PROJECTED"
+    },
+    {
+      "id": "emote.error",
+      "label": "表情：失误",
+      "coordinateSpace": "PROJECTED"
+    },
+    {
+      "id": "emote.wonder",
+      "label": "表情：惊叹",
+      "coordinateSpace": "PROJECTED"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id" : "offline_indicator",
+  "label" : "断线图标",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/status/offline.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : -0.04098360655737691,
+      "right" : 0.5327868852459012,
+      "top" : -0.4677419354838711,
+      "bottom" : 0.4032258064516134
+    },
+    "anchor" : "common.settings",
+    "node" : "offlineSection",
+    "coordinateSpace" : "OBJECT",
+    "threshold" : 0.8,
+    "template" : "result-templates/mt/status/offline_indicator_1.mt",
+    "source" : "images/result-templates/status/offline.png"
+  } ]
+}

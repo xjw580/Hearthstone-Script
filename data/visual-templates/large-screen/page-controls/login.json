@@ -1,0 +1,14 @@
+{
+  "controls": [
+    {
+      "id": "login.close_daily_quest",
+      "label": "登录：关闭每日任务",
+      "coordinateSpace": "PROJECTED"
+    },
+    {
+      "id": "login.confirm_card_adjustment",
+      "label": "登录：确认卡牌调整",
+      "coordinateSpace": "PROJECTED"
+    }
+  ]
+}

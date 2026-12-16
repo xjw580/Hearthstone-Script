@@ -1,0 +1,28 @@
+{
+  "controls": [
+    {
+      "id": "other_modes.adventure",
+      "label": "其他模式：冒险模式入口",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/other_modes.png"
+    },
+    {
+      "id": "other_modes.back",
+      "label": "其他模式：返回",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/other_modes.png"
+    },
+    {
+      "id": "other_modes.choose",
+      "label": "其他模式：选择",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/other_modes.png"
+    },
+    {
+      "id": "other_modes.tavern_brawl",
+      "label": "其他模式：乱斗入口",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/other_modes.png"
+    }
+  ]
+}

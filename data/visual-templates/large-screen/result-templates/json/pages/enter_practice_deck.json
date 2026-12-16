@@ -1,0 +1,31 @@
+{
+  "id" : "enter_practice_deck",
+  "label" : "练习套牌选择界面",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/pages/enter_practice_deck.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : -67.76651820722857,
+      "right" : -48.31568745163504,
+      "top" : -61.15631383412177,
+      "bottom" : -58.46312188334728
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/pages/enter_practice_deck_1.mt",
+    "anchor" : "DeckPickerTray",
+    "node" : "AdventurePractice",
+    "coordinateSpace" : "OBJECT"
+  }, {
+    "rect" : {
+      "left" : -23.17922924440649,
+      "right" : -10.61100014079221,
+      "top" : -53.67522508197041,
+      "bottom" : -44.99716212947484
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/pages/enter_practice_deck_2.mt",
+    "anchor" : "DeckPickerTray",
+    "node" : "AdventurePractice",
+    "coordinateSpace" : "OBJECT"
+  } ]
+}

@@ -1,0 +1,19 @@
+{
+  "id" : "enter_collection",
+  "label" : "我的收藏界面",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/pages/enter_collection.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : 2.374795477359788,
+      "right" : 3.7591274751378108,
+      "top" : -3.050649752385482,
+      "bottom" : -2.708910891009317
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/pages/enter_collection_1.mt",
+    "anchor" : "TheBox",
+    "node" : "CameraOpened",
+    "coordinateSpace" : "OBJECT"
+  } ]
+}

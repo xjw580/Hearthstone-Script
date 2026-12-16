@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import club.xiaojiawei.controls.NotificationManager?>
+<?import club.xiaojiawei.controls.ProgressModal?>
+<?import club.xiaojiawei.factory.NotificationFactory?>
+<?import club.xiaojiawei.hs.app.component.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import java.lang.*?>
+<?import javafx.scene.image.ImageView?>
+<StackPane xmlns="http://javafx.com/javafx"
+           xmlns:fx="http://javafx.com/fxml"
+           stylesheets="@../css/settings/developerSettings.css"
+           fx:id="rootPane"
+           fx:controller="club.xiaojiawei.hs.app.controller.javafx.settings.DeveloperSettingsController">
+    <Navigation>
+        <TitledPane text="运行调试"
+                    styleClass="titled-pane-ui, titled-pane-ui-big, titled-pane-ui-pure, item-titled-pane">
+            <VBox styleClass="settings-list">
+                <SettingHBox name="启用鼠标" tabWindow="DEVELOPER_SETTINGS" group="运行调试">
+                    <ConfigSwitch notificationManager="${notificationManager}" config="ENABLE_MOUSE"/>
+                </SettingHBox>
+                <SettingHBox name="执行策略" tip="是否执行卡组策略" tabWindow="DEVELOPER_SETTINGS"
+                             group="运行调试">
+                    <ConfigSwitch notificationManager="${notificationManager}" config="STRATEGY"/>
+                </SettingHBox>
+                <SettingHBox name="启动" tabWindow="DEVELOPER_SETTINGS" group="运行调试">
+                    <fx:define>
+                        <Double fx:id="icoSize" fx:value="15"/>
+                    </fx:define>
+                    <Button text="炉石传说" styleClass="btn-ui, btn-ui-small" onAction="#launchGame">
+                        <graphic>
+                            <ImageView fx:id="gameIco" fitHeight="${icoSize}" fitWidth="${icoSize}"/>
+                        </graphic>
+                    </Button>
+                    <Button text="战网" styleClass="btn-ui, btn-ui-small" onAction="#launchPlatform">
+                        <graphic>
+                            <ImageView fx:id="platformIco" fitHeight="${icoSize}" fitWidth="${icoSize}"/>
+                        </graphic>
+                    </Button>
+                </SettingHBox>
+                <SettingHBox name="控制台" tip="快捷键Alt+A" tabWindow="DEVELOPER_SETTINGS" group="运行调试">
+                    <Button text="启动" styleClass="btn-ui, btn-ui-normal, btn-ui-small"
+                            onAction="#openConsole"/>
+                    <Button text="关闭" styleClass="btn-ui, btn-ui-small"
+                            onAction="#closeConsole"/>
+                    <Label text="启用热键" contentDisplay="RIGHT">
+                        <graphic>
+                            <ConfigSwitch config="ENABLE_CONSOLE_HOTKEY"/>
+                        </graphic>
+                    </Label>
+                </SettingHBox>
+            </VBox>
+        </TitledPane>
+        <TitledPane text="游戏注入"
+                    styleClass="titled-pane-ui, titled-pane-ui-big, titled-pane-ui-pure, item-titled-pane">
+            <VBox styleClass="settings-list">
+                <SettingHBox name="允许注入" tabWindow="DEVELOPER_SETTINGS" group="游戏注入">
+                    <Label text="炉石传说" contentDisplay="RIGHT">
+                        <graphic>
+                            <ConfigSwitch notificationManager="${notificationManager}"
+                                          config="ALLOW_GAME_INJECT"/>
+                        </graphic>
+                    </Label>
+                    <Label text="战网" contentDisplay="RIGHT">
+                        <graphic>
+                            <ConfigSwitch notificationManager="${notificationManager}"
+                                          config="ALLOW_PLATFORM_INJECT"/>
+                        </graphic>
+                    </Label>
+                </SettingHBox>
+                <SettingHBox name="管理游戏注入" tabWindow="DEVELOPER_SETTINGS" group="游戏注入">
+                    <Button fx:id="refreshInjectStatusBtn" text="刷新" styleClass="btn-ui, btn-ui-normal, btn-ui-small" onAction="#checkInjectStatus" contentDisplay="RIGHT"/>
+                    <Button text="注入" styleClass="btn-ui, btn-ui-warn, btn-ui-small"
+                            onAction="#injectGame"/>
+                    <Button text="卸载" styleClass="btn-ui, btn-ui-error, btn-ui-small"
+                            onAction="#uninstallGame"/>
+                </SettingHBox>
+                <SettingHBox name="游戏内绘制" tip="需要游戏注入。" tabWindow="DEVELOPER_SETTINGS" group="游戏注入">
+                    <Label text="控件位置" contentDisplay="RIGHT">
+                        <graphic>
+                            <ConfigSwitch notificationManager="${notificationManager}"
+                                          config="DISPLAY_GAME_RECT_POS"/>
+                        </graphic>
+                    </Label>
+                    <Label text="视觉识别位置" contentDisplay="RIGHT">
+                        <graphic>
+                            <ConfigSwitch notificationManager="${notificationManager}"
+                                          config="DISPLAY_VISUAL_REGIONS"/>
+                        </graphic>
+                    </Label>
+                    <Label text="鼠标轨迹" contentDisplay="RIGHT">
+                        <graphic>
+                            <HBox alignment="CENTER">
+                                <ConfigSwitch notificationManager="${notificationManager}"
+                                              config="DISPLAY_MOUSE_TRACK"/>
+                            </HBox>
+                        </graphic>
+                    </Label>
+                </SettingHBox>
+                <SettingHBox name="检查目标程序权限" tabWindow="DEVELOPER_SETTINGS" group="游戏注入">
+                    <Button text="检查" styleClass="btn-ui, btn-ui-normal, btn-ui-small"
+                            onAction="#checkPermission"/>
+                </SettingHBox>
+            </VBox>
+        </TitledPane>
+        <TitledPane text="画面与坐标"
+                    styleClass="titled-pane-ui, titled-pane-ui-big, titled-pane-ui-pure, item-titled-pane">
+            <VBox fx:id="captureSettings" styleClass="settings-list">
+                <SettingHBox name="游戏画面" tabWindow="DEVELOPER_SETTINGS" group="画面与坐标">
+                    <Button text="查看" styleClass="btn-ui, btn-ui-normal, btn-ui-small"
+                            onAction="#captureGameFrame"/>
+                </SettingHBox>
+                <VBox styleClass="settings-group">
+                    <SettingHBox name="游戏画面采集方式" tip="选择 Hook 时，需要游戏注入；自动模式根据注入设置选择采集方式。"
+                                 tabWindow="DEVELOPER_SETTINGS" group="画面与坐标">
+                        <ConfigComboBox fx:id="gameCaptureModeComboBox" config="GAME_CAPTURE_MODE"
+                                        styleClass="combo-box-ui, combo-box-ui-small, combo-box-ui-normal"/>
+                    </SettingHBox>
+                    <SettingHBox fx:id="wgcHdrToSdrItem" name="HDR 转 SDR"
+                                 tabWindow="DEVELOPER_SETTINGS" group="画面与坐标">
+                        <ConfigSwitch notificationManager="${notificationManager}" config="WGC_HDR_TO_SDR"/>
+                    </SettingHBox>
+                </VBox>
+                <SettingHBox name="保存OCR图片" tabWindow="DEVELOPER_SETTINGS" group="画面与坐标">
+                    <ConfigSwitch notificationManager="${notificationManager}" config="SAVE_OCR_IMG"/>
+                </SettingHBox>
+            </VBox>
+        </TitledPane>
+        <TitledPane text="卡牌资源"
+                    styleClass="titled-pane-ui, titled-pane-ui-big, titled-pane-ui-pure, item-titled-pane">
+            <VBox styleClass="settings-list">
+                <SettingHBox fx:id="cardDBItem" name="更新卡牌数据库" tabWindow="DEVELOPER_SETTINGS" group="卡牌资源">
+                    <Button text="更新" styleClass="btn-ui, btn-ui-normal, btn-ui-small"
+                            onAction="#updateCardDB"/>
+                </SettingHBox>
+                <SettingHBox fx:id="cardArtworkIndexItem" name="更新卡牌原画索引" tabWindow="DEVELOPER_SETTINGS" group="卡牌资源">
+                    <Button text="更新" styleClass="btn-ui, btn-ui-normal, btn-ui-small"
+                            onAction="#updateCardArtworkIndex"/>
+                </SettingHBox>
+            </VBox>
+        </TitledPane>
+        <TitledPane text="日志与分析"
+                    styleClass="titled-pane-ui, titled-pane-ui-big, titled-pane-ui-pure, item-titled-pane">
+            <VBox styleClass="settings-list">
+                <SettingHBox name="日志级别" tabWindow="DEVELOPER_SETTINGS" group="日志与分析">
+                    <Hyperlink text="日志" onAction="#openLogFile"/>
+                    <ConfigComboBox fx:id="fileLogLevelComboBox" config="FILE_LOG_LEVEL"
+                                    styleClass="combo-box-ui, combo-box-ui-small, combo-box-ui-normal"/>
+                </SettingHBox>
+                <SettingHBox name="对局回放与实时分析" tabWindow="DEVELOPER_SETTINGS" group="日志与分析">
+                    <Button text="打开" styleClass="btn-ui, btn-ui-normal, btn-ui-small"
+                            onAction="#openGameDataAnalysis"/>
+                    <Label text="对局开始自动打开" contentDisplay="RIGHT">
+                        <graphic>
+                            <ConfigSwitch notificationManager="${notificationManager}"
+                                          config="AUTO_OPEN_GAME_ANALYSIS"/>
+                        </graphic>
+                    </Label>
+                </SettingHBox>
+                <SettingHBox name="格式化日志" tabWindow="DEVELOPER_SETTINGS" group="日志与分析">
+                    <Button text="Power.log" styleClass="btn-ui, btn-ui-normal, btn-ui-small"
+                            onAction="#formatPowerLog"/>
+                    <Button text="LoadingScreen.log" styleClass="btn-ui, btn-ui-normal, btn-ui-small"
+                            onAction="#formatLoadingScreenLog"/>
+                </SettingHBox>
+            </VBox>
+        </TitledPane>
+        <TitledPane text="其他工具"
+                    styleClass="titled-pane-ui, titled-pane-ui-big, titled-pane-ui-pure, item-titled-pane">
+            <VBox styleClass="settings-list">
+                <SettingHBox name="启用设置搜索服务" tip="关闭可提高设置页首次打开速度，重启软件生效"
+                             tabWindow="DEVELOPER_SETTINGS" group="其他工具">
+                    <ConfigSwitch notificationManager="${notificationManager}"
+                                  config="ENABLE_SETTINGS_SEARCH_SERVICE"/>
+                </SettingHBox>
+            </VBox>
+        </TitledPane>
+    </Navigation>
+
+    <ProgressModal fx:id="progressModal"/>
+    <NotificationManager fx:id="notificationManager" notificationPos="BOTTOM_CENTER">
+        <NotificationFactory showingCloseBtn="false" size="SMALL"/>
+    </NotificationManager>
+</StackPane>

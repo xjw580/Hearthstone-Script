@@ -1,0 +1,10 @@
+{
+  "controls": [
+    {
+      "id": "arena.back",
+      "label": "竞技场：返回",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/arena.png"
+    }
+  ]
+}

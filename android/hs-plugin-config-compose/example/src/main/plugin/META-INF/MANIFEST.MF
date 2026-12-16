@@ -1,0 +1,4 @@
+Manifest-Version: 1.0
+Hearthstone-Api-Major: 1
+Hearthstone-Api-Min-Revision: 0
+

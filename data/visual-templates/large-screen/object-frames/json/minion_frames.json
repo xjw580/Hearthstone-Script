@@ -1,0 +1,31 @@
+{
+  "id": "minion_frames",
+  "label": "普通随从",
+  "kind": "OBJECT",
+  "frameShape": "MINION",
+  "source": "images/object-frames/minion_frames_1.png",
+  "regions": [
+    {
+      "threshold": 0.7,
+      "source": "images/object-frames/minion_frames_1.png",
+      "template": "object-frames/bin/minion_frames.bin",
+      "rect": {
+        "left": 0.003125,
+        "right": 0.0671875,
+        "top": -0.028703703703703703,
+        "bottom": 0.12129629629629629
+      }
+    },
+    {
+      "threshold": 0.7,
+      "source": "images/object-frames/minion_frames_2.png",
+      "template": "object-frames/bin/minion_frames.bin",
+      "rect": {
+        "left": 0.003125,
+        "right": 0.0671875,
+        "top": -0.028703703703703703,
+        "bottom": 0.12129629629629629
+      }
+    }
+  ]
+}

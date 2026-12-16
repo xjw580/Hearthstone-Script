@@ -1,0 +1,58 @@
+{
+  "controls": [
+    {
+      "id": "constructed.start",
+      "label": "传统对战：开始",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/result-templates/sources/source-2850393656228653175-Hearthstone Screenshot 11-14-26 22.36.17.png"
+    },
+    {
+      "id": "constructed.confirm_matching_error",
+      "label": "传统对战：确认匹配错误",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/constructed.png"
+    },
+    {
+      "id": "constructed.change_format",
+      "label": "传统对战：切换规则",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/result-templates/sources/source-2850393656228653175-Hearthstone Screenshot 11-14-26 22.36.17.png"
+    },
+    {
+      "id": "constructed.wild_mode",
+      "label": "传统对战：狂野模式",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/result-templates/pages/constructed_format_picker.png"
+    },
+    {
+      "id": "constructed.standard_mode",
+      "label": "传统对战：标准模式",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/result-templates/pages/constructed_format_picker.png"
+    },
+    {
+      "id": "constructed.casual_mode",
+      "label": "传统对战：休闲模式",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/result-templates/pages/constructed_format_picker.png"
+    },
+    {
+      "id": "constructed.previous_deck_page",
+      "label": "传统对战：上一页套牌",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/result-templates/sources/source-2850393656228653175-Hearthstone Screenshot 11-14-26 22.36.17.png"
+    },
+    {
+      "id": "constructed.back",
+      "label": "传统对战：返回",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/result-templates/sources/source-2850393656228653175-Hearthstone Screenshot 11-14-26 22.36.17.png"
+    },
+    {
+      "id": "constructed.cancel_matching",
+      "label": "传统对战：取消匹配",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/result-templates/matching/constructed_matching.png"
+    }
+  ]
+}

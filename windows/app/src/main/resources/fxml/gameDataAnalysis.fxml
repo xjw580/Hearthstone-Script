@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import club.xiaojiawei.controls.Switch?>
+<?import club.xiaojiawei.controls.ProgressModal?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.canvas.Canvas?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:id="rootPane" prefWidth="1360" prefHeight="850" minWidth="900" minHeight="600" spacing="8"
+      styleClass="game-viewer" stylesheets="@../css/game-viewer.css"
+      fx:controller="club.xiaojiawei.hs.app.controller.javafx.GameDataAnalysisController">
+    <fx:define><ToggleGroup fx:id="modeGroup"/></fx:define>
+    <padding><Insets top="12" left="12" right="12" bottom="12"/></padding>
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <ToggleButton fx:id="liveMode" text="实时日志对局" selected="true" toggleGroup="$modeGroup" onAction="#modeChanged"/>
+        <ToggleButton fx:id="replayMode" text="对局回放" toggleGroup="$modeGroup" onAction="#modeChanged"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <ComboBox fx:id="perspectiveChoice" prefWidth="120"/>
+        <ToggleButton fx:id="detailsToggle" text="实体分析"/>
+    </HBox>
+    <HBox fx:id="liveControls" spacing="10" alignment="CENTER_LEFT">
+        <Button text="选择 Power.log" onAction="#chooseLiveLog"/>
+        <MenuButton text="跟随手机">
+            <items>
+                <MenuItem text="磁盘日志" onAction="#followPhone"/>
+                <MenuItem text="内存日志" onAction="#followPhoneMemory"/>
+            </items>
+        </MenuButton>
+        <Button fx:id="stopButton" text="停止监听" onAction="#stopListening"/>
+        <Label text="跟随最新"/>
+        <Switch fx:id="analysisSwitch" status="true" onMouseClicked="#followLatest"/>
+        <ToggleButton fx:id="debugToggle" text="Debug" onAction="#toggleDebug" disable="true"/>
+        <Button fx:id="resumeButton" text="恢复自动策略" onAction="#resumeAutomaticStrategy" visible="false" managed="false"/>
+    </HBox>
+    <Label fx:id="sourceLabel" text="当前游戏日志" maxWidth="Infinity" textOverrun="CENTER_ELLIPSIS" styleClass="source"/>
+    <HBox spacing="8" VBox.vgrow="ALWAYS">
+        <VBox prefWidth="150" minWidth="125" maxWidth="150" spacing="6" styleClass="history-pane">
+            <Label text="操作记录" styleClass="pane-title"/>
+            <ListView fx:id="historyList" VBox.vgrow="ALWAYS"/>
+        </VBox>
+        <StackPane fx:id="boardPane" minWidth="0" minHeight="0" prefWidth="1120" prefHeight="630" HBox.hgrow="ALWAYS">
+            <Canvas fx:id="warCanvas" managed="false"/>
+            <ProgressModal fx:id="phoneProgress"/>
+        </StackPane>
+        <VBox fx:id="debugContainer" visible="false" managed="false"/>
+        <VBox fx:id="detailsPane" prefWidth="270" minWidth="270" maxWidth="270" spacing="8">
+            <Label text="实体分析" styleClass="pane-title"/>
+            <Label fx:id="selectedName" text="点击棋盘上的卡牌" wrapText="true"/>
+            <ImageView fx:id="selectedArtwork" fitWidth="260" fitHeight="180" preserveRatio="true"/>
+            <TextArea fx:id="cardDescription" editable="false" wrapText="true" prefRowCount="4" minHeight="80" maxHeight="140"/>
+            <TextField fx:id="inputField" promptText="实体 ID 或 39.COST"/>
+            <TextField fx:id="outputField" editable="false" promptText="字段值"/>
+            <TextField fx:id="filterField" promptText="筛选字段名称或值"/>
+            <TextArea fx:id="detailsArea" editable="false" wrapText="false" VBox.vgrow="ALWAYS"
+                      style="-fx-font-family: Consolas; -fx-font-size: 12px;"/>
+        </VBox>
+    </HBox>
+    <VBox fx:id="replayControls" spacing="7" visible="false" managed="false">
+        <HBox spacing="8" alignment="CENTER_LEFT">
+            <Button fx:id="importButton" text="导入日志" onAction="#importReplay"/>
+            <Button text="从手机导入" onAction="#importPhone" disable="${importButton.disable}"/>
+            <ComboBox fx:id="gameChoice" prefWidth="190" promptText="选择对局"/>
+            <Button text="上一回合" onAction="#previousTurn"/>
+            <Button fx:id="previousButton" text="上一步" onAction="#previousStep"/>
+            <Button fx:id="playButton" text="播放" onAction="#togglePlayback" disable="true"/>
+            <Button fx:id="nextButton" text="下一步" onAction="#nextStep"/>
+            <Button text="下一回合" onAction="#nextTurn"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label text="倍速"/>
+            <ComboBox fx:id="speedChoice" prefWidth="75"/>
+        </HBox>
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <Slider fx:id="progressSlider" min="0" max="1" blockIncrement="1" HBox.hgrow="ALWAYS" disable="true"/>
+            <Label fx:id="positionLabel" text="尚未导入对局" minWidth="-Infinity">
+                <tooltip><Tooltip text="当前日志时间 / 本局记录时长"/></tooltip>
+            </Label>
+        </HBox>
+    </VBox>
+    <Label fx:id="statusLabel" text="暂无日志观测" wrapText="true" styleClass="source"/>
+</VBox>

@@ -1,0 +1,19 @@
+{
+  "id" : "normal_practice_mode",
+  "label" : "普通练习模式",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/sources/source-17562584814244227974-Hearthstone Screenshot 11-15-26 20.30.06.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : -0.4393139841688655,
+      "right" : 0.43667546174142474,
+      "top" : 0.5891089108910887,
+      "bottom" : 1.0742574257425739
+    },
+    "anchor" : "adventure.practice",
+    "coordinateSpace" : "OBJECT",
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/actions/normal_practice_mode_1.mt",
+    "source" : "images/result-templates/sources/source-17562584814244227974-Hearthstone Screenshot 11-15-26 20.30.06.png"
+  } ]
+}

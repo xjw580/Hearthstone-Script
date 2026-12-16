@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import club.xiaojiawei.controls.FilterField?>
+<?import club.xiaojiawei.controls.ico.NextPageIco?>
+<?import club.xiaojiawei.controls.NotificationManager?>
+<?import club.xiaojiawei.controls.ProgressModal?>
+<?import club.xiaojiawei.hs.app.component.CardTableView?>
+<?import club.xiaojiawei.hs.app.component.svg.ShowAllIco?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<StackPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+           fx:controller="club.xiaojiawei.hs.app.controller.javafx.settings.CardCatalogSettingsController">
+    <VBox style="-fx-padding: 8" spacing="8">
+        <HBox spacing="6" alignment="CENTER_LEFT">
+            <ComboBox fx:id="queryField" styleClass="combo-box-ui, combo-box-ui-small, combo-box-ui-normal"/>
+            <FilterField fx:id="query" promptText="输入名称或 ID，支持通配符 % 和 _" HBox.hgrow="ALWAYS"
+                         styleClass="text-field-ui, text-field-ui-small"/>
+            <CheckBox fx:id="fuzzySearch" text="模糊" selected="true" styleClass="check-box-ui, check-box-ui-main"/>
+            <Label text="条数"/>
+            <TextField fx:id="limit" text="100" prefWidth="65" maxWidth="65"
+                       styleClass="text-field-ui, text-field-ui-small"/>
+            <Label text="偏移"/>
+            <TextField fx:id="offset" text="0" prefWidth="65" maxWidth="65"
+                       styleClass="text-field-ui, text-field-ui-small"/>
+            <Button fx:id="previousPage" onAction="#previous" disable="true"
+                    styleClass="btn-ui, btn-ui-small">
+                <graphic>
+                    <NextPageIco rotate="180"/>
+                </graphic>
+                <tooltip>
+                    <Tooltip text="上一页"/>
+                </tooltip>
+            </Button>
+            <Button fx:id="nextPage" onAction="#next" disable="true" styleClass="btn-ui, btn-ui-small">
+                <graphic>
+                    <NextPageIco/>
+                </graphic>
+                <tooltip>
+                    <Tooltip text="下一页"/>
+                </tooltip>
+            </Button>
+            <Button fx:id="columnSettings" styleClass="btn-ui, btn-ui-small">
+                <graphic>
+                    <ShowAllIco/>
+                </graphic>
+                <tooltip>
+                    <Tooltip text="选择要显示的列"/>
+                </tooltip>
+            </Button>
+        </HBox>
+        <SplitPane dividerPositions="0.70" VBox.vgrow="ALWAYS" styleClass="split-pane-ui">
+            <CardTableView fx:id="cards" minWidth="300"/>
+            <ScrollPane fitToWidth="true" minWidth="200" prefWidth="300" fitToHeight="true">
+                <VBox spacing="8" style="-fx-padding:8">
+                    <HBox spacing="6" alignment="CENTER_LEFT">
+                        <CheckBox fx:id="overwriteArtwork" text="覆盖" styleClass="check-box-ui, check-box-ui-main"/>
+                        <Button fx:id="exportSelected" text="导出选中原画" onAction="#exportSelectedArtwork"
+                                styleClass="btn-ui, btn-ui-small"/>
+                        <Button fx:id="exportAll" text="导出全部原画" onAction="#exportAllArtwork"
+                                styleClass="btn-ui, btn-ui-small"/>
+                        <Button fx:id="cancelExport" text="取消导出" onAction="#cancelArtworkExport" disable="true"
+                                styleClass="btn-ui, btn-ui-small, btn-ui-warn"/>
+                    </HBox>
+                    <StackPane fx:id="artworkPane" style="-fx-background-color: black">
+                        <Label fx:id="artworkStatus" text="选择一张卡牌查看原画" wrapText="true" style="-fx-text-fill:white"/>
+                        <ImageView fx:id="artworkImage" fitHeight="200" preserveRatio="true"/>
+                    </StackPane>
+                    <TextArea fx:id="cardDetails" editable="false" wrapText="true" VBox.vgrow="ALWAYS"
+                              styleClass="text-area-ui"/>
+                </VBox>
+            </ScrollPane>
+        </SplitPane>
+    </VBox>
+    <ProgressModal fx:id="progressModal"/>
+    <NotificationManager fx:id="notificationManager"/>
+</StackPane>

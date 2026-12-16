@@ -1,0 +1,33 @@
+{
+  "controls": [
+    {
+      "id": "battlegrounds.back",
+      "label": "酒馆战棋：返回",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/game-14900615794983430384.png"
+    },
+    {
+      "id": "battlegrounds.start",
+      "label": "酒馆战棋：开始",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/game-17562016331559601084.png"
+    },
+    {
+      "id": "battlegrounds.cancel_matching",
+      "label": "酒馆战棋：取消匹配",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/game-11372635275575415230.png"
+    },
+    {
+      "id": "battlegrounds.confirm_hero",
+      "label": "酒馆战棋：确认英雄",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/source-11419258319781578750-Hearthstone Screenshot 11-19-26 23.31.36.png"
+    },
+    {
+      "id": "battlegrounds.confirm_trinket",
+      "label": "酒馆战棋：确认饰品",
+      "coordinateSpace": "PROJECTED"
+    }
+  ]
+}

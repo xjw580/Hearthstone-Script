@@ -1,0 +1,15 @@
+{
+  "colors": {},
+  "artworkRegion" : {
+    "left" : -0.38235294117647056,
+    "right" : 0.43529411764705883,
+    "top" : -0.5,
+    "bottom" : 0.3082901554404145,
+    "anchor" : "match.rival_hero"
+  },
+  "targetShapes": null,
+  "source": "images/border-rules/hero-rival_hero.png",
+  "artworkShapes": {},
+  "coordinateSpace": "OBJECT",
+  "format": 2
+}

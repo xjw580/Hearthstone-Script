@@ -1,0 +1,20 @@
+{
+  "id": "constructed_matching",
+  "label": "传统对战匹配中",
+  "kind": "RESULT",
+  "regions": [
+    {
+      "threshold": 0.6,
+      "template": "result-templates/mt/matching/constructed_matching_1.mt",
+      "rect": {
+        "left": -1.4774436090225562,
+        "right": 1.3872180451127818,
+        "top": -7.94155844155844,
+        "bottom": -2.5909090909090904
+      },
+      "anchor": "constructed.cancel_matching",
+      "coordinateSpace": "OBJECT"
+    }
+  ],
+  "source": "images/result-templates/matching/constructed_matching.png"
+}

@@ -1,0 +1,19 @@
+{
+  "id" : "enter_adventure",
+  "label" : "冒险模式界面",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/pages/enter_adventure.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : 1.6218115455140016,
+      "right" : 3.359466772850432,
+      "top" : -3.0448575682943604,
+      "bottom" : -2.7552483637382887
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/pages/enter_adventure_1.mt",
+    "anchor" : "TheBox",
+    "node" : "CameraOpened",
+    "coordinateSpace" : "OBJECT"
+  } ]
+}

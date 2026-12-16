@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import club.xiaojiawei.controls.ico.LoadingIco?>
+<?import club.xiaojiawei.hs.app.component.BetaTag?>
+<?import club.xiaojiawei.hs.app.component.TipNode?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.text.Text?>
+
+<fx:root type="StackPane" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+         styleClass="settings-hbox">
+    <children>
+        <HBox fx:id="row" alignment="CENTER" spacing="10">
+            <Text fx:id="nameText"/>
+            <TipNode fx:id="tipNode" visible="false" managed="false"/>
+            <BetaTag fx:id="betaTag" visible="false" managed="false"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <HBox fx:id="contentBox" alignment="CENTER_RIGHT" spacing="10"/>
+        </HBox>
+        <HBox fx:id="loadingOverlay" managed="false" visible="false" alignment="CENTER_LEFT" spacing="12"
+              style="-fx-background-color: rgba(0, 0, 0, 0.47); -fx-background-radius: 5;">
+            <padding>
+                <Insets top="8" right="12" bottom="8" left="12"/>
+            </padding>
+            <StackPane minWidth="32" minHeight="32" prefWidth="32" prefHeight="32" maxWidth="32" maxHeight="32"
+                       style="-fx-effect: dropshadow(three-pass-box, black, 3, 0, 0, 0);">
+                <Group fx:id="loadingIco">
+                    <LoadingIco color="white" scaleX="2" scaleY="2"/>
+                </Group>
+                <Label fx:id="loadingPercentage" visible="false" style="-fx-font-size: 9px; -fx-text-fill: white;"/>
+            </StackPane>
+            <Label fx:id="loadingMessage" minWidth="0" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                   style="-fx-text-fill: white; -fx-effect: dropshadow(three-pass-box, black, 3, 0, 0, 0);"/>
+        </HBox>
+    </children>
+</fx:root>

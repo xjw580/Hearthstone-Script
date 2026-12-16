@@ -1,0 +1,44 @@
+{
+  "id": "hub_close_button",
+  "label": "主界面关闭按钮",
+  "kind": "OBJECT",
+  "source": "images/object-frames/hub_close_button.png",
+  "regions": [
+    {
+      "rect": {
+        "left": -0.03472697603538722,
+        "right": 0.045137085137085156,
+        "top": 0.19666806221960972,
+        "bottom": 0.25918442373901696
+      },
+      "threshold": 0.7,
+      "template": "object-frames/bin/hub_close_button.bin",
+      "source": "images/object-frames/hub_close_button.png",
+      "structureRegions": [
+        {
+          "left": 0.027295114024085965,
+          "right": 0.04258823212094241,
+          "top": 0.20262200141193443,
+          "bottom": 0.24727654535436833
+        },
+        {
+          "left": -0.031328505347196944,
+          "right": -0.01688500492238803,
+          "top": 0.19964503181577206,
+          "bottom": 0.24876503015244936
+        }
+      ],
+      "sourceAspect": 1.7519466073414904
+    }
+  ],
+  "searchBinding": {
+    "rect": {
+      "left": -0.9563106796116504,
+      "right": 0.8883495145631068,
+      "top": -1.9473684210526319,
+      "bottom": 2.2894736842105274
+    },
+    "anchor": "battlegrounds.close_ad",
+    "coordinateSpace": "OBJECT"
+  }
+}

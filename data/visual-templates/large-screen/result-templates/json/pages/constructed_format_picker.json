@@ -1,0 +1,46 @@
+{
+  "id" : "constructed_format_picker",
+  "label" : "传统对战规则选择界面",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/pages/constructed_format_picker.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : -0.2857142857142857,
+      "right" : 0.2857142857142857,
+      "top" : -0.3230452674897119,
+      "bottom" : 0.17901234567901234
+    },
+    "anchor" : "constructed.standard_mode",
+    "node" : "3BUTTONS",
+    "coordinateSpace" : "OBJECT",
+    "threshold" : 0.75,
+    "template" : "result-templates/mt/pages/constructed_format_picker_1.mt",
+    "source" : "images/result-templates/pages/constructed_format_picker.png"
+  }, {
+    "rect" : {
+      "left" : -0.2889908256880734,
+      "right" : 0.2889908256880734,
+      "top" : -0.32231404958677684,
+      "bottom" : 0.18181818181818182
+    },
+    "anchor" : "constructed.wild_mode",
+    "node" : "3BUTTONS",
+    "coordinateSpace" : "OBJECT",
+    "threshold" : 0.75,
+    "template" : "result-templates/mt/pages/constructed_format_picker_2.mt",
+    "source" : "images/result-templates/pages/constructed_format_picker.png"
+  }, {
+    "rect" : {
+      "left" : -0.2889908256880734,
+      "right" : 0.2889908256880734,
+      "top" : -0.32231404958677684,
+      "bottom" : 0.18181818181818182
+    },
+    "anchor" : "constructed.casual_mode",
+    "node" : "3BUTTONS",
+    "coordinateSpace" : "OBJECT",
+    "threshold" : 0.75,
+    "template" : "result-templates/mt/pages/constructed_format_picker_3.mt",
+    "source" : "images/result-templates/pages/constructed_format_picker.png"
+  } ]
+}

@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import club.xiaojiawei.controls.ico.*?>
+<?import club.xiaojiawei.controls.NotificationManager?>
+<?import club.xiaojiawei.controls.ProgressModal?>
+<?import club.xiaojiawei.hs.app.component.TipNode?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<StackPane fx:id="rootPane" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+           fx:controller="club.xiaojiawei.hs.app.controller.javafx.settings.AccountManagementController"
+           stylesheets="@../css/settings/accountManagement.css" styleClass="battle-net-login">
+    <VBox styleClass="settings-list">
+        <VBox spacing="12" styleClass="settings-group">
+            <HBox alignment="CENTER_LEFT" spacing="8">
+                <Label text="配置目录" minWidth="-Infinity"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Hyperlink fx:id="profileRoot" onAction="#openConfigPath"/>
+                <Button text="选择" styleClass="btn-ui, btn-ui-small" onAction="#chooseProfileRoot">
+                    <graphic>
+                        <FileIco/>
+                    </graphic>
+                </Button>
+            </HBox>
+            <FlowPane fx:id="loginActions" hgap="8" vgap="8">
+                <Label fx:id="waiting" text="等待网页登录" styleClass="login-state"/>
+                <Button fx:id="complete" text="完成登录"
+                        styleClass="btn-ui, btn-ui-small, btn-ui-normal" onAction="#completeLogin"/>
+                <Button fx:id="cancel" text="取消"
+                        styleClass="btn-ui, btn-ui-small" onAction="#cancelLogin"/>
+            </FlowPane>
+            <HBox alignment="CENTER_LEFT" spacing="8">
+                <Label text="账号配置"/>
+                <TipNode text="使用账号配置登录，需要战网注入。"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="importBtn" text="导入" styleClass="btn-ui, btn-ui-small" onAction="#importProfile">
+                    <graphic>
+                        <ImportIco color="#29b829"/>
+                    </graphic>
+                </Button>
+                <Button fx:id="exportBtn" text="导出" styleClass="btn-ui, btn-ui-small" onAction="#exportProfile">
+                    <graphic>
+                        <ExportIco color="main-color"/>
+                    </graphic>
+                </Button>
+            </HBox>
+            <ListView fx:id="profiles" minHeight="140" VBox.vgrow="ALWAYS"
+                          styleClass="list-view-ui">
+                <contextMenu>
+                    <ContextMenu styleClass="context-menu-ui">
+                        <items>
+                            <MenuItem fx:id="create" text="新建配置" onAction="#createProfile">
+                                <graphic>
+                                    <AddIco/>
+                                </graphic>
+                            </MenuItem>
+                            <MenuItem fx:id="refresh" text="刷新" onAction="#refreshProfileList">
+                                <graphic>
+                                    <FlushIco/>
+                                </graphic>
+                            </MenuItem>
+                            <SeparatorMenuItem/>
+                            <MenuItem fx:id="select" text="使用配置" onAction="#useProfile">
+                                <graphic>
+                                    <OnlineIco/>
+                                </graphic>
+                            </MenuItem>
+                            <MenuItem fx:id="switchAccount" text="切换并登录" onAction="#switchProfile"/>
+                            <MenuItem fx:id="reloadSession" text="更新账号信息" onAction="#updateProfile"/>
+                            <MenuItem fx:id="rename" text="修改别名" onAction="#renameProfile">
+                                <graphic>
+                                    <EditIco/>
+                                </graphic>
+                            </MenuItem>
+                            <MenuItem fx:id="delete" text="删除配置" onAction="#deleteProfile">
+                                <graphic>
+                                    <ClearIco color="red"/>
+                                </graphic>
+                            </MenuItem>
+                            <SeparatorMenuItem/>
+                            <MenuItem fx:id="clear" text="解除选择" onAction="#clearSelection">
+                                <graphic>
+                                    <OfflineIco/>
+                                </graphic>
+                            </MenuItem>
+                        </items>
+                    </ContextMenu>
+                </contextMenu>
+                <placeholder>
+                    <Label text="暂无登录配置" styleClass="login-muted"/>
+                </placeholder>
+            </ListView>
+            <HBox alignment="CENTER_RIGHT" style="-fx-spacing: 15">
+                <Button text="刷新" styleClass="btn-ui, btn-ui-small" onAction="#refreshProfileList">
+                    <graphic>
+                        <FlushIco/>
+                    </graphic>
+                </Button>
+                <Button text="新建配置" styleClass="btn-ui, btn-ui-small" onAction="#createProfile">
+                    <graphic>
+                        <AddIco/>
+                    </graphic>
+                </Button>
+                <Button fx:id="selectBtn" text="使用配置" styleClass="btn-ui, btn-ui-small" onAction="#useProfile">
+                    <graphic>
+                        <OnlineIco/>
+                    </graphic>
+                </Button>
+            </HBox>
+        </VBox>
+    </VBox>
+    <ProgressModal fx:id="progressModal"/>
+    <NotificationManager fx:id="notificationManager" notificationPos="TOP_CENTER" autoTop="false"/>
+</StackPane>

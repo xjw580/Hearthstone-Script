@@ -1,0 +1,33 @@
+{
+  "id" : "enter_pack_opening",
+  "label" : "开包界面",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/pages/enter_pack_opening.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : 0.26064828410046453,
+      "right" : 1.505967863691573,
+      "top" : -2.986935727383146,
+      "bottom" : -2.743663995556046
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/pages/enter_pack_opening_1.mt",
+    "source" : "images/result-templates/pages/enter_pack_opening.png",
+    "anchor" : "TheBox",
+    "node" : "CameraOpened",
+    "coordinateSpace" : "OBJECT"
+  }, {
+    "rect" : {
+      "left" : -0.5212965682009291,
+      "right" : 1.9693425909812876,
+      "top" : -1.2492805000467158,
+      "bottom" : 0.9517494545794293
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/pages/enter_pack_opening_2.mt",
+    "source" : "images/result-templates/pages/enter_pack_opening.png",
+    "anchor" : "TheBox",
+    "node" : "CameraOpened",
+    "coordinateSpace" : "OBJECT"
+  } ]
+}

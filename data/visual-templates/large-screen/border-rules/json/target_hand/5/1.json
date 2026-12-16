@@ -1,0 +1,28 @@
+{
+  "colors": {
+    "ALLOWED": {
+      "hueMin": 15.0,
+      "hueMax": 40.0,
+      "saturationMin": 0.25,
+      "saturationMax": 1.0,
+      "valueMin": 0.7,
+      "valueMax": 1.0,
+      "minCoverage": 0.5
+    },
+    "FORBIDDEN": {
+      "hueMin": 0.0,
+      "hueMax": 360.0,
+      "saturationMin": 0.0,
+      "saturationMax": 0.15,
+      "valueMin": 0.8,
+      "valueMax": 1.0,
+      "minCoverage": 0.2
+    }
+  },
+  "artworkRegion": null,
+  "targetShapes": null,
+  "source": null,
+  "artworkShapes": {},
+  "coordinateSpace": "GAME",
+  "format": 2
+}

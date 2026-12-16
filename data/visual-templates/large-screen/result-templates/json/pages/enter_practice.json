@@ -1,0 +1,32 @@
+{
+  "id" : "enter_practice",
+  "label" : "练习模式选择界面",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/pages/enter_practice.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : -2.4095485819065168,
+      "right" : -0.6081793295677506,
+      "top" : -3.062234120567725,
+      "bottom" : -2.7726249160116527
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/pages/enter_practice_1.mt",
+    "source" : "images/result-templates/pages/enter_practice.png",
+    "anchor" : "TheBox",
+    "node" : "CameraOpened",
+    "coordinateSpace" : "OBJECT"
+  }, {
+    "rect" : {
+      "left" : 1.6218115455140016,
+      "right" : 3.359466772850432,
+      "top" : -3.0448575682943604,
+      "bottom" : -2.7552483637382887
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/pages/enter_practice_2.mt",
+    "anchor" : "TheBox",
+    "node" : "CameraOpened",
+    "coordinateSpace" : "OBJECT"
+  } ]
+}

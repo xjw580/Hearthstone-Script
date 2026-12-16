@@ -1,0 +1,211 @@
+{
+  "colors" : { },
+  "artworkRegion" : null,
+  "targetShapes" : {
+    "HERO" : {
+      "colors" : {
+        "ALLOWED" : {
+          "hueMin" : 15.0,
+          "hueMax" : 65.0,
+          "saturationMin" : 0.25,
+          "saturationMax" : 1.0,
+          "valueMin" : 0.7,
+          "valueMax" : 1.0,
+          "minCoverage" : 0.16
+        },
+        "FORBIDDEN" : {
+          "hueMin" : 0.0,
+          "hueMax" : 360.0,
+          "saturationMin" : 0.0,
+          "saturationMax" : 0.15,
+          "valueMin" : 0.8,
+          "valueMax" : 1.0,
+          "minCoverage" : 0.08
+        }
+      },
+      "hues" : { }
+    },
+    "MINION" : {
+      "colors" : {
+        "ALLOWED" : {
+          "hueMin" : 15.0,
+          "hueMax" : 65.0,
+          "saturationMin" : 0.65,
+          "saturationMax" : 1.0,
+          "valueMin" : 0.7,
+          "valueMax" : 1.0,
+          "minCoverage" : 0.18
+        },
+        "FORBIDDEN" : {
+          "hueMin" : 0.0,
+          "hueMax" : 360.0,
+          "saturationMin" : 0.0,
+          "saturationMax" : 0.15,
+          "valueMin" : 0.8,
+          "valueMax" : 1.0,
+          "minCoverage" : 0.15
+        }
+      },
+      "hues" : {
+        "SHIELD" : {
+          "ALLOWED" : {
+            "min" : 15.0,
+            "max" : 44.0
+          },
+          "FORBIDDEN" : {
+            "min" : 0.0,
+            "max" : 360.0
+          }
+        },
+        "IMMUNE" : {
+          "ALLOWED" : {
+            "min" : 15.0,
+            "max" : 65.0
+          },
+          "FORBIDDEN" : {
+            "min" : 0.0,
+            "max" : 360.0
+          }
+        },
+        "SHIELD_IMMUNE" : {
+          "ALLOWED" : {
+            "min" : 15.0,
+            "max" : 33.5
+          },
+          "FORBIDDEN" : {
+            "min" : 0.0,
+            "max" : 360.0
+          }
+        }
+      }
+    },
+    "TAUNT_MINION" : {
+      "colors" : {
+        "ALLOWED" : {
+          "hueMin" : 15.0,
+          "hueMax" : 65.0,
+          "saturationMin" : 0.65,
+          "saturationMax" : 1.0,
+          "valueMin" : 0.7,
+          "valueMax" : 1.0,
+          "minCoverage" : 0.18
+        },
+        "FORBIDDEN" : {
+          "hueMin" : 0.0,
+          "hueMax" : 360.0,
+          "saturationMin" : 0.0,
+          "saturationMax" : 0.15,
+          "valueMin" : 0.8,
+          "valueMax" : 1.0,
+          "minCoverage" : 0.15
+        }
+      },
+      "hues" : {
+        "SHIELD" : {
+          "ALLOWED" : {
+            "min" : 15.0,
+            "max" : 32.0
+          },
+          "FORBIDDEN" : {
+            "min" : 0.0,
+            "max" : 360.0
+          }
+        },
+        "IMMUNE" : {
+          "ALLOWED" : {
+            "min" : 15.0,
+            "max" : 65.0
+          },
+          "FORBIDDEN" : {
+            "min" : 0.0,
+            "max" : 360.0
+          }
+        },
+        "SHIELD_IMMUNE" : {
+          "ALLOWED" : {
+            "min" : 15.0,
+            "max" : 32.0
+          },
+          "FORBIDDEN" : {
+            "min" : 0.0,
+            "max" : 360.0
+          }
+        }
+      }
+    },
+    "SHOP_SPELL" : {
+      "colors" : {
+        "FORBIDDEN" : {
+          "hueMin" : 0.0,
+          "hueMax" : 360.0,
+          "saturationMin" : 0.0,
+          "saturationMax" : 0.15,
+          "valueMin" : 0.8,
+          "valueMax" : 1.0,
+          "minCoverage" : 0.25
+        },
+        "ALLOWED" : {
+          "hueMin" : 15.0,
+          "hueMax" : 55.0,
+          "saturationMin" : 0.65,
+          "saturationMax" : 1.0,
+          "valueMin" : 0.7,
+          "valueMax" : 1.0,
+          "minCoverage" : 0.32
+        }
+      },
+      "hues" : { }
+    },
+    "LOCATION" : {
+      "colors" : {
+        "ALLOWED" : {
+          "hueMin" : 15.0,
+          "hueMax" : 65.0,
+          "saturationMin" : 0.25,
+          "saturationMax" : 1.0,
+          "valueMin" : 0.7,
+          "valueMax" : 1.0,
+          "minCoverage" : 0.18
+        },
+        "FORBIDDEN" : {
+          "hueMin" : 0.0,
+          "hueMax" : 360.0,
+          "saturationMin" : 0.0,
+          "saturationMax" : 0.15,
+          "valueMin" : 0.8,
+          "valueMax" : 1.0,
+          "minCoverage" : 0.15
+        }
+      },
+      "hues" : { }
+    },
+    "RIVAL_HERO" : {
+      "colors" : {
+        "ALLOWED" : {
+          "hueMin" : 15.0,
+          "hueMax" : 65.0,
+          "saturationMin" : 0.25,
+          "saturationMax" : 1.0,
+          "valueMin" : 0.7,
+          "valueMax" : 1.0,
+          "minCoverage" : 0.16
+        },
+        "FORBIDDEN" : {
+          "hueMin" : 0.0,
+          "hueMax" : 360.0,
+          "saturationMin" : 0.0,
+          "saturationMax" : 0.15,
+          "valueMin" : 0.8,
+          "valueMax" : 1.0,
+          "minCoverage" : 0.08
+        }
+      },
+      "hues" : { }
+    }
+  },
+  "source" : null,
+  "artworkShapes" : { },
+  "coordinateSpace" : "GAME",
+  "format" : 3,
+  "sourceShapes" : { }
+}

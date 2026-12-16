@@ -1,0 +1,147 @@
+{
+  "appVersion": "v5.0.0-beta.1",
+  "jar": {
+    "length": 3102808,
+    "sha256": "aa657af89d804230c5ee5753a2de0d9d70ad5bced7d9c750f0816de4f0eed919"
+  },
+  "files": [
+    {
+      "path": "dll/bn.dll",
+      "target": "lib/dll/bn.dll",
+      "arch": "x86",
+      "sha256": "e64870f0e24cf7b89d178eb2a94e068aa1074f30d9cc300b54054707f7c10bea"
+    },
+    {
+      "path": "dll/capture_reader.dll",
+      "target": "lib/dll/capture_reader.dll",
+      "arch": "x64",
+      "sha256": "dbca7c682f6cb4dab2a78f1bed373690b5952e93fc09d4d33b4dd3848a3b928a"
+    },
+    {
+      "path": "dll/csystem.dll",
+      "target": "lib/dll/csystem.dll",
+      "arch": "x64",
+      "sha256": "b18f7dc1c9556058cd5692269a234ddbdb3cd272a0729b5ac2a63a7879a89573"
+    },
+    {
+      "path": "dll/gsystem.dll",
+      "target": "lib/dll/gsystem.dll",
+      "arch": "x64",
+      "sha256": "0ee70745119dbf1f3bc43e5c0ff2e433836a7e4ed95e500909ad1912812ddb8a"
+    },
+    {
+      "path": "dll/hs_base.dll",
+      "target": "lib/dll/hs_base.dll",
+      "arch": "x64",
+      "sha256": "fb5541a6cd063de9b294de0d60630b3cad9f8b1727580060ed5c9e00523a28e3"
+    },
+    {
+      "path": "dll/hs.dll",
+      "target": "lib/dll/hs.dll",
+      "arch": "x64",
+      "sha256": "072c2172c6c8f272ce536726b307153bb770bf2bd4aee09ba179629a05de8732"
+    },
+    {
+      "path": "dll/interception.dll",
+      "target": "lib/dll/interception.dll",
+      "arch": "x64",
+      "sha256": "ab88164c11b1b48488772d4c3bfaa4509d5b0ae9dbc5a691dc4f96f0260443c8"
+    },
+    {
+      "path": "dll/log_reader.dll",
+      "target": "lib/dll/log_reader.dll",
+      "arch": "x64",
+      "sha256": "d1ef6070c8c4992c25b76b8aaee79bb2b3317a116e9f93c4fca33c5e056d687c"
+    },
+    {
+      "path": "dll/ui_automation.dll",
+      "target": "lib/dll/ui_automation.dll",
+      "arch": "x64",
+      "sha256": "f71debbc1a272367f3c4f3c7d25575dabe1694599886f01af4e95098cf31c114"
+    },
+    {
+      "path": "dll/wgc_capture.dll",
+      "target": "lib/dll/wgc_capture.dll",
+      "arch": "x64",
+      "sha256": "204f96d99d7e532fd258fb362f3b153bebe461f6d6a8a221ddea1102b24cdd72"
+    },
+    {
+      "path": "exe/hs-script.exe",
+      "target": "hs-script.exe",
+      "arch": "x64",
+      "sha256": "c2d02b62ae77d23796b046b75f4d8ce6eaac315e056c1fe6d7aee6ba251c13b3"
+    },
+    {
+      "path": "exe/update.exe",
+      "target": "update.exe",
+      "arch": "x64",
+      "sha256": "348ac303d6c961565807857881adab38400e2263f9537da25a31a1a65beaea82"
+    },
+    {
+      "path": "licenses/FLTK.LICENSE",
+      "target": "licenses/FLTK.LICENSE",
+      "arch": "any",
+      "sha256": "1240a51db0f8256bd1ed4a4039192a32de3149fa530f2908f849affa7038d843"
+    },
+    {
+      "path": "licenses/Interception-LGPL-3.0.txt",
+      "target": "licenses/Interception-LGPL-3.0.txt",
+      "arch": "any",
+      "sha256": "ea7d049c7705dc13afc202dd18e1827f3484f8212fd3fa7b82fc4a0c363432c9"
+    },
+    {
+      "path": "licenses/Interception-NOTICE.txt",
+      "target": "licenses/Interception-NOTICE.txt",
+      "arch": "any",
+      "sha256": "3fd3d1d4988da07a8b35d17cd10e4193c79af5feceb8175d3add3d3cdd377b60"
+    },
+    {
+      "path": "licenses/libjpeg.LICENSE",
+      "target": "licenses/libjpeg.LICENSE",
+      "arch": "any",
+      "sha256": "7c25493a9f64fed34d01445467341bda77bc1cdbeccbe33558659ef173fb9ff2"
+    },
+    {
+      "path": "licenses/libpng.LICENSE",
+      "target": "licenses/libpng.LICENSE",
+      "arch": "any",
+      "sha256": "7317e078e2d3b5d7ba5a6159e650945153262b44b76f6700f8e9edb261c5143e"
+    },
+    {
+      "path": "licenses/miniz.LICENSE",
+      "target": "licenses/miniz.LICENSE",
+      "arch": "any",
+      "sha256": "0115478d567121238cf6cc1c0c361926cf07a49d9e4c9e66da97fac6a01646b3"
+    },
+    {
+      "path": "licenses/nlohmann.LICENSE",
+      "target": "licenses/nlohmann.LICENSE",
+      "arch": "any",
+      "sha256": "46a65cffd1ea955132d95a8dd921640714a8d6b537d2e4e482d31145ae95b603"
+    },
+    {
+      "path": "licenses/zlib.LICENSE",
+      "target": "licenses/zlib.LICENSE",
+      "arch": "any",
+      "sha256": "d106dcdb2a0b3087cb3a2380b9f00a0bbadc7eb835cd80408f94a2d78d69727d"
+    },
+    {
+      "path": "tools/inject-util-x86.exe",
+      "target": "tools/inject-util-x86.exe",
+      "arch": "x86",
+      "sha256": "27827c46632cc19484acb32d489a857eca1035a76e0fa9ebcbe13165ed76daa7"
+    },
+    {
+      "path": "tools/inject-util.exe",
+      "target": "tools/inject-util.exe",
+      "arch": "x64",
+      "sha256": "baf3f3e51d2a369cd89b751adcce42ad1c6a06ccb691bf93bd39dabee4c0c65a"
+    },
+    {
+      "path": "tools/install-drive.exe",
+      "target": "tools/install-drive.exe",
+      "arch": "x86",
+      "sha256": "8f7659c85356f07bbaa876f15211b9f1061ed4f794a3e37d242f645698f08f33"
+    }
+  ]
+}

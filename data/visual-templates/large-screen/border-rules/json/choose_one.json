@@ -1,0 +1,13 @@
+{
+  "colors": {
+    "READY": {
+      "hueMin": 80.0, "hueMax": 150.0,
+      "saturationMin": 0.5, "saturationMax": 1.0,
+      "valueMin": 0.6, "valueMax": 1.0,
+      "minCoverage": 0.5
+    }
+  },
+  "coordinateSpace": "GAME",
+  "source": "images/border-rules/sources/battlegrounds-choose-one.png",
+  "format": 3
+}

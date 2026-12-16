@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import club.xiaojiawei.controls.ico.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import java.lang.Double?>
+<?import club.xiaojiawei.controls.NotificationManager?>
+<?import club.xiaojiawei.factory.NotificationFactory?>
+<?import club.xiaojiawei.controls.ProgressModal?>
+<?import club.xiaojiawei.hs.app.component.TipNode?>
+<?import club.xiaojiawei.hs.app.component.SaveButton?>
+<StackPane xmlns="http://javafx.com/javafx"
+           xmlns:fx="http://javafx.com/fxml"
+           style="-fx-background-color: white"
+           fx:controller="club.xiaojiawei.hs.app.controller.javafx.WorkRuleSettingsController"
+           fx:id="rootPane"
+           stylesheets="@css/tableview.css, @css/workRuleSettings.css"
+           prefHeight="600.0" prefWidth="1260.0">
+    <VBox>
+        <ScrollPane fitToHeight="true" fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="scroll-pane-item"
+                    style="-fx-background: white;">
+            <Accordion fx:id="accordion" styleClass="accordion-ui, accordion-ui-big, accordion-ui-pure" minHeight="400"
+                       expandedPane="$setRulePane">
+                <panes>
+                    <TitledPane fx:id="setRulePane" text="定义规则">
+                        <fx:define>
+                            <Double fx:id="icoScale" fx:value="1"/>
+                        </fx:define>
+                        <SplitPane dividerPositions="0.20" styleClass="split-pane-ui" VBox.vgrow="ALWAYS">
+                            <VBox spacing="5" style="-fx-padding: 15;" minWidth="0">
+                                <TableView fx:id="workRuleSetTable" VBox.vgrow="ALWAYS"
+                                           styleClass="table-view-idea, table-view-idea-small, table-view-idea-upright">
+                                    <columnResizePolicy>
+                                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                                    </columnResizePolicy>
+                                    <columns>
+                                        <TableColumn fx:id="noSetCol" text="#" minWidth="20" maxWidth="20"/>
+                                        <TableColumn fx:id="nameSetCol" text="规则名" minWidth="100"
+                                                     sortable="false"/>
+                                    </columns>
+                                </TableView>
+                                <HBox style="-fx-padding: 5;-fx-spacing: 15" alignment="CENTER_LEFT">
+                                    <Button styleClass="btn-ui, btn-ui-normal, btn-ui-small" onAction="#addRulerSet">
+                                        <graphic>
+                                            <AddIco scaleX="$icoScale" scaleY="$icoScale"/>
+                                        </graphic>
+                                    </Button>
+                                    <Button styleClass="btn-ui, btn-ui-error, btn-ui-small" onAction="#delRulerSet">
+                                        <graphic>
+                                            <ClearIco scaleX="$icoScale" scaleY="$icoScale" color="black"/>
+                                        </graphic>
+                                    </Button>
+                                    <Button styleClass="btn-ui, btn-ui-small" onAction="#copyRulerSet">
+                                        <graphic>
+                                            <CopyIco scaleX="$icoScale" scaleY="$icoScale" color="black"/>
+                                        </graphic>
+                                    </Button>
+                                </HBox>
+                            </VBox>
+                            <VBox spacing="5" style="-fx-padding: 15;" minWidth="200">
+                                <TableView fx:id="selectedWorkRuleTable" VBox.vgrow="ALWAYS"
+                                           styleClass="table-view-idea, table-view-idea-upright">
+                                    <columnResizePolicy>
+                                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                                    </columnResizePolicy>
+                                    <columns>
+                                        <TableColumn fx:id="selectedTimeCol" text="时间" minWidth="160" maxWidth="160"
+                                                     sortable="false"/>
+                                        <TableColumn fx:id="accountCol" text="账号" minWidth="100" prefWidth="150"
+                                                     maxWidth="180"
+                                                     sortable="false"/>
+                                        <TableColumn fx:id="selectedAfterOperationCol" text="完成后执行" minWidth="100"
+                                                     prefWidth="200"
+                                                     sortable="false"/>
+                                        <TableColumn fx:id="selectedRunModeCol" text="模式" minWidth="100"
+                                                     prefWidth="100" maxWidth="150"
+                                                     sortable="false"/>
+                                        <TableColumn fx:id="selectedStrategyCol" text="策略" minWidth="100"
+                                                     prefWidth="100" maxWidth="150"
+                                                     sortable="false"/>
+                                        <TableColumn fx:id="selectedDeckPosCol" minWidth="60" prefWidth="100"
+                                                     maxWidth="150"
+                                                     sortable="false">
+                                            <graphic>
+                                                <Label text="卡组位" contentDisplay="RIGHT">
+                                                    <graphic>
+                                                        <TipNode
+                                                                text="每次选择的卡组是第一页的第几号位，多选则随机选择"/>
+                                                    </graphic>
+                                                </Label>
+                                            </graphic>
+                                        </TableColumn>
+                                        <TableColumn fx:id="selectedEnableCol" text="启用" maxWidth="30" minWidth="30"/>
+                                    </columns>
+                                </TableView>
+                                <HBox style="-fx-padding: 5;-fx-spacing: 15" alignment="CENTER_LEFT">
+                                    <Button styleClass="btn-ui, btn-ui-normal, btn-ui-small" onAction="#addRuler">
+                                        <graphic>
+                                            <AddIco scaleX="$icoScale" scaleY="$icoScale"/>
+                                        </graphic>
+                                    </Button>
+                                    <Button styleClass="btn-ui, btn-ui-error, btn-ui-small" onAction="#delRuler">
+                                        <graphic>
+                                            <ClearIco scaleX="$icoScale" scaleY="$icoScale" color="black"/>
+                                        </graphic>
+                                    </Button>
+                                    <Button styleClass="btn-ui, btn-ui-small" onAction="#copyRuler">
+                                        <graphic>
+                                            <CopyIco scaleX="$icoScale" scaleY="$icoScale" color="black"/>
+                                        </graphic>
+                                    </Button>
+                                    <Button text="刷新账号" styleClass="btn-ui, btn-ui-small"
+                                            onAction="#refreshAccounts"/>
+                                    <Button text="账号管理" styleClass="btn-ui, btn-ui-small"
+                                            onAction="#manageAccounts"/>
+                                </HBox>
+                            </VBox>
+                        </SplitPane>
+                    </TitledPane>
+                    <TitledPane fx:id="applyRulePane" text="应用规则">
+                        <FlowPane alignment="TOP_CENTER" vgap="40" hgap="20" style="-fx-padding: 15">
+                            <HBox alignment="CENTER_LEFT" spacing="10" prefHeight="40">
+                                <Label text="每天" styleClass="dateLabel"/>
+                                <ComboBox fx:id="everyDayComboBox"
+                                          styleClass="combo-box-ui, combo-box-ui-normal"
+                                          minWidth="150" HBox.hgrow="ALWAYS"/>
+                            </HBox>
+
+                            <HBox alignment="CENTER_LEFT" spacing="10" prefHeight="40">
+                                <Label text="周一" styleClass="dateLabel"/>
+                                <ComboBox fx:id="monComboBox"
+                                          styleClass="combo-box-ui, combo-box-ui-normal"
+                                          minWidth="150" HBox.hgrow="ALWAYS"/>
+                            </HBox>
+
+                            <HBox alignment="CENTER_LEFT" spacing="10" prefHeight="40">
+                                <Label text="周二" styleClass="dateLabel"/>
+                                <ComboBox fx:id="tueComboBox"
+                                          styleClass="combo-box-ui, combo-box-ui-normal"
+                                          minWidth="150" HBox.hgrow="ALWAYS"/>
+                            </HBox>
+
+                            <HBox alignment="CENTER_LEFT" spacing="10" prefHeight="40">
+                                <Label text="周三" styleClass="dateLabel"/>
+                                <ComboBox fx:id="wedComboBox"
+                                          styleClass="combo-box-ui, combo-box-ui-normal"
+                                          minWidth="150" HBox.hgrow="ALWAYS"/>
+                            </HBox>
+
+                            <HBox alignment="CENTER_LEFT" spacing="10" prefHeight="40">
+                                <Label text="周四" styleClass="dateLabel"/>
+                                <ComboBox fx:id="thuComboBox"
+                                          styleClass="combo-box-ui, combo-box-ui-normal"
+                                          minWidth="150" HBox.hgrow="ALWAYS"/>
+                            </HBox>
+
+                            <HBox alignment="CENTER_LEFT" spacing="10" prefHeight="40">
+                                <Label text="周五" styleClass="dateLabel"/>
+                                <ComboBox fx:id="friComboBox"
+                                          styleClass="combo-box-ui, combo-box-ui-normal"
+                                          minWidth="150" HBox.hgrow="ALWAYS"/>
+                            </HBox>
+
+                            <HBox alignment="CENTER_LEFT" spacing="10" prefHeight="40">
+                                <Label text="周六" styleClass="dateLabel"/>
+                                <ComboBox fx:id="satComboBox"
+                                          styleClass="combo-box-ui, combo-box-ui-normal"
+                                          minWidth="150" HBox.hgrow="ALWAYS"/>
+                            </HBox>
+
+                            <HBox alignment="CENTER_LEFT" spacing="10" prefHeight="40">
+                                <Label text="周日" styleClass="dateLabel"/>
+                                <ComboBox fx:id="sunComboBox"
+                                          styleClass="combo-box-ui, combo-box-ui-normal"
+                                          minWidth="150" HBox.hgrow="ALWAYS"/>
+                            </HBox>
+
+                        </FlowPane>
+                    </TitledPane>
+                </panes>
+            </Accordion>
+        </ScrollPane>
+        <HBox style="-fx-padding: 15;-fx-background-color: white" alignment="CENTER_RIGHT">
+            <SaveButton text="保存" styleClass="btn-ui, btn-ui-success" onAction="#save"/>
+        </HBox>
+    </VBox>
+    <ProgressModal fx:id="progressModal" tip="加载中..."/>
+    <NotificationManager fx:id="notificationManager" notificationPos="BOTTOM_CENTER">
+        <NotificationFactory size="SMALL"/>
+    </NotificationManager>
+</StackPane>

@@ -1,0 +1,21 @@
+{
+  "id": "use_hero_power",
+  "label": "英雄技能使用结果",
+  "kind": "RESULT",
+  "source": "images/result-templates/actions/use_hero_power.png",
+  "regions": [
+    {
+      "threshold": 0.6,
+      "template": "result-templates/mt/actions/use_hero_power_1.mt",
+      "rect": {
+        "left": -0.42907801418439706,
+        "right": 0.4219858156028368,
+        "top": -0.38732394366197165,
+        "bottom": 0.4366197183098592
+      },
+      "anchor": "match.friendly_hero_power",
+      "node": "face",
+      "coordinateSpace": "OBJECT"
+    }
+  ]
+}

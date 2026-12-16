@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.StackPane?>
+<?import club.xiaojiawei.controls.LabelSeparator?>
+<?import club.xiaojiawei.controls.NotificationManager?>
+<?import club.xiaojiawei.factory.NotificationFactory?>
+<?import club.xiaojiawei.hs.app.component.GameFramePane?>
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="club.xiaojiawei.hs.app.controller.javafx.GameFrameController"
+            prefHeight="410" prefWidth="1000" stylesheets="@css/game-frame.css">
+    <top>
+        <LabelSeparator>
+            <graphic>
+                <MenuButton fx:id="addMenu" text="+ 添加画面" onShowing="#refreshSources"
+                            styleClass="menu-btn-ui, menu-btn-ui-small, menu-btn-ui-normal"/>
+            </graphic>
+        </LabelSeparator>
+    </top>
+    <center>
+        <StackPane styleClass="game-frame-content">
+            <ScrollPane fx:id="previewScroll" fitToWidth="true" hbarPolicy="NEVER" styleClass="game-frame-scroll">
+                <GameFramePane fx:id="previewsPane" minWidth="0" snapToPixel="false"/>
+            </ScrollPane>
+            <Label fx:id="emptyLabel" text="暂无游戏画面" mouseTransparent="true"/>
+            <NotificationManager fx:id="notificationManager" notificationPos="BOTTOM_CENTER">
+                <NotificationFactory showingCloseBtn="false" size="SMALL"/>
+            </NotificationManager>
+        </StackPane>
+    </center>
+</BorderPane>

@@ -1,0 +1,96 @@
+package club.xiaojiawei.hs.app.plugin
+
+import club.xiaojiawei.hs.api.GameSnapshot
+import club.xiaojiawei.hs.runtime.ActionConfirmationState
+import club.xiaojiawei.hs.runtime.DispatchContext
+import club.xiaojiawei.hs.sdk.ConfirmationOptions
+import club.xiaojiawei.hs.sdk.InputReadinessPolicyEnum
+import club.xiaojiawei.hs.sdk.InteractionKindEnum
+import club.xiaojiawei.hs.sdk.InteractionOptions
+import club.xiaojiawei.hs.sdk.PluginContext
+import club.xiaojiawei.hs.sdk.StrategyFactory
+import club.xiaojiawei.hs.sdk.VisualObservation
+import java.time.Clock
+import java.time.Duration
+
+/**
+ * 桌面输入与 OpenCV 视觉服务的执行平台适配。
+ * @author 肖嘉威
+ * @date 2026/11/7 13:55
+ */
+class DesktopGameExecution private constructor(
+    private val input: DesktopInput,
+    private val interactionVisual: InteractionVisualService,
+    private val defaultInteraction: (ConfirmationOperationEnum) -> InteractionOptions,
+    private val concedeMenu: () -> ConcedeMenuCheck,
+    private val visualConfirmations: VisualConfirmationFactory,
+    private val retryConcede: Boolean,
+) : GameExecutionPlatform {
+    override fun inputReady(): Boolean = input.pollResponse()
+    override fun presentationDelay(snapshot: GameSnapshot): Duration = input.presentationDelay(snapshot)
+
+    override fun update(snapshot: GameSnapshot, playerId: Int?) = interactionVisual.update(snapshot, playerId)
+
+    override fun watch(entityId: Int, kind: InteractionKindEnum): AutoCloseable = interactionVisual.watch(entityId, kind)
+
+    override fun createExecutor(
+        prepareInput: (DispatchContext) -> VisualConfirmation?,
+        beforeInput: (DispatchContext) -> Unit,
+        inputSent: (DispatchContext, Int?) -> Unit,
+        inputFailed: (DispatchContext) -> Unit,
+        whileEndTurnPending: (DispatchContext, (ActionConfirmationState) -> Unit) -> Boolean,
+    ): GameExecutionPlatform.Executor = DesktopActionExecutor(
+        input, prepareInput, inputSent, inputFailed,
+        defaultInteraction, OpenCvInteractionChecks(interactionVisual), concedeMenu, beforeInput, visualConfirmations,
+        whileEndTurnPending, retryConcede
+    )
+
+    override fun close() {
+        interactionVisual.close()
+        input.closeResponseCheck()
+    }
+
+    companion object {
+        fun create(
+            factory: StrategyFactory,
+            config: PluginContext,
+            input: DesktopInput,
+            clock: Clock = Clock.systemUTC(),
+            defaultConfirmationTimeout: () -> Duration = { Duration.ofSeconds(3) },
+            defaultConfirmation: (ConfirmationOperationEnum) -> ConfirmationOptions = {
+                ConfirmationOptions(true, false)
+            },
+            visualConfirmations: VisualConfirmationFactory = VisualConfirmationFactory { _, _ ->
+                throw UnsupportedOperationException("宿主未提供视觉确认")
+            },
+            requestGate: DesktopRequestGate = DesktopRequestGate(),
+            defaultInteraction: (ConfirmationOperationEnum) -> InteractionOptions = {
+                InteractionOptions(InputReadinessPolicyEnum.IGNORE, false, Duration.ofSeconds(2), Duration.ofSeconds(2))
+            },
+            operationConfirmationTimeout: ((ConfirmationOperationEnum) -> Duration)? = null,
+            interactionVisualFactory: ((VisualObservation, Long) -> Unit) -> InteractionVisualService = { callback ->
+                InteractionVisualService(callback)
+            },
+            concedeMenu: () -> ConcedeMenuCheck = { OpenCvConcedeMenuCheck() },
+        ): GameExecutionBridge = GameExecutionBridge(
+            factory, config,
+            platform = { callback ->
+                DesktopGameExecution(
+                    input,
+                    interactionVisualFactory(callback),
+                    defaultInteraction,
+                    concedeMenu,
+                    visualConfirmations,
+                    retryConcede = factory.id() != GameDebugSession.FACTORY_ID,
+                )
+            },
+            clock = clock,
+            defaultConfirmationTimeout = defaultConfirmationTimeout,
+            defaultConfirmation = defaultConfirmation,
+            visualConfirmations = visualConfirmations,
+            requestGate = requestGate,
+            operationConfirmationTimeout = operationConfirmationTimeout,
+            selectionReadiness = defaultInteraction,
+        )
+    }
+}

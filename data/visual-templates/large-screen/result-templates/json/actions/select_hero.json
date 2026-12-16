@@ -1,0 +1,20 @@
+{
+  "id" : "select_hero",
+  "label" : "酒馆战棋英雄选择就绪",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/sources/source-17444648029222181656-Hearthstone Screenshot 11-19-26 23.31.36.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : -1.3591440310158505,
+      "right" : 1.4235796806502288,
+      "top" : -0.5961312519169846,
+      "bottom" : -0.11139873440095786
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/actions/select_hero_1.mt",
+    "source" : "images/result-templates/sources/source-17444648029222181656-Hearthstone Screenshot 11-19-26 23.31.36.png",
+    "anchor" : "BoardStandardGame",
+    "node" : "ChoiceBanner",
+    "coordinateSpace" : "OBJECT"
+  } ]
+}

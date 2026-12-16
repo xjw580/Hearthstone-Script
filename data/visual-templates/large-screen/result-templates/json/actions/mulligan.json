@@ -1,0 +1,20 @@
+{
+  "id" : "mulligan",
+  "label" : "起手换牌界面",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/actions/mulligan.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : -0.9076915670754211,
+      "right" : 0.8824218457757563,
+      "top" : -0.3524469712351844,
+      "bottom" : 0.07890565836750889
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/actions/mulligan_1.mt",
+    "source" : "images/result-templates/actions/mulligan.png",
+    "anchor" : "BoardStandardGame",
+    "node" : "ChoiceBanner",
+    "coordinateSpace" : "OBJECT"
+  } ]
+}

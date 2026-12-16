@@ -1,0 +1,19 @@
+{
+  "controls": [
+    {
+      "id": "choice.confirm",
+      "label": "选择：确认多选",
+      "coordinateSpace": "PROJECTED"
+    },
+    {
+      "id": "choice.timeline[0]",
+      "label": "选择：时间线 1（回溯）",
+      "coordinateSpace": "PROJECTED"
+    },
+    {
+      "id": "choice.timeline[1]",
+      "label": "选择：时间线 2（维持）",
+      "coordinateSpace": "PROJECTED"
+    }
+  ]
+}

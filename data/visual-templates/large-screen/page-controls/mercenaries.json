@@ -1,0 +1,10 @@
+{
+  "controls": [
+    {
+      "id": "mercenaries.back",
+      "label": "佣兵战纪：返回",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/result-templates/pages/enter_mercenaries_map.png"
+    }
+  ]
+}

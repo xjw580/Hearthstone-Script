@@ -1,0 +1,29 @@
+{
+  "format": 3,
+  "coordinateSpace": "GAME",
+  "colors": {
+    "READY": {
+      "hueMin": 80.0,
+      "hueMax": 150.0,
+      "saturationMin": 0.5,
+      "saturationMax": 1.0,
+      "valueMin": 0.6,
+      "valueMax": 1.0,
+      "minCoverage": 0.18
+    },
+    "CONDITION": {
+      "hueMin": 35.0,
+      "hueMax": 70.0,
+      "saturationMin": 0.7,
+      "saturationMax": 1.0,
+      "valueMin": 0.85,
+      "valueMax": 1.0,
+      "minCoverage": 0.25
+    }
+  },
+  "artworkRegion": null,
+  "targetShapes": null,
+  "source": "images/border-rules/sources/battlegrounds-windows-friendly-4.png",
+  "artworkShapes": {},
+  "sourceShapes": {}
+}

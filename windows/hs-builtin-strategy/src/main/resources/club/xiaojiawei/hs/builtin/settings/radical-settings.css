@@ -1,0 +1,17 @@
+/**
+ * 激进策略卡牌组设置样式
+ * @author 肖嘉威
+ * @date 2026/11/6 21:15
+ */
+.section-title {
+    -fx-font-weight: bold;
+    -fx-padding: 0 0 5 0;
+}
+
+.column-settings-icon {
+    -fx-fill: main-color;
+}
+
+.weight-column .label {
+    -fx-content-display: RIGHT;
+}

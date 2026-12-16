@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import club.xiaojiawei.controls.ProgressModal?>
+<?import club.xiaojiawei.hs.app.component.SettingsSearchField?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<StackPane xmlns="http://javafx.com/javafx"
+           xmlns:fx="http://javafx.com/fxml"
+           stylesheets="@../css/tableview.css, @../css/settings/settings.css"
+           fx:controller="club.xiaojiawei.hs.app.controller.javafx.settings.SettingsController"
+           fx:id="rootPane"
+           styleClass="settings-root">
+    <VBox alignment="CENTER">
+        <SettingsSearchField fx:id="searchField"/>
+        <TabPane fx:id="tabPane"
+                 tabClosingPolicy="UNAVAILABLE"
+                 VBox.vgrow="ALWAYS"
+                 styleClass="tab-pane-ui">
+            <Tab fx:id="initTab"/>
+            <Tab fx:id="advancedTab"/>
+            <Tab fx:id="accountManagementTab"/>
+            <Tab fx:id="confirmationTab"/>
+            <Tab fx:id="pluginTab"/>
+            <Tab fx:id="cardCatalogTab"/>
+            <Tab fx:id="developerTab"/>
+            <Tab fx:id="aboutTab"/>
+        </TabPane>
+    </VBox>
+    <ProgressModal fx:id="progressModal"/>
+</StackPane>

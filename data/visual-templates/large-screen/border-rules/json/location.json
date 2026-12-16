@@ -1,0 +1,27 @@
+{
+  "format": 3,
+  "coordinateSpace": "OBJECT",
+  "colors": {},
+  "artworkRegion": {
+    "left": -0.325503355704698,
+    "right": 0.3389261744966443,
+    "top": -0.29411764705882354,
+    "bottom": 0.28823529411764715
+  },
+  "source": "images/object-frames/location_frames.png",
+  "sourceShapes": {
+    "LOCATION": {
+      "colors": {
+        "READY": {
+          "hueMin": 80.0,
+          "hueMax": 155.0,
+          "saturationMin": 0.5,
+          "saturationMax": 1.0,
+          "valueMin": 0.6,
+          "valueMax": 1.0,
+          "minCoverage": 0.3
+        }
+      }
+    }
+  }
+}

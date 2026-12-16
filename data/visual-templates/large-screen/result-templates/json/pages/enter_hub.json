@@ -1,0 +1,19 @@
+{
+  "id" : "enter_hub",
+  "label" : "主界面",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/pages/enter_hub.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : -1.9503679863561796,
+      "right" : 2.013623164292056,
+      "top" : -1.6927499250268991,
+      "bottom" : 1.6597745055745339
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/pages/enter_hub_1.mt",
+    "anchor" : "TheBox",
+    "node" : "CameraClosedWithDrawer",
+    "coordinateSpace" : "OBJECT"
+  } ]
+}

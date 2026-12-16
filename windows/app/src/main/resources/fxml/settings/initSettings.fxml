@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import club.xiaojiawei.controls.ico.FileIco?>
+<?import club.xiaojiawei.controls.NotificationManager?>
+<?import club.xiaojiawei.factory.NotificationFactory?>
+<?import club.xiaojiawei.hs.app.component.SettingHBox?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import club.xiaojiawei.hs.app.component.SaveButton?>
+<StackPane xmlns="http://javafx.com/javafx"
+           xmlns:fx="http://javafx.com/fxml"
+           stylesheets="@../css/settings/initSettings.css"
+           fx:id="rootPane"
+           fx:controller="club.xiaojiawei.hs.app.controller.javafx.settings.InitSettingsController">
+    <VBox>
+        <ScrollPane VBox.vgrow="ALWAYS" styleClass="scroll-pane-item">
+            <VBox styleClass="settings-list">
+                <SettingHBox name="炉石传说安装路径" tabWindow="INIT_SETTINGS">
+                    <Hyperlink fx:id="gamePath" onAction="#openGamePath"/>
+                    <Button styleClass="btn-ui, btn-ui-small" onAction="#gameClicked" text="选择">
+                        <graphic>
+                            <FileIco/>
+                        </graphic>
+                    </Button>
+                </SettingHBox>
+                <SettingHBox name="战网程序路径" tabWindow="INIT_SETTINGS">
+                    <Hyperlink fx:id="platformPath" onAction="#openPlatformPath"/>
+                    <Button styleClass="btn-ui, btn-ui-small" onAction="#platformClicked" text="选择">
+                        <graphic>
+                            <FileIco/>
+                        </graphic>
+                    </Button>
+                </SettingHBox>
+                <SettingHBox name="选择卡组位" tip="每次选择的卡组是第一页的第几号位，多选则随机选择"
+                             tabWindow="INIT_SETTINGS">
+                    <FlowPane fx:id="chooseDeckPosPane" hgap="11" vgap="5" alignment="CENTER_LEFT"/>
+                </SettingHBox>
+            </VBox>
+        </ScrollPane>
+        <HBox styleClass="confirm-btn-group">
+            <Button text="应用" styleClass="btn-ui, btn-ui-normal" onAction="#apply"/>
+            <SaveButton text="保存" styleClass="btn-ui, btn-ui-success" onAction="#save"/>
+        </HBox>
+    </VBox>
+
+    <NotificationManager fx:id="notificationManager" notificationPos="BOTTOM_CENTER">
+        <NotificationFactory showingCloseBtn="false" size="SMALL"/>
+    </NotificationManager>
+</StackPane>

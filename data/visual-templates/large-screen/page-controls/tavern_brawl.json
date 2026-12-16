@@ -1,0 +1,10 @@
+{
+  "controls": [
+    {
+      "id": "tavern_brawl.back",
+      "label": "乱斗：返回",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/result-templates/pages/enter_tavern_brawl.png"
+    }
+  ]
+}

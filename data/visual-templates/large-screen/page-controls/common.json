@@ -1,0 +1,16 @@
+{
+  "controls": [
+    {
+      "id": "common.visual_pointer",
+      "label": "通用：视觉检测鼠标停留区域",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/source-16580881839377670935-Hearthstone Screenshot 11-13-26 01.04.42.png"
+    },
+    {
+      "id": "common.settings",
+      "label": "通用：设置",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/common.settings.png"
+    }
+  ]
+}

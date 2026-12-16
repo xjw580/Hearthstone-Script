@@ -1,0 +1,10 @@
+{
+  "controls": [
+    {
+      "id": "journal.back",
+      "label": "日志：返回",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/journal.png"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+.dateLabel{
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER;
+}
+
+#selectedWorkRuleTable .table-row-cell:strategy-conflict .table-cell {
+    /*-fx-border-color: #c62828;*/
+    /*-fx-border-width: 0 0 1 0;*/
+    -fx-background-color: #ffd073;
+}

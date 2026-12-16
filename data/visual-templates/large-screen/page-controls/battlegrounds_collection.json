@@ -1,0 +1,10 @@
+{
+  "controls": [
+    {
+      "id": "battlegrounds_collection.back",
+      "label": "酒馆战棋收藏：返回",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/game-11998449042176442201.png"
+    }
+  ]
+}

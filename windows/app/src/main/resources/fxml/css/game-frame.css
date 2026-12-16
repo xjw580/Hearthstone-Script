@@ -1,0 +1,82 @@
+.game-frame-toolbar {
+    -fx-padding: 5;
+    -fx-border-color: -fx-box-border;
+    -fx-border-width: 0 0 1 0;
+}
+
+.game-frame-content {
+    -fx-padding: 10 12 12;
+}
+
+.game-frame-scroll,
+.game-frame-scroll > .viewport {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+}
+
+.game-frame-tile {
+    -fx-background-color: -fx-control-inner-background;
+    -fx-background-radius: 5;
+    -fx-border-color: -fx-box-border;
+    -fx-border-radius: 5;
+}
+
+.game-frame-tile:drop-before {
+    -fx-border-color: -fx-box-border -fx-box-border -fx-box-border #3478c7;
+    -fx-border-width: 1 1 1 3;
+}
+
+.game-frame-tile:drop-after {
+    -fx-border-color: -fx-box-border #3478c7 -fx-box-border -fx-box-border;
+    -fx-border-width: 1 3 1 1;
+}
+
+.game-frame-tile-header {
+    -fx-padding: 4 8;
+}
+
+.game-frame-title {
+    -fx-cursor: move;
+    -fx-font-weight: bold;
+}
+
+.game-frame-title:focused {
+    -fx-underline: true;
+}
+
+.game-frame-status-dot {
+    -fx-fill: #a96519;
+}
+
+.game-frame-status:connected .game-frame-status-dot {
+    -fx-fill: #2a873a;
+}
+
+.game-frame-remove {
+    -fx-padding: 0 5;
+}
+
+.game-frame-screen {
+    -fx-background-color: #18222e;
+    -fx-background-radius: 0 0 4 4;
+}
+
+.game-frame-waiting {
+    -fx-padding: 8;
+    -fx-text-fill: white;
+}
+
+.game-frame-resize-handle {
+    -fx-background-color: rgba(24, 34, 46, 0.78);
+    -fx-background-radius: 4 0 4 0;
+    -fx-cursor: se-resize;
+}
+
+.game-frame-resize-handle:hover,
+.game-frame-resize-handle:focused {
+    -fx-background-color: #374a60;
+}
+
+.game-frame-resize-handle Line {
+    -fx-stroke: #d1dae5;
+}

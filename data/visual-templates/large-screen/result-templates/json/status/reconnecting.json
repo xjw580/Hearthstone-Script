@@ -1,0 +1,13 @@
+{
+  "id" : "reconnecting",
+  "label" : "正在重新连接",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/status/reconnecting.png",
+  "regions" : [ {
+    "threshold" : 0.75,
+    "template" : "result-templates/mt/status/reconnecting_1.mt",
+    "anchor" : "connection.cancel_reconnect",
+    "node" : "progressButton",
+    "coordinateSpace" : "OBJECT"
+  } ]
+}

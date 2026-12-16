@@ -1,0 +1,10 @@
+{
+  "controls": [
+    {
+      "id": "pack_opening.back",
+      "label": "开包：返回",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/result-templates/pages/enter_pack_opening.png"
+    }
+  ]
+}

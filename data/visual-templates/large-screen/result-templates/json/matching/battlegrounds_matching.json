@@ -1,0 +1,20 @@
+{
+  "id": "battlegrounds_matching",
+  "label": "酒馆战棋匹配中",
+  "kind": "RESULT",
+  "regions": [
+    {
+      "threshold": 0.6,
+      "template": "result-templates/mt/matching/battlegrounds_matching_1.mt",
+      "rect": {
+        "left": -1.5075187969924813,
+        "right": 1.3872180451127818,
+        "top": -7.889610389610389,
+        "bottom": -2.824675324675324
+      },
+      "anchor": "battlegrounds.cancel_matching",
+      "coordinateSpace": "OBJECT"
+    }
+  ],
+  "source": "images/result-templates/matching/battlegrounds_matching.png"
+}

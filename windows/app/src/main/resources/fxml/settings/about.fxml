@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import club.xiaojiawei.controls.ico.GiteeIco?>
+<?import club.xiaojiawei.controls.ico.GithubIco?>
+<?import club.xiaojiawei.controls.NotificationManager?>
+<?import club.xiaojiawei.factory.NotificationFactory?>
+<?import club.xiaojiawei.hs.app.component.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<?import java.lang.Double?>
+<StackPane xmlns="http://javafx.com/javafx"
+           xmlns:fx="http://javafx.com/fxml"
+           stylesheets="@../css/settings/about.css"
+           fx:id="rootPane"
+           fx:controller="club.xiaojiawei.hs.app.controller.javafx.settings.AboutController">
+    <Navigation showNavigationBar="false">
+        <TitledPane text="本软件"
+                    styleClass="titled-pane-ui, titled-pane-ui-big, titled-pane-ui-pure, item-titled-pane">
+            <VBox styleClass="settings-list">
+                <HBox styleClass="settings-hbox" spacing="10">
+                    <VBox spacing="25">
+                        <HBox alignment="CENTER_LEFT" spacing="10">
+                            <fx:define>
+                                <Double fx:id="icoSize" fx:value="40"/>
+                            </fx:define>
+                            <ImageView fx:id="projectIco" fitHeight="${icoSize}" fitWidth="${icoSize}"
+                                       onMouseClicked="#unlockDeveloperOptions"/>
+                            <Label text="Hearthstone-Script"
+                                   style="-fx-font-weight: bold;-fx-font-size: 18"/>
+                        </HBox>
+                        <Label text="Copyright © 2024 肖嘉威"/>
+                        <Label text="本项目遵循 GPL 3.0 开源协议"/>
+                        <HBox alignment="CENTER_LEFT" spacing="10">
+                            <Label text="项目主页"/>
+                            <HBox spacing="5" alignment="CENTER_LEFT">
+                                <fx:define>
+                                    <Double fx:id="icoScale" fx:value="1.1"/>
+                                </fx:define>
+                                <UrlLabel url="https://gitee.com/zergqueen/Hearthstone-Script">
+                                    <graphic>
+                                        <GiteeIco scaleX="${icoScale}" scaleY="${icoScale}"/>
+                                    </graphic>
+                                </UrlLabel>
+                                <UrlLabel url="https://github.com/xjw580/Hearthstone-Script">
+                                    <graphic>
+                                        <GithubIco scaleX="${icoScale}" scaleY="${icoScale}"/>
+                                    </graphic>
+                                </UrlLabel>
+                            </HBox>
+                        </HBox>
+                        <Label text="本软件面向个人免费使用，所有需要收费的都是骗子！"
+                               style="-fx-font-size: 13;-fx-font-weight: bold"/>
+                        <HBox alignment="CENTER_LEFT" spacing="10">
+                            <Label text="软件下载"/>
+                            <HBox spacing="5" alignment="CENTER_LEFT">
+                                <UrlLabel url="https://gitee.com/zergqueen/Hearthstone-Script/releases">
+                                    <graphic>
+                                        <GiteeIco scaleX="${icoScale}" scaleY="${icoScale}"/>
+                                    </graphic>
+                                </UrlLabel>
+                                <UrlLabel
+                                        url="https://github.com/xjw580/Hearthstone-Script/releases/latest">
+                                    <graphic>
+                                        <GithubIco scaleX="${icoScale}" scaleY="${icoScale}"/>
+                                    </graphic>
+                                </UrlLabel>
+                            </HBox>
+                        </HBox>
+                        <HBox spacing="10">
+                            <UrlLabel text="捐赠">
+                                <content>
+                                    <ImageView fx:id="donateImageView" preserveRatio="true" fitWidth="400"/>
+                                </content>
+                            </UrlLabel>
+                            <UrlLabel text="加入频道">
+                                <content>
+                                    <ImageView fx:id="joinChannelImageView" preserveRatio="true"
+                                               fitWidth="250"/>
+                                </content>
+                            </UrlLabel>
+                            <UrlLabel text="使用步骤" url="https://github.com/xjw580/Hearthstone-Script/#-%E4%BD%BF%E7%94%A8%E6%AD%A5%E9%AA%A4"/>
+                            <UrlLabel text="常见问题" url="https://github.com/xjw580/Hearthstone-Script/blob/master/doc/%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98.md"/>
+                        </HBox>
+                    </VBox>
+                </HBox>
+            </VBox>
+        </TitledPane>
+        <TitledPane text="第三方库" expanded="false"
+                    styleClass="titled-pane-ui, titled-pane-ui-big, titled-pane-ui-pure, item-titled-pane">
+            <VBox styleClass="settings-list">
+                <HBox styleClass="settings-hbox">
+                    <UrlLabel text="javafx-md" url="https://github.com/xjw580/javafx-md"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Label text="MPL 2.0"/>
+                </HBox>
+                <HBox styleClass="settings-hbox">
+                    <UrlLabel text="bytebuddy" url="https://github.com/raphw/byte-buddy"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Label text="Apache 2.0"/>
+                </HBox>
+                <HBox styleClass="settings-hbox">
+                    <UrlLabel text="tess4j" url="https://github.com/nguyenq/tess4j"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Label text="Apache 2.0"/>
+                </HBox>
+                <HBox styleClass="settings-hbox">
+                    <UrlLabel text="kotlin" url="https://kotlinlang.org/"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Label text="Apache 2.0"/>
+                </HBox>
+                <HBox styleClass="settings-hbox">
+                    <UrlLabel text="kotlinx" url="https://kotlinlang.org/"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Label text="Apache 2.0"/>
+                </HBox>
+                <HBox styleClass="settings-hbox">
+                    <UrlLabel text="mapstruct" url="https://github.com/mapstruct/mapstruct"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Label text="Apache 2.0"/>
+                </HBox>
+                <HBox styleClass="settings-hbox">
+                    <UrlLabel text="slf4j" url="https://github.com/qos-ch/slf4j"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Label text="MIT"/>
+                </HBox>
+                <HBox styleClass="settings-hbox">
+                    <UrlLabel text="logback" url="https://github.com/qos-ch/logback"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Label text="LGPL 2.1"/>
+                </HBox>
+                <HBox styleClass="settings-hbox">
+                    <UrlLabel text="kotlin-logging" url="https://github.com/oshai/kotlin-logging"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Label text="Apache 2.0"/>
+                </HBox>
+                <HBox styleClass="settings-hbox">
+                    <UrlLabel text="spring-framework"
+                              url="https://github.com/spring-projects/spring-framework"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Label text="Apache 2.0"/>
+                </HBox>
+                <HBox styleClass="settings-hbox">
+                    <UrlLabel text="sqlite-jdbc" url="https://github.com/xerial/sqlite-jdbc"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Label text="Apache 2.0"/>
+                </HBox>
+                <HBox styleClass="settings-hbox">
+                    <UrlLabel text="jackson-databind" url="https://github.com/FasterXML/jackson-databind"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Label text="Apache 2.0"/>
+                </HBox>
+                <HBox styleClass="settings-hbox">
+                    <UrlLabel text="javafx" url="https://github.com/openjdk/jfx"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Label text="GPL 2.0 with Classpath Exception"/>
+                </HBox>
+                <HBox styleClass="settings-hbox">
+                    <UrlLabel text="javafx-ui" url="https://github.com/xjw580/javafx-ui"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Label text="MPL 2.0"/>
+                </HBox>
+                <HBox styleClass="settings-hbox">
+                    <UrlLabel text="javafx-kt" url="https://github.com/xjw580/javafx-kt"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Label text="MPL 2.0"/>
+                </HBox>
+                <HBox styleClass="settings-hbox">
+                    <UrlLabel text="jintellitype" url="https://github.com/melloware/jintellitype"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Label text="Apache 2.0"/>
+                </HBox>
+                <HBox styleClass="settings-hbox">
+                    <UrlLabel text="jna" url="https://github.com/java-native-access/jna"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Label text="Apache 2.0 OR LGPL 2.1"/>
+                </HBox>
+                <HBox styleClass="settings-hbox">
+                    <UrlLabel text="ini4j" url="http://www.ini4j.org/"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Label text="Apache 2.0"/>
+                </HBox>
+                <HBox styleClass="settings-hbox">
+                    <UrlLabel text="Interception" url="https://github.com/oblitum/Interception"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Label text="LGPL 3.0"/>
+                </HBox>
+                <HBox styleClass="settings-hbox">
+                    <UrlLabel text="tilesfx" url="https://github.com/HanSolo/tilesfx"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Label text="Apache 2.0"/>
+                </HBox>
+                <HBox styleClass="settings-hbox">
+                    <UrlLabel text="JOCL" url="https://github.com/gpu/JOCL"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Label text="MIT"/>
+                </HBox>
+                <HBox styleClass="settings-hbox">
+                    <UrlLabel text="OpenCV (OpenPnP)" url="https://github.com/openpnp/opencv"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Label text="见项目许可证"/>
+                </HBox>
+                <HBox styleClass="settings-hbox">
+                    <UrlLabel text="jackson-datatype-jsr310" url="https://github.com/FasterXML/jackson-modules-java8"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Label text="Apache 2.0"/>
+                </HBox>
+                <HBox styleClass="settings-hbox">
+                    <UrlLabel text="jackson-module-kotlin" url="https://github.com/FasterXML/jackson-module-kotlin"/>
+                    <HBox HBox.hgrow="ALWAYS"/>
+                    <Label text="Apache 2.0"/>
+                </HBox>
+            </VBox>
+        </TitledPane>
+    </Navigation>
+    <NotificationManager fx:id="notificationManager" notificationPos="BOTTOM_CENTER">
+        <NotificationFactory showingCloseBtn="false" size="SMALL"/>
+    </NotificationManager>
+</StackPane>

@@ -1,0 +1,19 @@
+{
+  "id" : "practice_opponent_not_ready",
+  "label" : "练习对手选择未就绪",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/sources/game-7475532688395662702.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : -0.37081339712918654,
+      "right" : 0.35645933014354075,
+      "top" : -0.2929292929292929,
+      "bottom" : 0.37878787878787873
+    },
+    "anchor" : "adventure.start",
+    "coordinateSpace" : "OBJECT",
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/actions/practice_opponent_not_ready_1.mt",
+    "source" : "images/result-templates/sources/game-7475532688395662702.png"
+  } ]
+}

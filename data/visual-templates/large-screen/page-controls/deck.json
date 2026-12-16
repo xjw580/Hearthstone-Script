@@ -1,0 +1,58 @@
+{
+  "controls": [
+    {
+      "id": "deck.position[0]",
+      "label": "套牌：位置 1",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/game-13316214044581342577.png"
+    },
+    {
+      "id": "deck.position[1]",
+      "label": "套牌：位置 2",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/game-5475899102276383552.png"
+    },
+    {
+      "id": "deck.position[2]",
+      "label": "套牌：位置 3",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/game-14326266899675896628.png"
+    },
+    {
+      "id": "deck.position[3]",
+      "label": "套牌：位置 4",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/game-16354600831353618554.png"
+    },
+    {
+      "id": "deck.position[4]",
+      "label": "套牌：位置 5",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/game-2798553163794654027.png"
+    },
+    {
+      "id": "deck.position[5]",
+      "label": "套牌：位置 6",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/game-10307187854538959116.png"
+    },
+    {
+      "id": "deck.position[6]",
+      "label": "套牌：位置 7",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/game-14027816137532616744.png"
+    },
+    {
+      "id": "deck.position[7]",
+      "label": "套牌：位置 8",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/game-4141801358678046504.png"
+    },
+    {
+      "id": "deck.position[8]",
+      "label": "套牌：位置 9",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/game-12065514533469372045.png"
+    }
+  ]
+}

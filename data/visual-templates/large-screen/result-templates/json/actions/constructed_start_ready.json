@@ -1,0 +1,19 @@
+{
+  "id" : "constructed_start_ready",
+  "label" : "传统对战开始按钮可用",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/pages/enter_constructed.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : -0.3409090909090911,
+      "right" : 0.38068181818181757,
+      "top" : -0.26136363636363624,
+      "bottom" : 0.32954545454545453
+    },
+    "anchor" : "constructed.start",
+    "coordinateSpace" : "OBJECT",
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/actions/constructed_start_ready_1.mt",
+    "source" : "images/result-templates/pages/enter_constructed.png"
+  } ]
+}

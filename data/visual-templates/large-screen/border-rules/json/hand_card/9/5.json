@@ -1,0 +1,32 @@
+{
+  "colors": {
+    "CONDITION": {
+      "hueMin": 40.0,
+      "hueMax": 70.0,
+      "saturationMin": 0.7,
+      "saturationMax": 1.0,
+      "valueMin": 0.9,
+      "valueMax": 1.0,
+      "minCoverage": 0.25
+    },
+    "READY": {
+      "hueMin": 80.0,
+      "hueMax": 150.0,
+      "saturationMin": 0.5,
+      "saturationMax": 1.0,
+      "valueMin": 0.6,
+      "valueMax": 1.0,
+      "minCoverage": 0.25
+    }
+  },
+  "artworkRegion": {
+    "left": -0.35651725615407936,
+    "right": -0.14068991802458303,
+    "top": -0.33071285610880846,
+    "bottom": -0.10849063388658628,
+    "coordinateSpace": "OBJECT"
+  },
+  "source": "images/border-rules/hand_card/9/shared.png",
+  "coordinateSpace": "GAME",
+  "format": 2
+}

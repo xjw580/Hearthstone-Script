@@ -1,0 +1,20 @@
+{
+  "id" : "enter_journal",
+  "label" : "日志与任务界面",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/pages/enter_journal.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : 20.07207096107512,
+      "right" : 46.068394162459896,
+      "top" : -55.47417338073649,
+      "bottom" : 2.697926897772072
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/pages/enter_journal_1.mt",
+    "source" : "images/result-templates/pages/enter_journal.png",
+    "anchor" : "SPJWidget",
+    "node" : "leftPanel",
+    "coordinateSpace" : "OBJECT"
+  } ]
+}

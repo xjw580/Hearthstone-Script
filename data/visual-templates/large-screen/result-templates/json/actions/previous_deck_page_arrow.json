@@ -1,0 +1,20 @@
+{
+  "id" : "previous_deck_page_arrow",
+  "label" : "套牌上一页箭头",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/sources/source-2850393656228653175-Hearthstone Screenshot 11-14-26 22.36.17.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : -0.5491803278688525,
+      "right" : 0.48360655737704916,
+      "top" : -0.4891304347826087,
+      "bottom" : 0.4782608695652174
+    },
+    "threshold" : 0.65,
+    "template" : "result-templates/mt/actions/previous_deck_page_arrow_1.mt",
+    "source" : "images/result-templates/sources/source-2850393656228653175-Hearthstone Screenshot 11-14-26 22.36.17.png",
+    "anchor" : "constructed.previous_deck_page",
+    "coordinateSpace" : "OBJECT",
+    "node" : "face"
+  } ]
+}

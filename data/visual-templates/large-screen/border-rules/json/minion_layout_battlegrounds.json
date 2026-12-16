@@ -1,0 +1,38 @@
+{
+  "friendly": {
+    "byCount": {
+      "1": {
+        "source": "images/border-rules/sources/battlegrounds-windows-friendly-1.png"
+      },
+      "2": {
+        "source": "images/border-rules/sources/battlegrounds-windows-friendly-2.png"
+      },
+      "3": {
+        "source": "images/border-rules/sources/battlegrounds-windows-friendly-3.png"
+      },
+      "4": {
+        "source": "images/border-rules/sources/battlegrounds-windows-friendly-4.png"
+      },
+      "5": {
+        "source": "images/border-rules/sources/battlegrounds-windows-friendly-5.png"
+      },
+      "6": {
+        "source": "images/border-rules/sources/battlegrounds-windows-friendly-6.png"
+      },
+      "7": {
+        "source": "images/border-rules/sources/battlegrounds-windows-friendly-7.png"
+      }
+    }
+  },
+  "rival": {
+    "byCount": {
+      "1": {},
+      "2": {},
+      "3": {},
+      "4": {},
+      "5": {},
+      "6": {},
+      "7": {}
+    }
+  }
+}

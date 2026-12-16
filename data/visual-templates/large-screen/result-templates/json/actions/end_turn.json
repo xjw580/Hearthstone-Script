@@ -1,0 +1,19 @@
+{
+  "id" : "end_turn",
+  "label" : "结束回合结果",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/actions/end_turn.png",
+  "regions" : [ {
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/actions/end_turn_1.mt",
+    "rect" : {
+      "left" : -0.42948717948717946,
+      "right" : 0.44871794871794873,
+      "top" : -0.3048780487804878,
+      "bottom" : 0.25609756097560976
+    },
+    "anchor" : "match.end_turn",
+    "coordinateSpace" : "OBJECT",
+    "node" : "face"
+  } ]
+}

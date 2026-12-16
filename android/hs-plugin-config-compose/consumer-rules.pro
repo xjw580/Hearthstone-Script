@@ -1,0 +1,1 @@
+-keep class club.xiaojiawei.hs.sdk.config.compose.** { *; }

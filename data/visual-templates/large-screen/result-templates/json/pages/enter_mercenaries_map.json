@@ -1,0 +1,33 @@
+{
+  "id" : "enter_mercenaries_map",
+  "label" : "佣兵战纪地图界面",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/pages/enter_mercenaries_map.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : 2.6064828410046452,
+      "right" : 3.938685181962575,
+      "top" : -3.0332732001121174,
+      "bottom" : -2.7842092841938957
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/pages/enter_mercenaries_map_1.mt",
+    "source" : "images/result-templates/pages/enter_mercenaries_map.png",
+    "anchor" : "TheBox",
+    "node" : "CameraOpened",
+    "coordinateSpace" : "OBJECT"
+  }, {
+    "rect" : {
+      "left" : -3.706997818317718,
+      "right" : -2.374795477359788,
+      "top" : -2.002264431892502,
+      "bottom" : -0.959671295490644
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/pages/enter_mercenaries_map_2.mt",
+    "source" : "images/result-templates/pages/enter_mercenaries_map.png",
+    "anchor" : "TheBox",
+    "node" : "CameraOpened",
+    "coordinateSpace" : "OBJECT"
+  } ]
+}

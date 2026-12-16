@@ -1,0 +1,44 @@
+{
+  "id": "battlegrounds_close_button",
+  "label": "酒馆战棋关闭按钮",
+  "kind": "OBJECT",
+  "source": "images/object-frames/sources/source-9069096649996832941-Hearthstone Screenshot 11-17-26 19.24.59.png",
+  "regions": [
+    {
+      "rect": {
+        "left": -0.03306527081407123,
+        "right": 0.04664884152687895,
+        "top": 0.20206753068798156,
+        "bottom": 0.252266697116757
+      },
+      "threshold": 0.7,
+      "template": "object-frames/bin/battlegrounds_close_button.bin",
+      "source": "images/object-frames/sources/source-9069096649996832941-Hearthstone Screenshot 11-17-26 19.24.59.png",
+      "structureRegions": [
+        {
+          "left": 0.0301698254779201,
+          "right": 0.04532623069431606,
+          "top": 0.203338395660862,
+          "bottom": 0.25061457265201253
+        },
+        {
+          "left": -0.03302952457535326,
+          "right": -0.02244863791485058,
+          "top": 0.20283004967170992,
+          "bottom": 0.24756449671709957
+        }
+      ],
+      "sourceAspect": 1.7777777777777777
+    }
+  ],
+  "searchBinding": {
+    "rect": {
+      "left": -1.2258064516129032,
+      "right": 1.1935483870967745,
+      "top": -2.1222222222222213,
+      "bottom": 3.0333333333333323
+    },
+    "anchor": "battlegrounds.close_ad",
+    "coordinateSpace": "OBJECT"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "log" : true,
+  "visual" : false,
+  "sourceReadiness" : "WAIT_THEN_EXECUTE",
+  "checkTarget" : false,
+  "readinessTimeoutMillis" : 10000,
+  "targetTimeoutMillis" : 1000,
+  "logTimeoutMillis" : 3000,
+  "checkIdentity" : false
+}

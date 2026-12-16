@@ -1,0 +1,45 @@
+{
+  "id" : "matching_error",
+  "label" : "开始游戏错误弹窗",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/matching/matching_error.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : -32.2962962962963,
+      "right" : 45.18518518518518,
+      "top" : -6.814814814814817,
+      "bottom" : 0.4444444444444446
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/matching/matching_error_1.mt",
+    "source" : "images/result-templates/matching/matching_error.png",
+    "anchor" : "OverlayUI",
+    "node" : "heightCanvas",
+    "coordinateSpace" : "OBJECT"
+  }, {
+    "rect" : {
+      "left" : -12.592592592592593,
+      "right" : 11.851851851851851,
+      "top" : -18.370370370370374,
+      "bottom" : -14.222222222222227
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/matching/matching_error_2.mt",
+    "source" : "images/result-templates/matching/matching_error.png",
+    "anchor" : "OverlayUI",
+    "node" : "heightCanvas",
+    "coordinateSpace" : "OBJECT"
+  }, {
+    "rect" : {
+      "left" : -0.8308823529411765,
+      "right" : -0.08088235294117643,
+      "top" : -0.8098591549295777,
+      "bottom" : -0.3309859154929579
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/matching/matching_error_3.mt",
+    "source" : "images/result-templates/matching/matching_error.png",
+    "anchor" : "connection.confirm_disconnected",
+    "coordinateSpace" : "OBJECT"
+  } ]
+}

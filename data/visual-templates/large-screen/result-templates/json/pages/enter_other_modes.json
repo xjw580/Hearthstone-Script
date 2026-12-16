@@ -1,0 +1,19 @@
+{
+  "id" : "enter_other_modes",
+  "label" : "其他模式界面",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/pages/enter_other_modes.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : -0.8109057727570008,
+      "right" : 0.8109057727570008,
+      "top" : -3.0448575682943604,
+      "bottom" : -2.80158583646726
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/pages/enter_other_modes_1.mt",
+    "anchor" : "TheBox",
+    "node" : "CameraOpened",
+    "coordinateSpace" : "OBJECT"
+  } ]
+}

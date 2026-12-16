@@ -1,0 +1,20 @@
+{
+  "id" : "enter_battlegrounds",
+  "label" : "酒馆战棋界面",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/pages/enter_battlegrounds.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : 2.629651577369131,
+      "right" : 3.0756497523854813,
+      "top" : -2.905845150107446,
+      "bottom" : -2.5641062887312813
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/pages/enter_battlegrounds_1.mt",
+    "source" : "images/result-templates/pages/enter_battlegrounds.png",
+    "anchor" : "TheBox",
+    "node" : "CameraOpened",
+    "coordinateSpace" : "OBJECT"
+  } ]
+}

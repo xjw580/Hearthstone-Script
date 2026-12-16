@@ -25,6 +25,10 @@ target/
 /dist/
 /nbdist/
 /.nb-gradle/
+.gradle/
+.kotlin/
+/local.properties
+/**/local.properties
 build/
 !**/src/main/**/build/
 !**/src/test/**/build/
@@ -46,7 +50,14 @@ config.json
 /config
 *.db-journal
 .pid
-/data
+/data/*
+!/data/visual-templates/
+/data/visual-templates/**
+!/data/visual-templates/**/
+!/data/visual-templates/**/*.json
+!/data/visual-templates/**/*.mt
+!/data/visual-templates/**/*.bin
+/data/visual-templates/phone/
 
 cf
 *.log

@@ -1,0 +1,34 @@
+{
+  "colors": {
+    "READY": {
+      "hueMin": 80.0,
+      "hueMax": 150.0,
+      "saturationMin": 0.5,
+      "saturationMax": 1.0,
+      "valueMin": 0.6,
+      "valueMax": 1.0,
+      "minCoverage": 0.18
+    },
+    "CONDITION": {
+      "hueMin": 35.0,
+      "hueMax": 70.0,
+      "saturationMin": 0.7,
+      "saturationMax": 1.0,
+      "valueMin": 0.85,
+      "valueMax": 1.0,
+      "minCoverage": 0.25
+    }
+  },
+  "artworkRegion" : {
+    "left" : -0.33221476510067116,
+    "right" : 0.33221476510067116,
+    "top" : -0.35906040268456374,
+    "bottom" : 0.3187919463087248,
+    "anchor" : "match.friendly_hero_power"
+  },
+  "targetShapes": null,
+  "source": "images/border-rules/hero_power.png",
+  "artworkShapes": {},
+  "coordinateSpace": "OBJECT",
+  "format": 2
+}

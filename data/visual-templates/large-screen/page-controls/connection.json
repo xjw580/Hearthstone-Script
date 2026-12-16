@@ -1,0 +1,28 @@
+{
+  "controls": [
+    {
+      "id": "connection.reconnect",
+      "label": "连接：重新连接",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/source-833022326750486825-Hearthstone Screenshot 11-15-26 20.27.40.png"
+    },
+    {
+      "id": "connection.confirm_disconnected",
+      "label": "连接：确认断开连接提示",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/source-17523723215823907287-断开.png"
+    },
+    {
+      "id": "connection.cancel_connect",
+      "label": "连接：取消连接",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/source-15848237612428545199-Hearthstone Screenshot 11-15-26 20.27.40.png"
+    },
+    {
+      "id": "connection.cancel_reconnect",
+      "label": "连接：取消重新连接",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/result-templates/status/reconnecting.png"
+    }
+  ]
+}

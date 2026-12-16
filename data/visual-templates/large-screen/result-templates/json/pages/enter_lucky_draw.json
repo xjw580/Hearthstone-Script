@@ -1,0 +1,19 @@
+{
+  "id" : "enter_lucky_draw",
+  "label" : "暗月宝藏界面",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/pages/enter_lucky_draw.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : -4.585537918871252,
+      "right" : 0.23985890652557318,
+      "top" : -12.936507936507258,
+      "bottom" : -12.44268077601343
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/pages/enter_lucky_draw_1.mt",
+    "source" : "images/result-templates/pages/enter_lucky_draw.png",
+    "anchor" : "LuckyDrawWidget",
+    "coordinateSpace" : "OBJECT"
+  } ]
+}

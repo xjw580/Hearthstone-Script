@@ -1,0 +1,19 @@
+{
+  "id" : "enter_constructed",
+  "label" : "传统对战界面",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/sources/source-10099591868944766143-Hearthstone Screenshot 11-14-26 22.39.53.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : -0.6527777777777778,
+      "right" : 0.6111111111111112,
+      "top" : -0.5958904109589042,
+      "bottom" : -0.2945205479452055
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/pages/enter_constructed_1.mt",
+    "source" : "images/result-templates/sources/source-10099591868944766143-Hearthstone Screenshot 11-14-26 22.39.53.png",
+    "anchor" : "constructed.change_format",
+    "coordinateSpace" : "OBJECT"
+  } ]
+}

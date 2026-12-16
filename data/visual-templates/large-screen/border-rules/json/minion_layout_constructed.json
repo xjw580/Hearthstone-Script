@@ -1,0 +1,52 @@
+{
+  "friendly" : {
+    "byCount" : {
+      "1" : {
+        "source" : "images/border-rules/sources/game-12438651898430642587.png"
+      },
+      "2" : {
+        "source" : "images/border-rules/sources/constructed-windows-friendly-2.png"
+      },
+      "3" : {
+        "source" : "images/border-rules/sources/game-9107948753196766809.png"
+      },
+      "4" : {
+        "source" : "images/border-rules/sources/constructed-windows-friendly-4.png"
+      },
+      "5" : {
+        "source" : "images/border-rules/sources/constructed-windows-friendly-5.png"
+      },
+      "6" : {
+        "source" : "images/border-rules/sources/constructed-windows-friendly-6.png"
+      },
+      "7" : {
+        "source" : null
+      }
+    }
+  },
+  "rival" : {
+    "byCount" : {
+      "1" : {
+        "source" : "images/border-rules/sources/constructed-windows-rival-1.png"
+      },
+      "2" : {
+        "source" : "images/border-rules/sources/constructed-windows-rival-2.png"
+      },
+      "3" : {
+        "source" : "images/border-rules/sources/constructed-windows-rival-3.png"
+      },
+      "4" : {
+        "source" : "images/border-rules/sources/constructed-windows-rival-4.png"
+      },
+      "5" : {
+        "source" : "images/border-rules/sources/constructed-windows-rival-5.png"
+      },
+      "6" : {
+        "source" : "images/border-rules/sources/constructed-windows-rival-6.png"
+      },
+      "7" : {
+        "source" : "images/border-rules/sources/constructed-windows-rival-7.png"
+      }
+    }
+  }
+}

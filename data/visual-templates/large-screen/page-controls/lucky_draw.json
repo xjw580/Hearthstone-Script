@@ -1,0 +1,10 @@
+{
+  "controls": [
+    {
+      "id": "lucky_draw.back",
+      "label": "暗月宝藏：返回",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/result-templates/pages/enter_lucky_draw.png"
+    }
+  ]
+}

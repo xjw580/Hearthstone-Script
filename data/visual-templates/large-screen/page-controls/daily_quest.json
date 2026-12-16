@@ -1,0 +1,58 @@
+{
+  "controls": [
+    {
+      "id": "daily_quest.description[0]",
+      "label": "每日任务：描述 1",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/game-6748344573391229721.png"
+    },
+    {
+      "id": "daily_quest.description[1]",
+      "label": "每日任务：描述 2",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/game-2834999987874347215.png"
+    },
+    {
+      "id": "daily_quest.description[2]",
+      "label": "每日任务：描述 3",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/game-16796709059673116005.png"
+    },
+    {
+      "id": "daily_quest.progress[0]",
+      "label": "每日任务：进度 1",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/game-11027411775202702075.png"
+    },
+    {
+      "id": "daily_quest.progress[1]",
+      "label": "每日任务：进度 2",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/game-12845514951726207173.png"
+    },
+    {
+      "id": "daily_quest.progress[2]",
+      "label": "每日任务：进度 3",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/game-12730461620509530003.png"
+    },
+    {
+      "id": "daily_quest.refresh[0]",
+      "label": "每日任务：刷新 1",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/game-11027411775202702075.png"
+    },
+    {
+      "id": "daily_quest.refresh[1]",
+      "label": "每日任务：刷新 2",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/game-11027411775202702075.png"
+    },
+    {
+      "id": "daily_quest.refresh[2]",
+      "label": "每日任务：刷新 3",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/game-11027411775202702075.png"
+    }
+  ]
+}

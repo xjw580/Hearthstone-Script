@@ -1,0 +1,89 @@
+{
+  "controls": [
+    {
+      "id": "hub.battlegrounds",
+      "label": "主界面：酒馆战棋入口",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/game-12213920696158135788.png"
+    },
+    {
+      "id": "hub.other_modes",
+      "label": "主界面：其他模式入口",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/hub.png"
+    },
+    {
+      "id": "hub.close_settlement",
+      "label": "主界面：关闭月初结算",
+      "coordinateSpace": "PROJECTED"
+    },
+    {
+      "id": "hub.settlement_chest",
+      "label": "主界面：结算宝箱",
+      "coordinateSpace": "PROJECTED"
+    },
+    {
+      "id": "hub.confirm_settlement",
+      "label": "主界面：确认结算",
+      "coordinateSpace": "PROJECTED"
+    },
+    {
+      "id": "hub.close_unclaimed_rewards",
+      "label": "主界面：关闭未领取奖励",
+      "coordinateSpace": "PROJECTED"
+    },
+    {
+      "id": "hub.quests",
+      "label": "主界面：任务入口",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/hub.png"
+    },
+    {
+      "id": "hub.quest_title",
+      "label": "主界面：任务标题",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/game-11027411775202702075.png"
+    },
+    {
+      "id": "hub.close_quests",
+      "label": "主界面：关闭任务",
+      "coordinateSpace": "PROJECTED"
+    },
+    {
+      "id": "hub.collection",
+      "label": "主界面：我的收藏入口",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/hub.png"
+    },
+    {
+      "id": "hub.pack_opening",
+      "label": "主界面：开包入口",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/hub.png"
+    },
+    {
+      "id": "hub.journal",
+      "label": "主界面：日志入口",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/hub.png"
+    },
+    {
+      "id": "hub.lucky_draw",
+      "label": "主界面：暗月宝藏入口",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/hub.png"
+    },
+    {
+      "id": "hub.arena",
+      "label": "主界面：竞技场入口",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/hub.png"
+    },
+    {
+      "id": "hub.constructed",
+      "label": "主界面：传统对战入口",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/hub.png"
+    }
+  ]
+}

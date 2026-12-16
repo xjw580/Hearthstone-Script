@@ -1,0 +1,98 @@
+{
+  "colors" : { },
+  "artworkRegion" : null,
+  "targetShapes" : null,
+  "source" : null,
+  "artworkShapes" : {
+    "MINION" : {
+      "left" : -0.45762711864406797,
+      "right" : 0.4576271186440679,
+      "top" : -0.4117647058823528,
+      "bottom" : 0.364705882352941
+    },
+    "TAUNT_MINION" : {
+      "left" : -0.38028169014084506,
+      "right" : 0.38028169014084473,
+      "top" : -0.4117647058823529,
+      "bottom" : 0.364705882352941
+    }
+  },
+  "coordinateSpace" : "OBJECT",
+  "format" : 3,
+  "sourceShapes" : {
+    "MINION" : {
+      "colors" : {
+        "READY" : {
+          "hueMin" : 80.0,
+          "hueMax" : 155.0,
+          "saturationMin" : 0.5,
+          "saturationMax" : 1.0,
+          "valueMin" : 0.6,
+          "valueMax" : 1.0,
+          "minCoverage" : 0.3
+        }
+      },
+      "hues" : {
+        "SHIELD" : {
+          "READY" : {
+            "min" : 62.0,
+            "max" : 100.0,
+            "saturationMin" : 0.45,
+            "minCoverage" : 0.06
+          }
+        },
+        "IMMUNE" : {
+          "READY" : {
+            "min" : 80.0,
+            "max" : 155.0
+          }
+        },
+        "SHIELD_IMMUNE" : {
+          "READY" : {
+            "min" : 62.0,
+            "max" : 100.0,
+            "saturationMin" : 0.45,
+            "minCoverage" : 0.06
+          }
+        }
+      }
+    },
+    "TAUNT_MINION" : {
+      "colors" : {
+        "READY" : {
+          "hueMin" : 80.0,
+          "hueMax" : 155.0,
+          "saturationMin" : 0.5,
+          "saturationMax" : 1.0,
+          "valueMin" : 0.6,
+          "valueMax" : 1.0,
+          "minCoverage" : 0.3
+        }
+      },
+      "hues" : {
+        "SHIELD" : {
+          "READY" : {
+            "min" : 62.0,
+            "max" : 100.0,
+            "saturationMin" : 0.45,
+            "minCoverage" : 0.06
+          }
+        },
+        "IMMUNE" : {
+          "READY" : {
+            "min" : 80.0,
+            "max" : 155.0
+          }
+        },
+        "SHIELD_IMMUNE" : {
+          "READY" : {
+            "min" : 62.0,
+            "max" : 100.0,
+            "saturationMin" : 0.45,
+            "minCoverage" : 0.06
+          }
+        }
+      }
+    }
+  }
+}

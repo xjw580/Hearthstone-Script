@@ -1,0 +1,46 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/project_rules.py\"",
+            "commandWindows": "powershell.exe -NoProfile -NonInteractive -Command \"& python -X utf8 (Join-Path (git rev-parse --show-toplevel) '.codex/hooks/project_rules.py')\"",
+            "timeout": 30,
+          "statusMessage": "加载项目开发规范",
+          "additionalContextLimit": 0
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/project_rules.py\"",
+            "commandWindows": "powershell.exe -NoProfile -NonInteractive -Command \"& python -X utf8 (Join-Path (git rev-parse --show-toplevel) '.codex/hooks/project_rules.py')\"",
+            "timeout": 30,
+          "statusMessage": "加载项目开发规范",
+          "additionalContextLimit": 0
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/project_rules.py\"",
+            "commandWindows": "powershell.exe -NoProfile -NonInteractive -Command \"& python -X utf8 (Join-Path (git rev-parse --show-toplevel) '.codex/hooks/project_rules.py')\"",
+            "timeout": 30,
+            "statusMessage": "检查枚举命名"
+          }
+        ]
+      }
+    ]
+  }
+}

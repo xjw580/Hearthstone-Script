@@ -1,0 +1,19 @@
+{
+  "id" : "standard_mode",
+  "label" : "标准模式",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/sources/source-9613732394654659258-Hearthstone Screenshot 11-14-26 22.38.26.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : -0.37499999999999983,
+      "right" : 0.40277777777777746,
+      "top" : -0.3904109589041098,
+      "bottom" : 0.2534246575342462
+    },
+    "anchor" : "constructed.change_format",
+    "coordinateSpace" : "OBJECT",
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/actions/standard_mode_1.mt",
+    "source" : "images/result-templates/sources/source-9613732394654659258-Hearthstone Screenshot 11-14-26 22.38.26.png"
+  } ]
+}

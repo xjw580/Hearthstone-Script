@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.Line?>
+<fx:root type="BorderPane" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+         minWidth="0" minHeight="0" styleClass="game-frame-tile">
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="8" styleClass="game-frame-tile-header">
+            <Label fx:id="titleLabel" minWidth="0" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                   styleClass="game-frame-title"/>
+            <Label fx:id="statusLabel" text="等待连接" styleClass="game-frame-status">
+                <graphic>
+                    <Circle radius="3.5" styleClass="game-frame-status-dot"/>
+                </graphic>
+            </Label>
+            <ToggleButton fx:id="manualButton" text="手动控制" disable="true"/>
+            <Button fx:id="removeButton" text="×" styleClass="game-frame-remove"/>
+        </HBox>
+    </top>
+    <center>
+        <StackPane fx:id="previewPane" minWidth="0" minHeight="0" prefWidth="0" prefHeight="0"
+                   styleClass="game-frame-screen">
+            <ImageView fx:id="frameView" fitWidth="${previewPane.width}" fitHeight="${previewPane.height}"
+                       preserveRatio="true"/>
+            <Label fx:id="waitingLabel" mouseTransparent="true" wrapText="true" styleClass="game-frame-waiting"/>
+            <Pane fx:id="resizeHandle" StackPane.alignment="BOTTOM_RIGHT"
+                  minWidth="20" minHeight="20" maxWidth="20" maxHeight="20"
+                  focusTraversable="true" accessibleText="调整画面大小"
+                  accessibleHelp="方向键调整大小，Home 键恢复自动尺寸" styleClass="game-frame-resize-handle">
+                <Line startX="6" startY="16" endX="16" endY="6" mouseTransparent="true"/>
+                <Line startX="11" startY="16" endX="16" endY="11" mouseTransparent="true"/>
+            </Pane>
+        </StackPane>
+    </center>
+</fx:root>

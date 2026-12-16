@@ -1,0 +1,20 @@
+{
+  "id" : "enter_tavern_brawl",
+  "label" : "乱斗界面",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/pages/enter_tavern_brawl.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : -4.07769760014949,
+      "right" : -3.1914934342079104,
+      "top" : 1.0096712954906435,
+      "bottom" : 1.60047407278503
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/pages/enter_tavern_brawl_1.mt",
+    "source" : "images/result-templates/pages/enter_tavern_brawl.png",
+    "anchor" : "TheBox",
+    "node" : "CameraOpened",
+    "coordinateSpace" : "OBJECT"
+  } ]
+}

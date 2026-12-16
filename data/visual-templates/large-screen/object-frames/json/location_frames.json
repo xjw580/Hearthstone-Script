@@ -1,0 +1,46 @@
+{
+  "id": "location_frames",
+  "label": "地标",
+  "kind": "OBJECT",
+  "frameShape": "LOCATION",
+  "source": "images/object-frames/location_frames.png",
+  "regions": [
+    {
+      "threshold": 0.7,
+      "structureRegions": [
+        {
+          "left": -0.0671875,
+          "right": -0.008333333333333333,
+          "top": -0.020370370370370372,
+          "bottom": -0.007407407407407408
+        },
+        {
+          "left": -0.06979166666666667,
+          "right": -0.0640625,
+          "top": 0.000925925925925926,
+          "bottom": 0.07314814814814814
+        },
+        {
+          "left": -0.011458333333333333,
+          "right": -0.005729166666666666,
+          "top": 0.000925925925925926,
+          "bottom": 0.07314814814814814
+        },
+        {
+          "left": -0.05677083333333333,
+          "right": -0.028645833333333332,
+          "top": 0.09351851851851851,
+          "bottom": 0.11203703703703703
+        }
+      ],
+      "template": "object-frames/bin/location_frames.bin",
+      "rect": {
+        "left": -0.071875,
+        "right": -0.004166666666666667,
+        "top": -0.025,
+        "bottom": 0.12129629629629629
+      },
+      "sourceAspect": 1.7777777777777777
+    }
+  ]
+}

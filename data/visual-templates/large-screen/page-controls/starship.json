@@ -1,0 +1,14 @@
+{
+  "controls": [
+    {
+      "id": "starship.launch",
+      "label": "星舰：发射",
+      "coordinateSpace": "PROJECTED"
+    },
+    {
+      "id": "starship.cancel_launch",
+      "label": "星舰：取消发射",
+      "coordinateSpace": "PROJECTED"
+    }
+  ]
+}

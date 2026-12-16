@@ -1,0 +1,28 @@
+{
+  "controls": [
+    {
+      "id": "match.confirm_mulligan",
+      "label": "对局：确认起手换牌",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/source-18077940776569920637-mulligan.png"
+    },
+    {
+      "id": "match.concede",
+      "label": "对局：认输",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/match.concede.png"
+    },
+    {
+      "id": "match.end_turn",
+      "label": "对局：结束回合",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/source-2380980292546106274-Hearthstone Screenshot 11-13-26 01.04.42.png"
+    },
+    {
+      "id": "match.deck",
+      "label": "对局：牌库",
+      "coordinateSpace": "PROJECTED",
+      "source": "images/page-controls/sources/source-13376589148832294005-Hearthstone Screenshot 11-13-26 01.04.42.png"
+    }
+  ]
+}

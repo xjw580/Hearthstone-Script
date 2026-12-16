@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import club.xiaojiawei.controls.NotificationManager?>
+<?import club.xiaojiawei.controls.ProgressModal?>
+<?import club.xiaojiawei.controls.ico.CopyIco?>
+<StackPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+           fx:controller="club.xiaojiawei.hs.app.controller.javafx.settings.PluginSettingsController">
+    <BorderPane>
+        <top>
+        </top>
+        <center>
+            <SplitPane dividerPositions="0.32" styleClass="split-pane-ui">
+                <VBox minWidth="180">
+                    <TextField fx:id="pluginSearch" promptText="输入 插件名/作者/id 搜索插件" styleClass="text-field-ui, text-field-ui-small">
+                        <VBox.margin>
+                            <Insets top="8" right="8" bottom="8" left="8"/>
+                        </VBox.margin>
+                    </TextField>
+                    <ListView fx:id="pluginListView" VBox.vgrow="ALWAYS" styleClass="list-view-ui-hs">
+                        <placeholder>
+                            <Label fx:id="pluginPlaceholder" text="暂无插件"/>
+                        </placeholder>
+                    </ListView>
+                </VBox>
+                <TabPane fx:id="pluginTabs" tabClosingPolicy="UNAVAILABLE" minWidth="280" styleClass="tab-pane-ui, tab-pane-ui-small">
+                    <Tab text="介绍">
+                        <ScrollPane fitToWidth="true">
+                            <VBox spacing="12" style="-fx-padding: 12;">
+                                <Label fx:id="pluginName" wrapText="true"
+                                       style="-fx-font-size: 18; -fx-font-weight: bold;"/>
+                                <HBox spacing="15" alignment="CENTER_LEFT">
+                                    <Label fx:id="pluginVersion" wrapText="true"/>
+                                    <Label fx:id="pluginAuthor" wrapText="true"/>
+                                    <Label fx:id="pluginSdk" wrapText="true"/>
+                                </HBox>
+                                <Label fx:id="pluginIntroduction" wrapText="true"/>
+                            </VBox>
+                        </ScrollPane>
+                    </Tab>
+                    <Tab text="策略">
+                        <SplitPane dividerPositions="0.35" styleClass="split-pane-ui">
+                            <ListView fx:id="strategyListView" minWidth="110" styleClass="list-view-ui-hs">
+                                <placeholder>
+                                    <Label text="暂无策略"/>
+                                </placeholder>
+                            </ListView>
+                            <ScrollPane fitToWidth="true" minWidth="150">
+                                <VBox spacing="12" style="-fx-padding: 12;">
+                                    <HBox spacing="8" alignment="CENTER_LEFT">
+                                        <Label fx:id="strategyName" wrapText="true"
+                                               style="-fx-font-size: 16; -fx-font-weight: bold;"/>
+                                        <Button fx:id="copyDeckButton" onAction="#copyDeck" alignment="CENTER"
+                                                style="-fx-background-color: transparent; -fx-padding: 3; -fx-cursor: hand;">
+                                            <graphic>
+                                                <CopyIco color="gray"/>
+                                            </graphic>
+                                            <tooltip>
+                                                <Tooltip text="复制卡组代码"/>
+                                            </tooltip>
+                                        </Button>
+                                    </HBox>
+                                    <FlowPane fx:id="strategyModes" hgap="5" vgap="5"/>
+                                    <Label fx:id="strategyIntroduction" wrapText="true"/>
+                                </VBox>
+                            </ScrollPane>
+                        </SplitPane>
+                    </Tab>
+                    <Tab fx:id="settingsTab" text="设置">
+                        <ScrollPane fitToWidth="true" fitToHeight="true">
+                            <StackPane fx:id="settingsContent" minWidth="-Infinity" minHeight="-Infinity"
+                                       style="-fx-padding: 8;"/>
+                        </ScrollPane>
+                    </Tab>
+                </TabPane>
+            </SplitPane>
+        </center>
+
+        <bottom>
+            <Label fx:id="statusLabel" wrapText="true" style="-fx-padding: 5;-fx-font-size: 11"/>
+        </bottom>
+    </BorderPane>
+    <ProgressModal fx:id="progressModal"/>
+    <NotificationManager fx:id="notificationManager" notificationPos="TOP_RIGHT" autoTop="false"/>
+</StackPane>

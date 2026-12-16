@@ -1,0 +1,28 @@
+.game-viewer {
+    -fx-background-color: #111a29;
+    -fx-font-family: "Microsoft YaHei UI";
+    -fx-font-size: 12px;
+    -fx-base: #253348;
+    -fx-accent: #c09b5a;
+    -fx-control-inner-background: #182335;
+    -fx-text-background-color: #e3e8f0;
+}
+.game-viewer .label { -fx-text-fill: #d8e1ee; }
+.game-viewer .source { -fx-text-fill: #9eafc6; -fx-font-size: 11px; }
+.game-viewer .button, .game-viewer .toggle-button {
+    -fx-padding: 7 13 7 13;
+    -fx-background-radius: 5;
+    -fx-text-fill: #e3e8f0;
+}
+.game-viewer .toggle-button:selected { -fx-background-color: #6e5530; -fx-text-fill: #fff0ce; }
+.game-viewer .pane-title { -fx-font-size: 13px; -fx-text-fill: #cfb27d; -fx-padding: 4 6 4 6; }
+.game-viewer .list-view { -fx-background-color: #111a29; -fx-padding: 0; }
+.game-viewer .list-cell { -fx-background-color: #182335; -fx-text-fill: #aebdd0; -fx-padding: 10 7 10 7; }
+.game-viewer .list-cell:odd { -fx-background-color: #1b283b; }
+.game-viewer .list-cell:selected { -fx-background-color: #4b412e; -fx-text-fill: #fff0ce; }
+.game-viewer .list-cell:empty { -fx-background-color: transparent; }
+.game-viewer .text-field, .game-viewer .text-area { -fx-text-fill: #e3e8f0; }
+.game-viewer .debug-pane .scroll-pane,
+.game-viewer .debug-pane .scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}

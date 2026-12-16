@@ -1,0 +1,20 @@
+.battle-net-login { -fx-background-color: #f2f2f2; }
+.login-scroll, .login-scroll > .viewport { -fx-background-color: transparent; }
+.login-content { -fx-padding: 16; }
+.login-card { -fx-background-color: white; -fx-background-radius: 8; -fx-padding: 16; }
+.login-section-title { -fx-font-size: 14; -fx-font-weight: bold; }
+.login-profile-name { -fx-font-size: 13; -fx-font-weight: bold;-fx-text-fill: black!important; }
+.login-muted { -fx-text-fill: #737373!important; }
+.login-applied { -fx-text-fill: #23744a; -fx-background-color: #e8f5ed; -fx-background-radius: 4; -fx-padding: 3 8; }
+.login-state { -fx-text-fill: #90641b; -fx-background-color: #fff3d7; -fx-background-radius: 4; -fx-padding: 5 10; }
+.battle-net-login .list-cell { -fx-padding: 10 12; }
+.battle-net-login .list-cell:filled:selected .login-profile-name,
+.battle-net-login .list-cell:filled:selected .login-muted { -fx-text-fill: -fx-selection-bar-text; }
+.battle-net-login .button { -fx-min-height: 28; }
+.battle-net-login .login-expired { -fx-text-fill: #a63749; }
+.battle-net-login .list-cell:filled:selected .login-expired {
+    -fx-text-fill: ladder(-fx-selection-bar-non-focused, #ffd5dc 42%, #75122b 43%);
+}
+.battle-net-login .list-view:focused .list-cell:filled:selected .login-expired {
+    -fx-text-fill: ladder(-fx-selection-bar, #ffd5dc 42%, #75122b 43%);
+}

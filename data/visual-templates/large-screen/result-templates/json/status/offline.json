@@ -1,0 +1,26 @@
+{
+  "id" : "offline",
+  "label" : "离线状态",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/status/offline.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : -0.5097087378640777,
+      "right" : 0.5291262135922331,
+      "top" : -0.5060975609756099,
+      "bottom" : 0.5487804878048781
+    },
+    "anchor" : "connection.reconnect",
+    "node" : "promptIcon",
+    "coordinateSpace" : "OBJECT",
+    "verificationRect" : {
+      "left" : -0.1,
+      "top" : 0.22,
+      "right" : 0.1,
+      "bottom" : 0.45
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/status/offline_1.mt",
+    "source" : "images/result-templates/status/offline.png"
+  } ]
+}

@@ -1,0 +1,20 @@
+{
+  "id" : "enter_arena",
+  "label" : "竞技场界面",
+  "kind" : "RESULT",
+  "source" : "images/result-templates/pages/enter_arena.png",
+  "regions" : [ {
+    "rect" : {
+      "left" : -0.22615803814713897,
+      "right" : -0.02861035422343324,
+      "top" : -0.43630573248407645,
+      "bottom" : -0.16878980891719744
+    },
+    "threshold" : 0.6,
+    "template" : "result-templates/mt/pages/enter_arena_1.mt",
+    "source" : "images/result-templates/pages/enter_arena.png",
+    "anchor" : "arena.back",
+    "node" : "topBar",
+    "coordinateSpace" : "OBJECT"
+  } ]
+}

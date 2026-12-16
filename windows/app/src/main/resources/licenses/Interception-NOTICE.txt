@@ -1,0 +1,12 @@
+Interception 1.0.1
+Copyright (C) 2008-2018 Francisco Lopes da Silva
+
+This distribution includes the Interception API library and its driver installer
+(tools/install-drive.exe). The upstream non-commercial terms license the API
+library under the GNU LGPL v3 and cover redistribution of the drivers and
+installer. The upstream project offers separate terms for commercial use.
+
+Source and accompanying release:
+https://github.com/oblitum/Interception/tree/v1.0.1
+https://github.com/oblitum/Interception/releases/tag/v1.0.1
+https://github.com/oblitum/Interception#license

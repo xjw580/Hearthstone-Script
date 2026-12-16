@@ -1,0 +1,20 @@
+{
+  "id": "concede_menu",
+  "label": "对局认输菜单",
+  "kind": "RESULT",
+  "source": "images/result-templates/actions/concede_menu.png",
+  "regions": [
+    {
+      "threshold": 0.6,
+      "template": "result-templates/mt/actions/concede_menu_1.mt",
+      "rect": {
+        "left": -0.22058823529411764,
+        "right": 0.22058823529411764,
+        "top": -0.31249999999999994,
+        "bottom": 0.31249999999999994
+      },
+      "anchor": "match.concede",
+      "coordinateSpace": "OBJECT"
+    }
+  ]
+}
