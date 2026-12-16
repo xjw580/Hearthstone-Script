@@ -50,7 +50,11 @@
 
 ## 📢加入频道
 
+
+
 <img src="static/channel.jpg" alt="Image description" width="250">
+
+#### 安卓端现已可用，可加入频道购买使用 ↑
 
 
 
