@@ -249,13 +249,11 @@ object GameActionPlan {
     }
 
     private val boardTypes = setOf(CardTypeEnum.MINION, CardTypeEnum.LOCATION)
-    private val knownPlayTypes = boardTypes + setOf(
-        CardTypeEnum.HERO, CardTypeEnum.HERO_POWER, CardTypeEnum.WEAPON,
-        CardTypeEnum.PLAYER, CardTypeEnum.GAME, CardTypeEnum.ENCHANTMENT,
-    )
 
     private fun requireKnownBoard(state: GameSnapshot, player: Int) {
-        require(state.player(player).play.all { it.cardType in knownPlayTypes }) { "未知战场布局" }
+        require(state.player(player).play.none { it.zonePosition > 0 && it.cardType !in boardTypes }) {
+            "未知战场布局"
+        }
     }
 
     private fun play(action: GameAction.PlayCard, state: GameSnapshot, player: Int, tavern: Boolean): List<Point> {
