@@ -646,7 +646,7 @@ enum class ConfigEnum(
     /**
      * 当前版本
      */
-    CURRENT_VERSION(group = OTHER_CONFIG_GROUP, defaultValueInitializer = { "0.0.0-GA" }),
+    CURRENT_VERSION(group = OTHER_CONFIG_GROUP, defaultValueInitializer = { "0.0.0" }),
 
     /** 卡牌资料表显示列。 */
     CARD_SEARCH_TABLE_COLUMNS(
