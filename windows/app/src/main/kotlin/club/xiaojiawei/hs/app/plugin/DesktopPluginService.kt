@@ -3,7 +3,9 @@ package club.xiaojiawei.hs.app.plugin
 import club.xiaojiawei.hs.app.catalog.CardCatalog
 import club.xiaojiawei.hs.app.catalog.CardDatabaseService
 import club.xiaojiawei.hs.app.config.log
+import club.xiaojiawei.hs.app.status.GameStatisticsState
 import club.xiaojiawei.hs.app.status.ScriptStatus
+import club.xiaojiawei.hs.runtime.SurrenderPolicy
 import club.xiaojiawei.hs.core.GameLogSession
 import club.xiaojiawei.hs.core.LocalPlayerResolver
 import club.xiaojiawei.hs.runtime.StrategyFailureReporter
@@ -24,6 +26,12 @@ import java.util.concurrent.CompletableFuture
  * @date 2026/10/24
  */
 object DesktopPluginService {
+    private val surrender = SurrenderPolicy(
+        settings = { DesktopSurrenderSettings.current },
+        statistics = { GameStatisticsState.totals.surrender },
+        mode = { UnifiedStrategyManager.activePlan?.mode },
+    )
+
     data class Selection(val pluginId: String, val factoryId: String) {
         init {
             require(listOf(pluginId, factoryId).all { it.matches(Regex("[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}")) }) {
@@ -64,6 +72,7 @@ object DesktopPluginService {
                     settings.resolve(it, null)
                 }, visualConfirmations = OpenCvVisualConfirmations(), requestGate = DesktopRequestGate.shared,
                 defaultInteraction = { settings.resolveInteraction(it, null) },
+                surrender = surrender.takeUnless { factory.id() == GameDebugSession.FACTORY_ID },
                 operationConfirmationTimeout = { settings.resolveTimeout(it, null) },
                 defaultConfirmationTimeout = {
                     Duration.ofSeconds(ConfigUtil.getInt(ConfigEnum.ACTION_CONFIRMATION_TIMEOUT).toLong())

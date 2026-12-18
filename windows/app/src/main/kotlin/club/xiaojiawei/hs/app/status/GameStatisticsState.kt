@@ -7,7 +7,9 @@ import club.xiaojiawei.hs.core.ObservedGameTracker.Completed
 import club.xiaojiawei.hs.core.ObservedGameTracker.OutcomeEnum
 import club.xiaojiawei.hs.core.ObservedGameTracker.Update
 import club.xiaojiawei.hs.host.statistics.StatisticsSummary
+import club.xiaojiawei.hs.runtime.SurrenderStatistics
 import club.xiaojiawei.hs.runtime.statistics.estimatedExperience
+import club.xiaojiawei.hs.sdk.RunModeEnum
 import javafx.beans.property.ReadOnlyObjectWrapper
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -16,6 +18,7 @@ object GameStatisticsState {
     data class Totals(
         val summary: StatisticsSummary = StatisticsSummary(),
         val winStreak: Int = 0,
+        val surrender: SurrenderStatistics = SurrenderStatistics(),
     )
 
     private val published = ReadOnlyObjectWrapper(Totals())
@@ -41,6 +44,9 @@ object GameStatisticsState {
             totals = Totals(
                 summary = old.summary.withGame(completed.outcome, completed.observedDuration, experience),
                 winStreak = if (won) old.winStreak + 1 else 0,
+                surrender = if (completed.plan?.mode == RunModeEnum.BACON) old.surrender else old.surrender.completed(
+                    won
+                ),
             )
             completed
         }

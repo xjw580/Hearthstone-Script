@@ -43,6 +43,7 @@ class SettingsController : SettingsView(), Initializable, StageHook {
             buildWindowPair(WindowEnum.ADVANCED_SETTINGS, advancedTab),
             buildWindowPair(WindowEnum.ACCOUNT_MANAGEMENT, accountManagementTab),
             buildWindowPair(WindowEnum.PLUGIN_SETTINGS, pluginTab),
+            buildWindowPair(WindowEnum.STRATEGY_SETTINGS, strategyTab),
             buildWindowPair(WindowEnum.CONFIRMATION_SETTINGS, confirmationTab),
             buildWindowPair(WindowEnum.CARD_CATALOG_SETTINGS, cardCatalogTab),
             buildWindowPair(WindowEnum.DEVELOPER_SETTINGS, developerTab),
@@ -233,6 +234,7 @@ class SettingsController : SettingsView(), Initializable, StageHook {
         listOf(
             WindowEnum.INIT_SETTINGS,
             WindowEnum.ADVANCED_SETTINGS,
+            WindowEnum.STRATEGY_SETTINGS,
             WindowEnum.CONFIRMATION_SETTINGS,
             WindowEnum.DEVELOPER_SETTINGS,
         ).forEach { window -> visibleTab(window)?.let(::ensureTabLoaded) }

@@ -15,6 +15,7 @@ class DecisionTicket internal constructor(
     val context: DecisionContext,
     val decision: Decision,
     internal val sourceContext: DecisionContext = context,
+    internal val surrender: SurrenderPolicy? = null,
 ) {
     internal val consumed = AtomicBoolean()
     fun context() = context

@@ -227,9 +227,10 @@ class DesktopActionExecutor(
                                 },
                                 beforeSubmit = {
                                     startLogTracking(dispatch)
+                                    dispatch.claimSurrender()
                                     progress.begin()
                                 },
-                                retry = retryConcede,
+                                retry = retryConcede && !dispatch.hostSurrender,
                                 ended = { ConcedeSubmission.ended(dispatch) },
                                 onSubmitted = sequence::reportSubmitted,
                             )

@@ -52,6 +52,10 @@ enum class WindowEnum(
         "settings/pluginSettings.fxml",
         "插件设置"
     ),
+    STRATEGY_SETTINGS(
+        "settings/strategySettings.fxml",
+        "策略设置"
+    ),
     CONFIRMATION_SETTINGS(
         "settings/confirmationSettings.fxml",
         "动作确认"

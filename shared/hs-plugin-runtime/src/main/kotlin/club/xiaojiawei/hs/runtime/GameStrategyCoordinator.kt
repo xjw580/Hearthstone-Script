@@ -28,6 +28,7 @@ class GameStrategyCoordinator(
     private val decisionBudget: Duration?,
     private val executor: ActionExecutor,
     private val interactionObserver: InteractionObserver,
+    private val surrender: SurrenderPolicy? = null,
 ) : AutoCloseable {
     private val log = LoggerFactory.getLogger(GameStrategyCoordinator::class.java)
     private val actionLog = MarkerFactory.getMarker("ACTION")
@@ -35,8 +36,8 @@ class GameStrategyCoordinator(
 
     constructor(
         factory: StrategyFactory, initialConfig: PluginContext, clock: Clock, decisionBudget: Duration?,
-        executor: ActionExecutor, interactionObserver: InteractionObserver,
-    ) : this(factory, FixedContext(initialConfig), clock, decisionBudget, executor, interactionObserver)
+        executor: ActionExecutor, interactionObserver: InteractionObserver, surrender: SurrenderPolicy? = null,
+    ) : this(factory, FixedContext(initialConfig), clock, decisionBudget, executor, interactionObserver, surrender)
 
     constructor(
         factory: StrategyFactory, initialConfig: PluginContext, clock: Clock,
@@ -76,7 +77,9 @@ class GameStrategyCoordinator(
         fun failure() = failure
     }
 
-    private val control = Executors.newSingleThreadExecutor { daemon(it, "strategy-coordinator") }
+    private val control = Executors.newSingleThreadScheduledExecutor { daemon(it, "strategy-coordinator") }
+    private var surrenderCheck: ScheduledFuture<*>? = null
+    private var rejectedSurrender: StateVersion? = null
     private val lifecycle = Executors.newSingleThreadExecutor { daemon(it, "strategy-factory") }
     private val desired =
         AtomicReference(
@@ -292,6 +295,10 @@ class GameStrategyCoordinator(
         val wanted = desired.get()
         current?.runner?.observationChanged()
         val target = spec(wanted)
+        if (target == null) {
+            stopSurrenderCheck()
+            rejectedSurrender = null
+        }
         current?.let { run ->
             if (run.spec != target && !awaitingConcede(run.spec, wanted)) stopCurrent(wanted.boundaryReason)
         }
@@ -319,6 +326,7 @@ class GameStrategyCoordinator(
         }
         val request = DecisionRequest.infer(wanted.observation, wanted.playerId)
         requestKind = request?.kind
+        if (target != null && checkSurrender(wanted, target, request)) return
         val activeAttempt = computing
         if (activeAttempt != null && wanted.observation != null &&
             DecisionBoundary.reason(
@@ -343,6 +351,55 @@ class GameStrategyCoordinator(
             request,
             stamp
         )
+    }
+
+    private fun stopSurrenderCheck() {
+        surrenderCheck?.cancel(false)
+        surrenderCheck = null
+    }
+
+    private fun checkSurrender(wanted: Desired, target: Spec, request: DecisionRequest?): Boolean {
+        val policy = surrender ?: return false
+        val observation = checkNotNull(wanted.observation)
+        val state = observation.snapshot
+        if (!policy.supports(state)) {
+            stopSurrenderCheck()
+            return false
+        }
+        if (policy.observe(state.version)) {
+            stopSurrenderCheck()
+            publish(PhaseEnum.WAITING_FOR_CHANGE, "已请求投降，等待对局结束")
+            return true
+        }
+        // 双方都没有新动作时，仍需检查超时和刚保存的设置。
+        if (surrenderCheck == null) {
+            surrenderCheck = control.scheduleWithFixedDelay(::signal, 1, 1, TimeUnit.SECONDS)
+        }
+        if (!observation.decisionReady || !observation.scopeActive || state.player(target.playerId).entity == null)
+            return false
+        val trigger = policy.evaluate(state, target.playerId, request?.kind) ?: return false
+        cancelComputation()
+        if (rejectedSurrender == state.version) {
+            publish(PhaseEnum.WAITING_FOR_CHANGE, lastOutcome)
+            return true
+        }
+        val run = current
+        if (run == null) {
+            val stamp = stamp(wanted)
+            if (alreadyAttempted(stamp)) publish(PhaseEnum.WAITING_FOR_CHANGE, lastOutcome)
+            else create(target, wanted.contextProvider, stamp)
+            return true
+        }
+        if (desired.get() !== wanted) return true
+        stopSurrenderCheck()
+        val id = "$actionPrefix-${nextAction.incrementAndGet()}"
+        log.info(
+            actionLog,
+            "触发自动投降：${trigger.reason.title}，实际值=${trigger.actual}，阈值=${trigger.limit}，actionId=$id"
+        )
+        val ticket = run.runner.surrender(observation, target.playerId, id, request, policy)
+        dispatch(run, ticket)
+        return true
     }
 
     private fun create(target: Spec, contextProvider: () -> PluginContext, stamp: Stamp) {
@@ -448,18 +505,28 @@ class GameStrategyCoordinator(
             if (cause !is Exception || cause is TimeoutException) stopCurrent(SessionEnd.ReasonEnum.DECISION_FAILED)
             reconcile(); return
         }
+        if (surrender != null && checkSurrender(
+                latest,
+                run.spec,
+                DecisionRequest.infer(latest.observation, latest.playerId)
+            )
+        ) return
         val decision = checkNotNull(ticket).decision
         if (decision is Decision.Wait) {
             lastOutcome = decision.reason; reconcile(); return
         }
-        val action = (decision as Decision.Action).action
         markAttempted(
             attempt.stamp.copy(
                 revision = ticket.sourceContext.snapshot.version.revision,
                 visualRevision = ticket.sourceContext.observation.visualRevision
             )
         )
-        val pending = PendingAction(attempt.actionId, action, ticket.sourceContext.snapshot.version, null)
+        dispatch(run, ticket)
+    }
+
+    private fun dispatch(run: Run, ticket: DecisionTicket) {
+        val action = (ticket.decision as Decision.Action).action
+        val pending = PendingAction(ticket.context.decisionId, action, ticket.sourceContext.snapshot.version, null)
         outstanding.set(Dispatch(pending, run.runner))
         lastActionRecord.set(pending)
         publish(PhaseEnum.DISPATCHING, "正在执行策略动作")
@@ -467,13 +534,16 @@ class GameStrategyCoordinator(
             post {
                 val previous = outstanding.get()
                 val record = pending.copy(result = result)
-                if (previous?.action?.actionId == attempt.actionId && current === run) {
+                if (previous?.action?.actionId == pending.actionId && current === run) {
                     lastActionRecord.set(record)
                     if (failed != null) {
                         outstanding.set(null)
                         fail(unwrap(failed))
                     } else {
                         val outcome = checkNotNull(result)
+                        if (ticket.surrender != null && outcome.status == ActionResult.StatusEnum.REJECTED) {
+                            rejectedSurrender = pending.sourceStateVersion
+                        }
                         recordOutcome(outcome, pending)
                         if (outcome.status == ActionResult.StatusEnum.ACCEPTED_AWAITING_CHOICE)
                             suspendedActions[outcome.actionId] = Dispatch(record, run.runner)
@@ -488,6 +558,9 @@ class GameStrategyCoordinator(
     }
 
     private fun recordOutcome(outcome: ActionResult, pending: PendingAction) {
+        if (pending.action is GameAction.Concede && outcome.status != ActionResult.StatusEnum.REJECTED) {
+            surrender?.claim(pending.sourceStateVersion)
+        }
         lastOutcome = outcome.detail
         val message = buildString {
             append("策略动作结果：actionId=${outcome.actionId}，action=${pending.action}，")
@@ -559,6 +632,7 @@ class GameStrategyCoordinator(
     }
 
     private fun fail(error: Throwable) {
+        stopSurrenderCheck()
         if (failure == null) failure = error else if (failure !== error) failure!!.addSuppressed(error)
         if (current != null) stopCurrent(SessionEnd.ReasonEnum.DECISION_FAILED)
     }

@@ -44,6 +44,7 @@ class GameExecutionBridge(
     },
     private val requestGate: DesktopRequestGate = DesktopRequestGate(),
     private val operationConfirmationTimeout: ((ConfirmationOperationEnum) -> Duration)? = null,
+    surrender: SurrenderPolicy? = null,
     selectionReadiness: (ConfirmationOperationEnum) -> InteractionOptions = {
         InteractionOptions(sourceReadiness = InputReadinessPolicyEnum.IGNORE)
     },
@@ -72,7 +73,7 @@ class GameExecutionBridge(
     )
     private val coordinator = GameStrategyCoordinator(
         factory, config, clock, null, executor,
-        GameObservationPublication.interactionObserver(this.platform::watch),
+        GameObservationPublication.interactionObserver(this.platform::watch), surrender,
     )
     private val confirmationWorker = Executors.newSingleThreadScheduledExecutor { task ->
         Thread(task, "action-confirmation").apply { isDaemon = true }

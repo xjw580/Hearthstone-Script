@@ -101,6 +101,12 @@ enum class ConfigEnum(
      */
     DISABLED_PLUGINS(group = PLUGIN_CONFIG_GROUP, defaultValueInitializer = { "" }),
 
+    OVER_TURN_SURRENDER(group = STRATEGY_CONFIG_GROUP, defaultValueInitializer = { "-1" }),
+    KILLED_SURRENDER(group = STRATEGY_CONFIG_GROUP, defaultValueInitializer = { FALSE_STR }),
+    WAR_TIMEOUT_SURRENDER(group = STRATEGY_CONFIG_GROUP, defaultValueInitializer = { "-1" }),
+    MAXIMUM_WIN_RATE_LIMIT(group = STRATEGY_CONFIG_GROUP, defaultValueInitializer = { "100" }),
+    MAXIMUM_WIN_STREAK_LIMIT(group = STRATEGY_CONFIG_GROUP, defaultValueInitializer = { "-1" }),
+
     /** 动作未指定确认超时时使用的时间，单位为秒。 */
     ACTION_CONFIRMATION_TIMEOUT(group = STRATEGY_CONFIG_GROUP, defaultValueInitializer = { ActionOptions.defaultLogTimeout.seconds.toString() }),
 

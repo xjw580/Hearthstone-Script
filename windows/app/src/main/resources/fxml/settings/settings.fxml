@@ -20,6 +20,7 @@
             <Tab fx:id="initTab"/>
             <Tab fx:id="advancedTab"/>
             <Tab fx:id="accountManagementTab"/>
+            <Tab fx:id="strategyTab"/>
             <Tab fx:id="confirmationTab"/>
             <Tab fx:id="pluginTab"/>
             <Tab fx:id="cardCatalogTab"/>

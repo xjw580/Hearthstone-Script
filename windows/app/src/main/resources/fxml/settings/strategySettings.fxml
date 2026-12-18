@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import club.xiaojiawei.controls.NotificationManager?>
+<?import club.xiaojiawei.factory.NotificationFactory?>
+<?import club.xiaojiawei.hs.app.component.ConfigSwitch?>
+<?import club.xiaojiawei.hs.app.component.Navigation?>
+<?import club.xiaojiawei.hs.app.component.SettingHBox?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.TitledPane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<StackPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+           stylesheets="@../css/settings/advancedSettings.css"
+           fx:controller="club.xiaojiawei.hs.app.controller.javafx.settings.StrategySettingsController">
+    <Navigation showNavigationBar="false">
+        <TitledPane text="投降（传统对战）"
+                    styleClass="titled-pane-ui, titled-pane-ui-big, titled-pane-ui-pure, item-titled-pane">
+            <VBox styleClass="settings-list">
+                <SettingHBox name="超回合投降" group="投降" tabWindow="STRATEGY_SETTINGS"
+                             tip="我方回合数达到设定值时投降，清空或填 -1 禁用">
+                    <TextField fx:id="turnLimit" promptText="禁用" prefWidth="86" styleClass="text-field-ui, text-field-ui-small"/>
+                </SettingHBox>
+                <SettingHBox name="被斩杀投降" group="投降" tabWindow="STRATEGY_SETTINGS"
+                             tip="对手回合估算场面攻击伤害，足以斩杀我方时投降。估算可能误判">
+                    <ConfigSwitch fx:id="lethal" config="KILLED_SURRENDER"/>
+                </SettingHBox>
+                <SettingHBox name="对局超时投降（秒）" group="投降" tabWindow="STRATEGY_SETTINGS"
+                             tip="对局时长超过设定秒数时投降，仅正数启用，清空或填 -1 禁用">
+                    <TextField fx:id="timeoutSeconds" promptText="禁用" prefWidth="86" styleClass="text-field-ui, text-field-ui-small"/>
+                </SettingHBox>
+                <SettingHBox name="最大胜率（%）" group="投降" tabWindow="STRATEGY_SETTINGS"
+                             tip="本次运行的传统对战胜率超过设定值时，在换牌前投降。清空或填 -1 禁用">
+                    <TextField fx:id="winRateLimit" promptText="禁用" prefWidth="86" styleClass="text-field-ui, text-field-ui-small"/>
+                </SettingHBox>
+                <SettingHBox name="最大连胜" group="投降" tabWindow="STRATEGY_SETTINGS"
+                             tip="本次运行的传统对战连胜数超过设定值时，在换牌前投降。清空或填 -1 禁用">
+                    <TextField fx:id="winStreakLimit" promptText="禁用" prefWidth="86" styleClass="text-field-ui, text-field-ui-small"/>
+                </SettingHBox>
+            </VBox>
+        </TitledPane>
+    </Navigation>
+    <NotificationManager fx:id="notificationManager" notificationPos="BOTTOM_CENTER">
+        <NotificationFactory showingCloseBtn="false" size="SMALL"/>
+    </NotificationManager>
+</StackPane>

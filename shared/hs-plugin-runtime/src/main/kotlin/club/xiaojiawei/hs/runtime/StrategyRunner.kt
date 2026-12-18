@@ -4,6 +4,7 @@
  */
 package club.xiaojiawei.hs.runtime
 
+import club.xiaojiawei.hs.api.GameAction
 import club.xiaojiawei.hs.api.GameSnapshot
 import club.xiaojiawei.hs.api.StateVersion
 import club.xiaojiawei.hs.api.SyncStatusEnum
@@ -229,6 +230,19 @@ class StrategyRunner(
         worker.purge()
     }
 
+    /**
+     * 宿主投降独立于插件请求，共用动作的取消、执行时限及确认流程。
+     */
+    internal fun surrender(
+        current: Observation, playerId: Int, id: String, request: DecisionRequest?, policy: SurrenderPolicy
+    ): DecisionTicket = synchronized(lock) {
+        val context = DecisionContext(
+            request?.kind ?: RequestKindEnum.TURN, current.snapshot, playerId, id, request?.choiceId, Instant.MAX,
+            Cancellation { synchronized(lock) { closed } }, config, current.forPlayer(playerId)
+        )
+        DecisionTicket(this, generation, context, Decision.Action(GameAction.Concede()), surrender = policy)
+    }
+
     /** 执行器必须及时返回，实际输入前再次校验当前上下文。 */
     fun execute(ticket: DecisionTicket, executor: ActionExecutor): CompletionStage<ActionResult> {
         Objects.requireNonNull<DecisionTicket>(ticket)
@@ -277,7 +291,7 @@ class StrategyRunner(
             dispatch.context = DispatchContext(
                 id, action.action, ticket.sourceContext, observation,
                 BooleanSupplier { isActive(dispatch) }, clock, action.confirmationTimeout, action.confirmation,
-                action.interaction, executionDeadline, action.strictMode
+                action.interaction, executionDeadline, action.strictMode, ticket.surrender
             )
             if (timeoutNanos != null) dispatch.timeout = deadlines.schedule(
                 Runnable {
@@ -458,6 +472,7 @@ class StrategyRunner(
 
     /** 必须持锁调用，使结果接收与关闭操作保持确定的先后顺序。 */
     private fun feedbackLocked(ticket: DecisionTicket, result: ActionResult, observed: StateVersion?) {
+        if (ticket.surrender != null) return
         val action = ticket.decision() as? Decision.Action ?: return
         val feedback = ActionFeedback(
             ticket.context().decisionId, result.actionId, action.action,

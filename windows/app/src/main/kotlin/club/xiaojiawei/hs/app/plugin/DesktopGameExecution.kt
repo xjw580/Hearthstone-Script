@@ -3,6 +3,7 @@ package club.xiaojiawei.hs.app.plugin
 import club.xiaojiawei.hs.api.GameSnapshot
 import club.xiaojiawei.hs.runtime.ActionConfirmationState
 import club.xiaojiawei.hs.runtime.DispatchContext
+import club.xiaojiawei.hs.runtime.SurrenderPolicy
 import club.xiaojiawei.hs.sdk.ConfirmationOptions
 import club.xiaojiawei.hs.sdk.InputReadinessPolicyEnum
 import club.xiaojiawei.hs.sdk.InteractionKindEnum
@@ -72,6 +73,7 @@ class DesktopGameExecution private constructor(
                 InteractionVisualService(callback)
             },
             concedeMenu: () -> ConcedeMenuCheck = { OpenCvConcedeMenuCheck() },
+            surrender: SurrenderPolicy? = null,
         ): GameExecutionBridge = GameExecutionBridge(
             factory, config,
             platform = { callback ->
@@ -91,6 +93,7 @@ class DesktopGameExecution private constructor(
             requestGate = requestGate,
             operationConfirmationTimeout = operationConfirmationTimeout,
             selectionReadiness = defaultInteraction,
+            surrender = surrender,
         )
     }
 }

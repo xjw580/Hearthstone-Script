@@ -5,6 +5,7 @@
 package club.xiaojiawei.hs.runtime
 
 import club.xiaojiawei.hs.api.GameAction
+import club.xiaojiawei.hs.api.SyncStatusEnum
 import club.xiaojiawei.hs.sdk.DecisionContext
 import club.xiaojiawei.hs.sdk.ConfirmationOptions
 import club.xiaojiawei.hs.sdk.GameObservation
@@ -28,6 +29,7 @@ class DispatchContext internal constructor(
     val interaction: InteractionOptions? = null,
     private val executionDeadline: Instant = requireNotNull(decisionContext).deadline,
     private val strictMode: Boolean = false,
+    private val surrender: SurrenderPolicy? = null,
 ) {
     private val actionId: String
     private val action: GameAction
@@ -36,6 +38,21 @@ class DispatchContext internal constructor(
     private val active: BooleanSupplier
     private val clock: Clock
     val sourceObservation: GameObservation get() = decisionContext.observation
+    val hostSurrender: Boolean get() = surrender != null
+
+    /**
+     * 仅在菜单确认且即将点击认输时占用本局的提交机会。
+     */
+    fun claimSurrender() {
+        val policy = surrender ?: return
+        val latest = latestObservation()
+        validateBeforeSend(latest).ifPresent { throw ActionInputRejected(it) }
+        val player = decisionContext.playerId
+        val kind = DecisionRequest.infer(latest, player)?.kind
+        if (policy.evaluate(latest.snapshot, player, kind) == null ||
+            !policy.claim(sourceObservation.snapshot.version)
+        ) throw ActionInputRejected("自动投降条件已变化或本局已提交")
+    }
 
     init {
         this.actionId = Objects.requireNonNull<String>(actionId)
@@ -72,7 +89,23 @@ class DispatchContext internal constructor(
     fun validateBeforeSend(current: Observation? = null): Optional<String> {
         val lease = validateLease()
         if (lease.isPresent()) return lease
-        return ActionValidator.reject(decisionContext, action, current ?: latestObservation(), strictMode)
+        val latest = current ?: latestObservation()
+        if (surrender == null) return ActionValidator.reject(decisionContext, action, latest, strictMode)
+        check(action is GameAction.Concede)
+        val source = sourceObservation.snapshot.version
+        val state = latest.snapshot
+        return when {
+            !latest.scopeActive || !latest.decisionReady || state.syncStatus != SyncStatusEnum.SYNCHRONIZED ->
+                Optional.of("投降输入未就绪")
+
+            source.sessionId != state.version.sessionId || source.epoch != state.version.epoch ->
+                Optional.of("投降所属对局已变化")
+
+            !surrender.supports(state) || state.player(decisionContext.playerId).entity == null ->
+                Optional.of("投降所属模式或玩家已变化")
+
+            else -> Optional.empty()
+        }
     }
 
     /**

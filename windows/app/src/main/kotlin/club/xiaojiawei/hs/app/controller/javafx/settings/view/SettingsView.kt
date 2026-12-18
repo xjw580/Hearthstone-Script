@@ -32,6 +32,9 @@ abstract class SettingsView {
     protected lateinit var pluginTab: Tab
 
     @FXML
+    protected lateinit var strategyTab: Tab
+
+    @FXML
     protected lateinit var confirmationTab: Tab
 
     @FXML
