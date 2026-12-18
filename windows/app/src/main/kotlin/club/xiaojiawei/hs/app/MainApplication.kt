@@ -1,5 +1,6 @@
 package club.xiaojiawei.hs.app
 
+import club.xiaojiawei.config.JavaFXUIThreadPoolConfig
 import club.xiaojiawei.hs.app.auth.AuthErrorCodeEnum
 import club.xiaojiawei.hs.app.auth.AuthEvent
 import club.xiaojiawei.hs.app.auth.AuthEventKindEnum
@@ -98,6 +99,7 @@ class MainApplication : Application() {
     override fun stop() {
         loginSubscription?.close()
         loginSubscription = null
+        JavaFXUIThreadPoolConfig.SCHEDULED_POOL.shutdownNow()
     }
 
     private fun notifyExpiredLogin(event: AuthEvent) {
