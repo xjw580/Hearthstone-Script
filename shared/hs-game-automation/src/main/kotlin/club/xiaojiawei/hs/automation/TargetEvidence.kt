@@ -132,10 +132,6 @@ class TargetEvidence(
         if (!VisualEvidenceTracker.isFresh(age) || frameId == lastFrame) return false
         lastFrame = frameId
         if (awaitingRelease) return targetability != TargetabilityEnum.ALLOWED
-        return when (targetability) {
-            TargetabilityEnum.ALLOWED -> true
-            TargetabilityEnum.UNKNOWN -> false
-            TargetabilityEnum.FORBIDDEN -> throw ActionInputRejected("目标所在位置不可指向")
-        }
+        return targetability == TargetabilityEnum.ALLOWED
     }
 }

@@ -34,14 +34,18 @@ object BorderColorDetector {
 
     fun signalsAtPixels(
         image: FramePixels, band: PixelRect, colors: Map<BorderSignalEnum, BorderColor>,
-    ): Set<BorderSignalEnum> = image.retain().use { held ->
+    ): Set<BorderSignalEnum> = BorderCoverage.signals(coverage(image, band, colors), colors)
+
+    fun coverage(
+        image: FramePixels, band: PixelRect, colors: Map<BorderSignalEnum, BorderColor>,
+    ): Map<BorderSignalEnum, Double> = image.retain().use { held ->
         val pixels = listOf(band)
         val bytes = held.buffer()
         val coverage = measure(held.width, held.height, pixels, colors) { x, y ->
             bytes.getInt(y * held.rowPitch + x * 4)
         }
         DisplayVisualRegionService.reporter?.replace(held.width, held.height, pixels)
-        BorderCoverage.signals(coverage, colors)
+        coverage
     }
 
     fun coverage(

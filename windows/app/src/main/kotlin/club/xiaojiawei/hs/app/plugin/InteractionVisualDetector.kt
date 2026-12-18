@@ -1,6 +1,8 @@
 package club.xiaojiawei.hs.app.plugin
 
 import club.xiaojiawei.hs.app.service.DisplayVisualRegionService
+import club.xiaojiawei.hs.app.config.actionLogMarker
+import club.xiaojiawei.hs.app.config.log
 import club.xiaojiawei.hs.api.*
 import club.xiaojiawei.hs.app.utils.BattlefieldDetector
 import club.xiaojiawei.hs.runtime.ActionSlots
@@ -14,6 +16,7 @@ import club.xiaojiawei.hs.common.geometry.GameLayoutLocator.HandSampleEnum
 import club.xiaojiawei.hs.common.geometry.PixelRect
 import club.xiaojiawei.hs.common.geometry.VisualLayoutEnum
 import club.xiaojiawei.hs.sdk.*
+import club.xiaojiawei.hs.vision.BorderCoverage
 import club.xiaojiawei.hs.vision.features.SiftMatching.ArtworkRegion
 import java.io.IOException
 
@@ -118,8 +121,16 @@ class InteractionVisualDetector(
         }
         val value = if (profile == null || band == null) TargetabilityEnum.UNKNOWN
         else {
-            val signals = BorderColorDetector.signalsAtPixels(frame.image, band, profile.colors)
-            BorderColorDetector.target(signals)
+            val coverage = BorderColorDetector.coverage(frame.image, band, profile.colors)
+            val result = BorderColorDetector.target(BorderCoverage.signals(coverage, profile.colors))
+//            if (result != TargetabilityEnum.ALLOWED) {
+//                log.debug(marker = actionLogMarker) {
+//                    "目标采样，actionId=$interactionId，目标=$targetId，帧=${frame.id}，判定=$result，" +
+//                            "形态=${shape(entity, playerId)}，状态=${visualState(entity)}，" +
+//                            "冰冻=${entity.isFrozen}，覆盖率=$coverage"
+//                }
+//            }
+            result
         }
         return TargetCheck(
             TargetObservation(
