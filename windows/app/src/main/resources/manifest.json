@@ -21,7 +21,7 @@
       "path": "dll/csystem.dll",
       "target": "lib/dll/csystem.dll",
       "arch": "x64",
-      "sha256": "1703d5e7363e1ed7b94697983ac55069320288cf9bda6103919d476e4af403a7"
+      "sha256": "a427422e5b37a1a1d5f6ef152a42ed9f05227e838195b65dc26f6639f12e0e5d"
     },
     {
       "path": "dll/gsystem.dll",
@@ -33,13 +33,13 @@
       "path": "dll/hs_base.dll",
       "target": "lib/dll/hs_base.dll",
       "arch": "x64",
-      "sha256": "b00386a09e54a3237b39f6ea9425aacd24a13020884297035be9f6011a77c740"
+      "sha256": "28d280302429bcc9aa0ba5ec7798b78e4c17f7d4b1b5d4815b32b01f58e08dc3"
     },
     {
       "path": "dll/hs.dll",
       "target": "lib/dll/hs.dll",
       "arch": "x64",
-      "sha256": "b80f6b285667749a773e72a7b4ab2c31c333ec48a6b6fdca53d6129fb130ef6f"
+      "sha256": "ca4d8dbbd3b7bfebb688f9fda590dfba046bc5f144e22b34603f078c1b155e40"
     },
     {
       "path": "dll/interception.dll",

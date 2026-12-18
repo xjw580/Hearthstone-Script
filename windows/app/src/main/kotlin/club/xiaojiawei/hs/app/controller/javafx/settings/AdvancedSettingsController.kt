@@ -10,12 +10,12 @@ import club.xiaojiawei.hs.app.consts.AOT_FILE_PATH
 import club.xiaojiawei.hs.app.consts.AOT_PATH
 import club.xiaojiawei.hs.app.consts.BuildInfo
 import club.xiaojiawei.hs.app.consts.GAME_CN_NAME
-import club.xiaojiawei.hs.app.consts.GAME_PROGRAM_NAME
 import club.xiaojiawei.hs.app.consts.PROTECT_PATH
 import club.xiaojiawei.hs.app.consts.SoftRunModeEnum
 import club.xiaojiawei.hs.app.consts.UNLOCK_BATCH_NAME
 import club.xiaojiawei.hs.app.consts.UNLOCK_FILE
 import club.xiaojiawei.hs.app.controller.javafx.settings.view.AdvancedSettingsView
+import club.xiaojiawei.hs.app.dll.ACHookStateEnum
 import club.xiaojiawei.hs.app.dll.CSystemDll
 import club.xiaojiawei.hs.app.enums.ConfigEnum
 import club.xiaojiawei.hs.app.enums.MouseControlModeEnum
@@ -349,36 +349,21 @@ class AdvancedSettingsController : AdvancedSettingsView(), StageHook, Initializa
 
     @FXML
     private fun checkACStatus() {
-        val acDllName = "libacsdk_x64.dll"
-        val tooltip =
-            if (!GameUtil.isAliveOfGame()) {
-                "${GAME_CN_NAME}未运行"
-            } else if (CSystemDll.INSTANCE.isDllLoadedInProcess(
-                    CSystemDll.INSTANCE.findProcessId(
-                        GAME_PROGRAM_NAME,
-                        true
-                    ), acDllName
-                )
-            ) {
-                "${GAME_CN_NAME}已加载${acDllName}"
-            } else {
-                "${GAME_CN_NAME}未加载${acDllName}"
-            }
-        val ico =
-            if (!GameUtil.isAliveOfGame()) {
-                OKIco()
-            } else if (CSystemDll.INSTANCE.isDllLoadedInProcess(
-                    CSystemDll.INSTANCE.findProcessId(
-                        GAME_PROGRAM_NAME,
-                        true
-                    ), acDllName
-                )
-            ) {
-                WarnIco()
-            } else {
-                OKIco()
-            }
-        refreshACBtn.graphic = ico
+        val status = if (GameUtil.isAliveOfGame()) {
+            ACHookStateEnum.fromCode(CSystemDll.INSTANCE.acHookStatus())
+        } else {
+            null
+        }
+        val (tooltip, icon) = when (status) {
+            null -> "${GAME_CN_NAME}未运行" to OKIco()
+            ACHookStateEnum.QUERY_FAILED -> "无法获取ACSDK Hook状态" to FailIco()
+            ACHookStateEnum.DISABLED -> "ACSDK Hook未启用" to WarnIco()
+            ACHookStateEnum.WAITING_FOR_SDK -> "等待游戏加载ACSDK" to WarnIco()
+            ACHookStateEnum.INSTALLING -> "正在安装ACSDK Hook" to WarnIco()
+            ACHookStateEnum.INSTALLED -> "ACSDK Hook已安装" to OKIco()
+            ACHookStateEnum.FAILED -> "ACSDK Hook安装失败" to FailIco()
+        }
+        refreshACBtn.graphic = icon
         refreshACBtn.tooltip = Tooltip(tooltip)
     }
 

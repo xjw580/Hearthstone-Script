@@ -81,7 +81,7 @@
                     styleClass="titled-pane-ui, titled-pane-ui-big, titled-pane-ui-pure, item-titled-pane">
             <VBox styleClass="settings-list">
                 <SettingHBox name="阻止游戏反作弊"
-                             tip="阻止游戏加载本地反作弊插件，必须用本软件启动游戏才能生效。需要游戏注入。" beta="true"
+                             tip="拦截游戏本地反作弊插件接口，必须用本软件启动游戏才能生效。需要游戏注入。" beta="true"
                              tabWindow="ADVANCED_SETTINGS" group="行为">
                     <Button fx:id="refreshACBtn" text="刷新"
                             styleClass="btn-ui, btn-ui-normal, btn-ui-small" onAction="#checkACStatus"
