@@ -69,7 +69,7 @@
       "path": "exe/hs-script.exe",
       "target": "hs-script.exe",
       "arch": "x64",
-      "sha256": "76899e4ff48358ee673ff1ad9332464503c5d295572818dcefdd5c77c5dcc253"
+      "sha256": "42d88deb55950237aa57591d74461eddefd54f6ad848ea2bffef10aa35b78ddf"
     },
     {
       "path": "exe/update.exe",
