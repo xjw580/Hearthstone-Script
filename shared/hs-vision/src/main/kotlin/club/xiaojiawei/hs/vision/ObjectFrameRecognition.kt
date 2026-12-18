@@ -2,6 +2,9 @@ package club.xiaojiawei.hs.vision
 
 import club.xiaojiawei.hs.common.geometry.CoordinateTransform
 import club.xiaojiawei.hs.common.geometry.RelativeRect
+import club.xiaojiawei.hs.common.geometry.GameLayoutLocator
+import club.xiaojiawei.hs.common.geometry.PixelRect
+import club.xiaojiawei.hs.common.geometry.VisualLayoutEnum
 import org.opencv.core.*
 import org.opencv.imgproc.Imgproc
 import kotlin.math.roundToInt
@@ -15,7 +18,64 @@ object ObjectFrameRecognition {
     data class MaskRegion(
         val left: Double, val right: Double, val top: Double, val bottom: Double, val angleDegrees: Double = 0.0,
     )
+
     data class Detection(val rect: Rect, val score: Double)
+
+    data class Projection(val anchor: String, val sourceLayout: VisualLayoutEnum, val sourceAspect: Double) {
+        init {
+            require(anchor.isNotBlank() && sourceAspect.isFinite() && sourceAspect > 0)
+        }
+
+        fun samplingSize(locator: GameLayoutLocator, search: PixelRect): Pair<Int, Int>? {
+            val width = (OBJECT_FRAME_HEIGHT * sourceAspect).roundToInt()
+            val source = locator.forViewport(sourceLayout, PixelRect(0, 0, width, OBJECT_FRAME_HEIGHT))
+            val original = source.templateCoordinates(anchor, null) ?: return null
+            val current = locator.templateCoordinates(anchor, null) ?: return null
+            return (search.width * original.scaleX / current.scaleX).roundToInt() to
+                    (search.height * original.scaleY / current.scaleY).roundToInt()
+        }
+    }
+
+    data class ProjectedDetection(val region: PixelRect, val score: Double)
+
+    fun detectProjected(
+        gray: Mat, search: PixelRect, locator: GameLayoutLocator, projections: List<Projection>,
+        frames: List<Mat>, threshold: Double, match: (Mat, Int) -> Mat,
+    ): List<ProjectedDetection> {
+        require(projections.size == frames.size)
+        val groups = projections.indices.groupBy { projections[it].samplingSize(locator, search) }
+        val candidates = mutableListOf<Detection>()
+        for ((size, indices) in groups) {
+            val (width, height) = size ?: continue
+            if (indices.none { frames[it].cols() <= width && frames[it].rows() <= height }) continue
+            val normalized = Mat()
+            try {
+                Imgproc.resize(
+                    gray,
+                    normalized,
+                    Size(width.toDouble(), height.toDouble()),
+                    0.0,
+                    0.0,
+                    Imgproc.INTER_LINEAR
+                )
+                val found =
+                    detect(normalized, Rect(0, 0, width, height), indices.map(frames::get), threshold) { edges, i ->
+                        match(edges, indices[i])
+                    }
+                for ((rect, score) in found) {
+                    val region = mapObjectFrameToScreen(
+                        search, width, height, rect.x, rect.y, rect.width, rect.height,
+                    ) ?: continue
+                    candidates += Detection(Rect(region.left, region.top, region.width, region.height), score)
+                }
+            } finally {
+                normalized.release()
+            }
+        }
+        return select(candidates).map { (r, score) ->
+            ProjectedDetection(PixelRect(r.x, r.y, r.x + r.width, r.y + r.height, search.angleDegrees), score)
+        }
+    }
 
     fun mask(frame: Mat, regions: List<MaskRegion>?): Mat =
         Mat.zeros(frame.rows(), frame.cols(), CvType.CV_8UC1).also { mask ->
@@ -140,6 +200,10 @@ object ObjectFrameRecognition {
         } finally {
             edges.release()
         }
+        return select(candidates)
+    }
+
+    private fun select(candidates: List<Detection>): List<Detection> {
         val selected = mutableListOf<Detection>()
         for (candidate in candidates.sortedByDescending { it.score }) {
             val rect = candidate.rect
@@ -166,4 +230,31 @@ object ObjectFrameRecognition {
             throw e
         }
     }
+}
+
+fun mapObjectFrameToScreen(
+    search: PixelRect,
+    sampleWidth: Int,
+    sampleHeight: Int,
+    x: Int,
+    y: Int,
+    width: Int,
+    height: Int,
+): PixelRect? {
+    if (search.angleDegrees != 0.0) {
+        val scaleX = search.width.toDouble() / sampleWidth
+        val scaleY = search.height.toDouble() / sampleHeight
+        return RotatedRegionImage.screenshotRegion(
+            search, x * scaleX, y * scaleY, width * scaleX, height * scaleY,
+        ).takeIf(search::contains)
+    }
+
+    fun screenX(value: Int) = search.left + (value * search.width.toDouble() / sampleWidth).roundToInt()
+    fun screenY(value: Int) = search.top + (value * search.height.toDouble() / sampleHeight).roundToInt()
+    return PixelRect(
+        screenX(x),
+        screenY(y),
+        screenX(x + width),
+        screenY(y + height)
+    ).takeIf(search::contains)
 }

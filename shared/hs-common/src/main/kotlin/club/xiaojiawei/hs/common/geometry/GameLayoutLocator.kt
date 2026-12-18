@@ -21,6 +21,9 @@ class GameLayoutLocator(
     private val layout: VisualLayoutEnum,
     val viewport: LayoutViewport,
 ) {
+    fun forViewport(layout: VisualLayoutEnum, bounds: PixelRect): GameLayoutLocator =
+        data.locator(layout, LayoutViewport(bounds))
+
     enum class SceneEnum { BOARD, HUB, OPEN_BOX, MATCHING, OVERLAY }
     enum class DeckTrayEnum(val resourceName: String) {
         TOURNAMENT("Tournament"), PRACTICE("AdventurePractice"), FRIENDLY("Friendly")

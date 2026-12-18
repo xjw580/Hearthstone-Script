@@ -28,7 +28,9 @@
           "bottom": 0.24756449671709957
         }
       ],
-      "sourceAspect": 1.7777777777777777
+      "sourceAspect": 1.7777777777777777,
+      "sizeAnchor": "battlegrounds.close_ad",
+      "sourceLayout": "LARGE_SCREEN"
     }
   ],
   "searchBinding": {

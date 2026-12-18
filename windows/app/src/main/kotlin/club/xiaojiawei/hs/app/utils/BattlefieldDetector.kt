@@ -207,7 +207,7 @@ class BattlefieldDetector private constructor(
     /**
      * 复用颜色转换缓冲，为每次采集保留独立的灰度画面。
      */
-    class ArtworkFramePreparer : AutoCloseable {
+    class ArtworkFramePreparer(private val normalizeHeight: Boolean = true) : AutoCloseable {
         init {
             OpenCV.loadLocally()
         }
@@ -239,13 +239,13 @@ class BattlefieldDetector private constructor(
             source.create(image.height, image.width, CvType.CV_8UC3)
             source.put(0, 0, pixels, 0, count * 3)
             Imgproc.cvtColor(source, gray, Imgproc.COLOR_RGB2GRAY)
-            return ArtworkFrame(normalize(gray))
+            return ArtworkFrame(if (normalizeHeight) normalize(gray) else gray.clone())
         }
 
         fun prepare(image: FramePixels): ArtworkFrame {
             check(!closed) { "画面预处理器已关闭" }
             image.withMat { Imgproc.cvtColor(it, gray, Imgproc.COLOR_BGRA2GRAY) }
-            return ArtworkFrame(normalize(gray))
+            return ArtworkFrame(if (normalizeHeight) normalize(gray) else gray.clone())
         }
 
         override fun close() {
@@ -319,9 +319,35 @@ class BattlefieldDetector private constructor(
     }
 
     /**
-     * 在指定区域内检测完整对象，返回高度为 1080 的截图坐标。
+     * 按样本锚点的投影比例匹配对象，返回原始截图坐标。
      * 不扩展搜索边界；重叠样本命中同一对象时只保留最高分。
      */
+    internal fun detectProjected(
+        frame: ArtworkFrame, area: PixelRect, locator: GameLayoutLocator,
+        projections: List<ObjectFrameRecognition.Projection>, threshold: Double,
+    ): List<ObjectFrameRecognition.ProjectedDetection> {
+        check(!closed) { "检测器已关闭" }
+        frame.checkOpen()
+        val image = frame.image
+        return DisplayVisualRegionService.reporter.collectPixelRegions(image.cols(), image.rows()) { record ->
+            record?.invoke(area)
+            val crop = regionImage(image, area)
+            try {
+                ObjectFrameRecognition.detectProjected(
+                    crop,
+                    area,
+                    locator,
+                    projections,
+                    frames,
+                    threshold,
+                    frameMatcher::match
+                )
+            } finally {
+                crop.release()
+            }
+        }
+    }
+
     fun detectRegion(frame: ArtworkFrame, searchRect: GameRect, threshold: Double): List<Detection> =
         detectRegion(frame, resolveRegion(frame.image, searchRect), threshold)
 
@@ -396,6 +422,12 @@ class BattlefieldDetector private constructor(
          */
         fun prepareArtworkFrame(image: FramePixels): ArtworkFrame =
             ArtworkFramePreparer().use { it.prepare(image) }
+
+        internal fun prepareObjectFrame(image: FramePixels): ArtworkFrame =
+            ArtworkFramePreparer(normalizeHeight = false).use { it.prepare(image) }
+
+        internal fun prepareObjectFrame(image: BufferedImage): ArtworkFrame =
+            ArtworkFramePreparer(normalizeHeight = false).use { it.prepare(image) }
 
         fun prepareArtworkFrame(image: BufferedImage): ArtworkFrame {
             return ArtworkFramePreparer().use { it.prepare(image) }

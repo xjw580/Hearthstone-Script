@@ -55,6 +55,7 @@ class ConfirmationTemplates(
         val binding: TemplateRegionBinding? = null,
         val sourceAspect: Double? = null,
         val verificationRect: RelativeRect? = null,
+        val projection: ObjectFrameRecognition.Projection? = null,
     ) {
         override fun toString(): String =
             "%.4f, %.4f, %.4f, %.4f　阈值 %.2f".format(rect.left, rect.right, rect.top, rect.bottom, threshold)
@@ -140,6 +141,7 @@ class ConfirmationTemplates(
     private data class Frames(
         val detector: BattlefieldDetector, val threshold: Double,
         val search: ObjectSearch,
+        val projections: List<ObjectFrameRecognition.Projection>,
     )
 
     /**
@@ -360,10 +362,13 @@ class ConfirmationTemplates(
             throw IOException("对象边框样本阈值不一致：$path")
         val cache = directory.resolve("${type.storagePath.replace("/json/", "/bin/")}.bin")
         if (Files.notExists(cache)) throw IncompleteTemplateException("缺少${type.label}边框模板：$cache")
+        val projections = if (type.requiresSearchRect) regions.map {
+            it.projection ?: throw IncompleteTemplateException("缺少对象尺寸锚点：$path")
+        } else emptyList()
         val detector = BattlefieldDetector.loadCache(
             cache, maskRegions = structureMasks(type, regions), visualLayout = visualLayout,
         )
-        return Frames(detector, regions.first().threshold, search).also { frames[type] = it }
+        return Frames(detector, regions.first().threshold, search, projections).also { frames[type] = it }
     }
 
     /**
@@ -455,17 +460,17 @@ class ConfirmationTemplates(
      * 使用模板 ID 在保存的搜索区域内定位对象；无命中时返回空列表。
      */
     fun detectObjectTemplate(ref: ObjectTemplateRef, image: BufferedImage): List<ObjectDetection> =
-        BattlefieldDetector.prepareArtworkFrame(image).use { detectObjectTemplate(ref, it) }
+        BattlefieldDetector.prepareObjectFrame(image).use { detectObjectTemplate(ref, it) }
 
     fun detectObjectTemplate(ref: ObjectTemplateRef, image: FramePixels): List<ObjectDetection> =
-        BattlefieldDetector.prepareArtworkFrame(image).use { detectObjectTemplate(ref, it) }
+        BattlefieldDetector.prepareObjectFrame(image).use { detectObjectTemplate(ref, it) }
 
     @Synchronized
     fun detectObjectTemplate(ref: ObjectTemplateRef, frame: BattlefieldDetector.ArtworkFrame): List<ObjectDetection> {
         check(!closed) { "模板库已关闭" }
         val type = definition(ref)
         val loaded = frameTemplates(type)
-        val found = locateObjects(loaded.detector, frame, loaded.search, loaded.threshold)
+        val found = locateObjects(loaded.detector, frame, loaded.search, loaded.threshold, loaded.projections)
         return found.also {
             objectResults.report("${type.label}（${type.id}）", "命中对象数=${it.size}")
         }
@@ -476,11 +481,13 @@ class ConfirmationTemplates(
      */
     internal fun locateObjects(
         detector: BattlefieldDetector, frame: BattlefieldDetector.ArtworkFrame, search: ObjectSearch, threshold: Double,
+        projections: List<ObjectFrameRecognition.Projection>,
     ): List<ObjectDetection> {
         val width = frame.image.cols()
         val height = frame.image.rows()
         val area = searchPixels(search, width, height) ?: return emptyList()
-        return detector.detectRegion(frame, area, threshold).map {
+        val locator = DesktopGameLayout.locator(width, height, visualLayout) ?: return emptyList()
+        return detector.detectProjected(frame, area, locator, projections, threshold).map {
             ObjectDetection(frame.coordinates.normalize(it.region), it.score)
         }
     }
@@ -523,6 +530,12 @@ class ConfirmationTemplates(
         val threshold = document.threshold ?: throw IncompleteTemplateException("模板缺少数值字段：threshold")
         return Region(
             rect, threshold, structures, source, binding, document.sourceAspect, document.verificationRect,
+            document.sizeAnchor?.let {
+                ObjectFrameRecognition.Projection(
+                    it, document.sourceLayout ?: throw IncompleteTemplateException("缺少对象采样布局"),
+                    document.sourceAspect ?: throw IncompleteTemplateException("缺少对象采样宽高比"),
+                )
+            },
         ).also(::validate)
     }
 

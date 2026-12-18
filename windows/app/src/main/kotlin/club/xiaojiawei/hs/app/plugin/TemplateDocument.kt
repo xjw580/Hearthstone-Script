@@ -2,6 +2,7 @@ package club.xiaojiawei.hs.app.plugin
 
 import club.xiaojiawei.hs.app.bean.GameRect
 import club.xiaojiawei.hs.common.geometry.PixelPoint
+import club.xiaojiawei.hs.common.geometry.VisualLayoutEnum
 import club.xiaojiawei.hs.common.geometry.RelativeRect
 import com.fasterxml.jackson.annotation.JsonAlias
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
@@ -50,6 +51,8 @@ internal data class TemplateRegionDocument(
     val node: String? = null,
     val coordinateSpace: String? = null,
     val sourceAspect: Double? = null,
+    val sizeAnchor: String? = null,
+    val sourceLayout: VisualLayoutEnum? = null,
     val verificationRect: RelativeRect? = null,
 )
 

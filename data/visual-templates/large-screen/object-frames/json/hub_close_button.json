@@ -28,7 +28,9 @@
           "bottom": 0.24876503015244936
         }
       ],
-      "sourceAspect": 1.7519466073414904
+      "sourceAspect": 1.7519466073414904,
+      "sizeAnchor": "battlegrounds.close_ad",
+      "sourceLayout": "LARGE_SCREEN"
     },
     {
       "rect": {
@@ -54,7 +56,9 @@
           "bottom": 0.35377358490566035
         }
       ],
-      "sourceAspect": 1.6886792452830188
+      "sourceAspect": 1.6886792452830188,
+      "sizeAnchor": "login.confirm_card_adjustment",
+      "sourceLayout": "LARGE_SCREEN"
     }
   ],
   "searchBinding": {
