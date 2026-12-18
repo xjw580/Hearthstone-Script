@@ -541,7 +541,7 @@ class GameStateReducer(sessionId: String) {
     @get:JvmName("getDecisionReady")
     val isDecisionReady: Boolean
         /**
-         * 普通对局使用因果边界及已展示选择；选择暂停不代表外层效果完成。
+         * 普通出牌等待当前任务列表和因果块结束，已展示的抉择与换牌可单独处理。
          * 酒馆的因果块可以跨回合打开，按客户端任务结束、招募阶段和完整选项判断交互边界。
          */
         get() {
@@ -549,7 +549,8 @@ class GameStateReducer(sessionId: String) {
             return state.syncStatus == SyncStatusEnum.SYNCHRONIZED && pending.isEmpty()
                     && pendingTaskLists.isEmpty() && ambiguousChoiceDisplays.isEmpty()
                     && if (gameType == "GT_BATTLEGROUNDS") battlegroundsDecisionBoundary(state)
-                    else (blocks.isEmpty() || blockChoice(state).isPresent() || !blockMulligans(state).isEmpty())
+                    else ((currentTaskList == null && blocks.isEmpty()) ||
+                            blockChoice(state).isPresent() || blockMulligans(state).isNotEmpty())
         }
 
     @Synchronized
