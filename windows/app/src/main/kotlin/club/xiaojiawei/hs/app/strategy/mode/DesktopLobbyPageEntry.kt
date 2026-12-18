@@ -62,15 +62,15 @@ internal object DesktopLobbyPageEntry {
                     dismissObject = { id, button ->
                         preparation.dismiss(id) {
                             val bounds = CoordinateTransform.viewport(width, height).pixelRect(button.rect)
-                            val point = bounds.midpoint()
-                            val sent = click(ProjectedInput(point, bounds)) != null
+                            val center = bounds.midpoint()
+                            val point = click(ProjectedInput(center, bounds))
                             LobbyInputLog.dismissObject(
                                 page.mode,
                                 id,
-                                point.x.toDouble(),
-                                point.y.toDouble(),
+                                (point?.x ?: center.x).toDouble(),
+                                (point?.y ?: center.y).toDouble(),
                                 frame.id,
-                                sent
+                                point != null
                             )
                         }
                     },

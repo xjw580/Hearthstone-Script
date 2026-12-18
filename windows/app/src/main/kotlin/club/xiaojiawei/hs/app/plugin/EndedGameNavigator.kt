@@ -17,6 +17,7 @@ class EndedGameNavigator(
         val geometry = checkNotNull(input.geometry()) { "结算导航无法读取游戏窗口" }
         val locator = DesktopGameLayout.locator(geometry.width, geometry.height, VisualLayoutEnum.LARGE_SCREEN)
         val button = ModeNavigation.requireInput(locator, ModeNavigation.settlementControl, null)
+            .sampleClick(geometry.width, geometry.height)
         input.move(geometry, button)
         input.beforeClick()
         val click = {

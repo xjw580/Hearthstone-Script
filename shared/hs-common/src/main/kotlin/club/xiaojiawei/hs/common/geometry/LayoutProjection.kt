@@ -1,8 +1,10 @@
 package club.xiaojiawei.hs.common.geometry
 
+import java.util.concurrent.ThreadLocalRandom
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 import kotlin.math.tan
 
@@ -23,15 +25,54 @@ data class LayoutViewport(
     fun screenshot(point: LayoutPixel) = LayoutPixel(point.x - screenshotOrigin.x, point.y - screenshotOrigin.y)
     fun screenshot(rect: PixelRect) = rect.translated(-screenshotOrigin.x, -screenshotOrigin.y)
     fun input(point: PixelPoint) = PixelPoint(point.x - inputOrigin.x, point.y - inputOrigin.y)
-    fun input(target: ProjectedInput) = ProjectedInput(
-        input(target.point), target.bounds?.translated(-inputOrigin.x, -inputOrigin.y),
-    )
+    fun input(target: ProjectedInput): ProjectedInput {
+        if (inputOrigin.x == 0 && inputOrigin.y == 0) return target
+        return ProjectedInput(input(target.point), target.bounds?.translated(-inputOrigin.x, -inputOrigin.y)) {
+            target.accepts(PixelPoint(it.x + inputOrigin.x, it.y + inputOrigin.y))
+        }
+    }
 }
 
 /**
  * 命中点用于实际输入，碰撞框用于绘制。避开遮挡时命中点可能偏离框中心。
  */
-data class ProjectedInput(val point: PixelPoint, val bounds: PixelRect? = null)
+data class ProjectedInput(val point: PixelPoint, val bounds: PixelRect? = null) {
+    // 手势复核只比较定位结果，不比较每次投影生成的命中检测函数。
+    private var hitTest: ((PixelPoint) -> Boolean)? = null
+
+    internal constructor(point: PixelPoint, bounds: PixelRect?, hitTest: (PixelPoint) -> Boolean) : this(
+        point,
+        bounds
+    ) {
+        this.hitTest = hitTest
+    }
+
+    fun accepts(candidate: PixelPoint): Boolean = candidate == point ||
+            bounds?.rotatedRect()
+                ?.containsPixel(candidate.x, candidate.y) == true && hitTest?.invoke(candidate) != false
+
+    /**
+     * 在原命中点附近采样一次点击，移动和按键共用返回的坐标。
+     */
+    fun sampleClick(width: Int, height: Int): ProjectedInput {
+        val area = bounds?.rotatedRect() ?: return this
+        if (area.width < 2 || area.height < 2) return this
+        val random = ThreadLocalRandom.current()
+        val u = area.localX(point.x + 0.5, point.y + 0.5)
+        val v = area.localY(point.x + 0.5, point.y + 0.5)
+        repeat(12) {
+            val x = u + random.nextGaussian() * area.width * 0.15
+            val y = v + random.nextGaussian() * area.height * 0.15
+            if (abs(x) > area.width * 0.4 || abs(y) > area.height * 0.4) return@repeat
+            val (px, py) = area.point(x, y)
+            val candidate = PixelPoint((px - 0.5).roundToInt(), (py - 0.5).roundToInt())
+            if (candidate.x in 0 until width && candidate.y in 0 until height && accepts(candidate)) {
+                return ProjectedInput(candidate, bounds, ::accepts)
+            }
+        }
+        return this
+    }
+}
 
 data class LayoutPixel(val x: Double, val y: Double) {
     internal fun turn(b: LayoutPixel, c: LayoutPixel): Double =

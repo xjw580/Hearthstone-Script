@@ -321,9 +321,17 @@ class DesktopActionExecutor(
                                     return currentPlan[index]
                                 }
 
-                                var target = stepInput()
+                                var projected = stepInput()
                                 val dragTo = if (drag) plan[1] else null
-                                if (targetStep && targets.required) {
+                                fun moveToTarget(): ProjectedInput {
+                                    val target =
+                                        if (drag) projected else projected.sampleClick(geometry.width, geometry.height)
+                                    input.move(geometry, target, dragTo)
+                                    input.beforeClick()
+                                    return target
+                                }
+
+                                val target = if (targetStep && targets.required) {
                                     checkNotNull(checks)
                                     if (step.targetIndex > 0) checks.nextTarget(
                                         checkNotNull(stepTargetId), dispatch.latestObservation().snapshot
@@ -336,39 +344,39 @@ class DesktopActionExecutor(
                                         sourcePoint = { pointerPosition }, onPointerMoved = { pointerPosition = it },
                                     )
                                     handSelected = false
-                                    target = DesktopActionLayout.inputTarget(
+                                    projected = DesktopActionLayout.inputTarget(
                                         action, checkedSnapshot, dispatch.decisionContext().playerId,
                                         checkNotNull(stepTargetId), beforeInput.snapshot, geometry,
                                     )
-                                    input.move(geometry, target, dragTo)
-                                    input.beforeClick()
+                                    moveToTarget()
                                 } else if (index == 0 && handChecks) {
                                     dispatch.validateBeforeSend().ifPresent { throw ConfirmationRejected(it) }
                                     validateHandSource(dispatch, initial, checkNotNull(sourceId))
                                     if (input.geometry() != geometry) throw ConfirmationRejected("移入前游戏窗口位置或大小已改变")
-                                    input.move(geometry, target, dragTo)
-                                    input.beforeClick()
+                                    val moved = moveToTarget()
                                     dispatch.validateBeforeSend().ifPresent { throw ConfirmationRejected(it) }
                                     validateHandSource(dispatch, initial, checkNotNull(sourceId))
                                     if (input.geometry() != geometry) throw ConfirmationRejected("点击前游戏窗口位置或大小已改变")
+                                    moved
                                 } else {
                                     if (index == 1 && handSelected && GameActionPlan.requiresHandPlayLift(action)) {
                                         val source = checkNotNull(pointerPosition)
                                         val path = GameActionPlan.handPlayPath(
-                                            PixelPoint(source.x, source.y), target.point,
+                                            PixelPoint(source.x, source.y), projected.point,
                                             DesktopActionLayout.boardCenterY(geometry),
                                         )
                                         val lift = path.first()
                                         input.move(geometry, Pixel(lift.x, lift.y))
                                     }
-                                    input.move(geometry, target, dragTo)
-                                    input.beforeClick()
+                                    moveToTarget()
                                 }
+                                fun stillValid(current: ProjectedInput) =
+                                    current.point == projected.point && current.accepts(target.point)
+
                                 if (index == 0) {
                                     beforeInput = dispatch.latestObservation()
                                     plan = layoutBeforeInput(dispatch, geometry, beforeInput)
-                                    if (plan.first().point != target.point) return@runSteps 0
-                                    target = plan.first()
+                                    if (!stillValid(plan.first())) return@runSteps 0
                                 }
                                 dispatch.decisionContext().cancellation.throwIfCancelled()
                                 targets.checkPlacement()
@@ -389,11 +397,7 @@ class DesktopActionExecutor(
                                     }
                                     return@runSteps plan.size - index
                                 }
-                                if (index > 0) {
-                                    val current = stepInput()
-                                    if (current.point != target.point) return@runSteps 0
-                                    target = current
-                                }
+                                if (index > 0 && !stillValid(stepInput())) return@runSteps 0
                                 if (!input.responseAvailable || input.responseGeneration != responseGeneration)
                                     throw GameResponseUnavailable("点击前游戏响应状态已改变")
                                 dispatch.validateInteractionContinuation().ifPresent { throw ConfirmationRejected(it) }
@@ -440,27 +444,28 @@ class DesktopActionExecutor(
                         }
                         submitted()
                         if (action is GameAction.EndTurn) {
-                            val button = plan.first()
+                            var button: ProjectedInput? = null
                             fun canClick() = epoch == selectionEpoch.get() && input.responseAvailable &&
                                     responseGeneration == input.responseGeneration && input.geometry() == geometry
-                            var moved = false
                             retryEndTurn(
                                 whilePending = { check -> whileEndTurnPending(dispatch, check) },
                                 prepare = {
                                     if (canClick()) {
-                                        input.move(geometry, button)
-                                        moved = true
+                                        button = plan.first().sampleClick(geometry.width, geometry.height).also {
+                                            input.move(geometry, it)
+                                        }
                                     }
                                 },
                                 afterAttempt = {
-                                    if (moved && resultVisual?.hasResultFrame() == true && canClick() &&
+                                    if (button != null && resultVisual?.hasResultFrame() == true && canClick() &&
                                         dispatch.validateInteractionContinuation().isEmpty
                                     ) input.move(geometry, DesktopActionLayout.visualPointer(geometry))
-                                    moved = false
+                                    button = null
                                 },
                             ) {
-                                if (moved && canClick()) {
-                                    input.click(geometry, button)
+                                val target = button
+                                if (target != null && canClick()) {
+                                    input.click(geometry, target)
                                     log.debug(marker = actionLogMarker) { "结束回合重试点击已发送：actionId=${dispatch.actionId()}" }
                                     true
                                 } else false
@@ -512,6 +517,7 @@ class DesktopActionExecutor(
                 beforeConfirm = beforeSubmit,
                 send = click@{ entityId, _, beforeClick ->
                     val target = checkNotNull(projected.getValue(entityId).input)
+                        .sampleClick(geometry.width, geometry.height)
                     input.move(geometry, target)
                     input.beforeClick()
                     if (view.nextFrame(null)?.visible != true || !beforeClick()) return@click false

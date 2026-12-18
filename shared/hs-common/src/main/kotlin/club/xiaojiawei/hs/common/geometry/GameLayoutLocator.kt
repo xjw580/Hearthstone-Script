@@ -158,12 +158,20 @@ class GameLayoutLocator(
         val handSamplingBounds: PixelRect? = null,
         val handVisibility: HandVisibility? = null,
         internal val bandProjection: BandProjection? = null,
+        private val hitTest: ((PixelPoint) -> Boolean)? = null,
     ) {
         val sampleBands: List<PixelRect> get() = listOfNotNull(sampleBand)
         val hitBounds: PixelRect? get() = bounds(hitAreas)
         val visibleBounds: PixelRect? get() = if (handVisibility == null) bounds(outlines) else handVisibility.bounds
-        val input: ProjectedInput? get() = clickPoint?.let {
-            ProjectedInput(it, if (handVisibility == null) hitBounds else handVisibility.bounds)
+        val input: ProjectedInput?
+            get() = clickPoint?.let {
+                val bounds = if (handVisibility == null) hitBounds else handVisibility.bounds
+                ProjectedInput(it, bounds, hitTest ?: ::containsHit)
+            }
+
+        private fun containsHit(point: PixelPoint): Boolean {
+            val pixel = LayoutPixel(point.x + 0.5, point.y + 0.5)
+            return hitAreas.any { it.contains(pixel) }
         }
 
         fun adjustmentKey(type: String, state: String): BandAdjustmentKey? =
@@ -1151,7 +1159,9 @@ class GameLayoutLocator(
         val click = anchor?.let { PixelPoint(it.x.roundToInt(), it.y.roundToInt()) }
             ?.takeIf { bounds.intersect(camera.ray(it)) != null }
         val projected = bounds.project(LayoutPose.IDENTITY.transform(), camera)
-        return Located(anchor, click, listOfNotNull(projected), listOfNotNull(outline))
+        return Located(
+            anchor, click, listOfNotNull(projected), listOfNotNull(outline),
+            hitTest = { bounds.intersect(camera.ray(it)) != null })
     }
 
     private fun cardTags(cardId: String?): Set<Int>? =
@@ -1491,13 +1501,13 @@ class GameLayoutLocator(
 
         // 留位碰撞体只维持指向。点击必须同时命中英雄 Actor，且不能落在手牌 stand-in 上。
         val areas = bodies.mapNotNull { it.shape.project(it.transform, camera) }
-        val click = clickPoint(areas) { point ->
+        val hitTest = { point: PixelPoint ->
             val pixel = LayoutPixel(point.x + 0.5, point.y + 0.5)
             val ray = camera.ray(point)
             hero.hitAreas.any { it.contains(pixel) } && bodies.any { it.hit(ray) != null } &&
                     hand.bodies.none { it.hit(ray) != null }
         }
-        return hero.copy(clickPoint = click)
+        return hero.copy(clickPoint = clickPoint(areas, hitTest), hitTest = hitTest)
     }
 
     @Synchronized
@@ -1582,6 +1592,7 @@ class GameLayoutLocator(
                 artwork = model.meshPolygon(projection, "artwork", pose),
                 handSamplingBounds = sampling,
                 handVisibility = visible,
+                hitTest = visible?.let { it::accepts },
             )
         }
         // InputManager 只抬起合法目标的 Actor，ZoneHand 的 stand-in 仍按原位处理点击。
@@ -1824,6 +1835,7 @@ class GameLayoutLocator(
         if (outside.width <= 0 || !firstHit(camera, bodies, panels, outside.midpoint())) return null
         return rectangularArea(outside, clickable = true).copy(
             anchor = camera.point(transform.position), outlines = listOfNotNull(outline),
+            hitTest = { firstHit(camera, bodies, panels, it) },
         )
     }
 
@@ -1881,8 +1893,8 @@ class GameLayoutLocator(
     ): Located {
         val anchor = projection.point(position)
         val areas = bodies.mapNotNull { it.shape.project(it.transform, projection) }
-        val click = clickPoint(areas) { firstHit(projection, bodies, occluders, it) }
-        return Located(anchor, click, areas, outlines, artwork)
+        val hitTest = { point: PixelPoint -> firstHit(projection, bodies, occluders, point) }
+        return Located(anchor, clickPoint(areas, hitTest), areas, outlines, artwork, hitTest = hitTest)
     }
 
     private fun clickPoint(areas: List<LayoutPolygon>, visible: (PixelPoint) -> Boolean): PixelPoint? =

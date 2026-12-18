@@ -73,9 +73,10 @@ object DesktopRequestService : ScheduledCloser {
                     checkCancelled()
                     val geometry = native.geometry() ?: throw IllegalStateException("游戏窗口不可交互")
                     val targets = DesktopActionLayout.emote(emote, geometry, gameType)
-                    targets.forEachIndexed { index, target ->
+                    targets.forEachIndexed { index, control ->
                         if (index > 0) native.betweenClicks()
                         checkCancelled()
+                        val target = control.sampleClick(geometry.width, geometry.height)
                         native.move(geometry, target)
                         native.beforeClick()
                         checkCancelled()

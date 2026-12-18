@@ -14,7 +14,7 @@ class HandVisibility internal constructor(
     foreground: List<LayoutPolygon>,
     hits: List<LayoutPolygon>,
     blockers: List<LayoutPolygon>,
-    firstHit: (PixelPoint) -> Boolean,
+    private val firstHit: (PixelPoint) -> Boolean,
 ) {
     val occluders = foreground.filter(face::intersects)
     val bounds: PixelRect?
@@ -22,7 +22,7 @@ class HandVisibility internal constructor(
 
     init {
         val visible = visibleBounds(axes)
-        val input = locateInput(axes, visible, hits, blockers, firstHit)
+        val input = locateInput(axes, visible, hits, blockers)
         bounds = input?.bounds ?: visible
         clickPoint = input?.point
     }
@@ -32,16 +32,17 @@ class HandVisibility internal constructor(
         return face.contains(point) && occluders.none { it.contains(point) }
     }
 
+    internal fun accepts(point: PixelPoint): Boolean = firstHit(point) && contains(point.x + 0.5, point.y + 0.5)
+
     private fun PixelRect.containsHit(hit: PixelPoint) =
         containsPoint(hit) && rotatedRect().containsPixel(hit.x, hit.y)
 
     private fun locateInput(
         axes: RotatedRect, visible: PixelRect?, hits: List<LayoutPolygon>, blockers: List<LayoutPolygon>,
-        firstHit: (PixelPoint) -> Boolean,
     ): ProjectedInput? {
         if (hits.isEmpty()) return null
         fun locate(point: PixelPoint): ProjectedInput? {
-            if (!firstHit(point) || !contains(point.x + 0.5, point.y + 0.5)) return null
+            if (!accepts(point)) return null
             val rect = visible?.takeIf { it.containsHit(point) } ?: visibleBounds(axes, point) ?: return null
             return ProjectedInput(point, rect)
         }

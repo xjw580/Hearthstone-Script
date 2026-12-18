@@ -154,7 +154,7 @@ object GameUtil {
         checkCancelled()
         val window = ScriptStatus.gameHWND ?: return null
         val bounds = MouseUtil.gameInputRect(window) ?: return null
-        val target = locate(bounds.width(), bounds.height())
+        val target = locate(bounds.width(), bounds.height()).sampleClick(bounds.width(), bounds.height())
         val point = Point(target.point.x, target.point.y)
         if (cancelSelection) {
             MouseUtil.rightButtonClick(window)
@@ -254,7 +254,7 @@ object GameUtil {
     private fun reconnectAction(checkCurrent: () -> Unit, locate: (Int, Int) -> ProjectedInput): Boolean {
         val window = ScriptStatus.gameHWND ?: return false
         val bounds = MouseUtil.gameInputRect(window, NavigationInputPolicy.TargetEnum.GAME_RECONNECT) ?: return false
-        val target = locate(bounds.width(), bounds.height())
+        val target = locate(bounds.width(), bounds.height()).sampleClick(bounds.width(), bounds.height())
         checkCurrent()
         DisplayGameRectPosService.show(bounds.width(), bounds.height(), target.bounds)
         return MouseUtil.leftReconnectButtonClick(Point(target.point.x, target.point.y), window) {

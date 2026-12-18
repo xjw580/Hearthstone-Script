@@ -43,6 +43,7 @@ object ConcedeMenuFlow {
         menuCheck.use { menu ->
             val locator = DesktopGameLayout.locator(geometry.width, geometry.height, VisualLayoutEnum.LARGE_SCREEN)
             fun locateButton(control: PageControlRef) = ModeNavigation.requireInput(locator, control, null)
+                .sampleClick(geometry.width, geometry.height)
 
             fun validate() {
                 checkAllowed()
