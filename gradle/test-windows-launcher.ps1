@@ -14,7 +14,7 @@ if (!$principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 
 $report = Join-Path $ReportDirectory 'launcher.log'
 $entryHash = (Get-FileHash -LiteralPath $entry).Hash
-$instanceName = '^hs-script\.instance-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\.exe$'
+$instanceName = '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\.exe$'
 $owned = [Collections.Generic.List[Diagnostics.Process]]::new()
 $paths = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
 
@@ -64,6 +64,8 @@ function Assert-CleanExit($Process) {
     }
 }
 
+$unrelated = Join-Path $PackageDirectory "$([guid]::NewGuid()).exe"
+[IO.File]::Copy((Join-Path $PackageDirectory 'update.exe'), $unrelated)
 try {
     $first = Start-Instance
     Wait-MainWindow $first
@@ -89,6 +91,7 @@ try {
     foreach ($path in $paths) {
         if ($path -ne $restarted.Path -and (Test-Path -LiteralPath $path)) { throw "Stale instance $path" }
     }
+    if (!(Test-Path -LiteralPath $unrelated)) { throw 'Cleanup removed an unrelated GUID-named executable' }
     if (!$restarted.CloseMainWindow()) { throw 'Restarted window rejected close request' }
     Assert-CleanExit $restarted
     foreach ($file in Get-ChildItem -LiteralPath $PackageDirectory -Recurse -File) {
@@ -99,6 +102,7 @@ try {
     $_ | Out-String | Add-Content -LiteralPath $report
     throw
 } finally {
+    [IO.File]::Delete($unrelated)
     foreach ($process in $owned) {
         if (!$process.HasExited) { $process.Kill($true); $process.WaitForExit(5000) | Out-Null }
         $process.Dispose()
