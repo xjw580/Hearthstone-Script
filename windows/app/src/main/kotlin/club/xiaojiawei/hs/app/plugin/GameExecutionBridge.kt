@@ -212,7 +212,14 @@ class GameExecutionBridge(
     private fun publishObservation(frame: GameLogSession.Frame, readiness: GameObservationPublication.Readiness) {
         val choiceReady = choiceReadiness.observe(frame.snapshot, readiness.decisionPlayerId, readiness.decisionReady, running)
         coordinator.observe(
-            publication.observation(frame, readiness.decisionReady && choiceReady, readiness.decisionPlayerId, executor.mulliganInput), readiness.observationPlayerId,
+            publication.observation(
+                frame,
+                readiness.decisionReady && choiceReady,
+                readiness.decisionPlayerId,
+                executor.mulliganInput,
+                readiness
+            ),
+            readiness.observationPlayerId,
         )
     }
 

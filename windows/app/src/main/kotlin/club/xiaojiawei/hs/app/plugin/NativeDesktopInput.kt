@@ -71,6 +71,9 @@ class NativeDesktopInput internal constructor(
 
     override val responseAvailable: Boolean get() = GameInputReadiness.shared.isReady
     override val responseGeneration: Long get() = GameInputReadiness.shared.generation
+    override fun checkMulliganResponse(expectedGeneration: Long) =
+        GameCaptureGate.checkMulliganResponse(expectedGeneration)
+
     override fun pollResponse(): Boolean = GameInputReadiness.shared.poll()
     override fun awaitResponse(checkAllowed: () -> Unit) = GameInputReadiness.shared.await(checkAllowed)
     override fun closeResponseCheck() = GameInputReadiness.shared.close()

@@ -163,6 +163,7 @@ internal class PowerLogInput(private val session: GameLogSession, private val ma
         batch.state,
         caughtUp && lastFrame.decisionReady,
         lastFrame.history,
+        lastFrame.mulliganWaitReason,
     )
 
     private fun emptyFrame() = GameLogSession.Frame(session.snapshot(), emptyList(), emptyList(), emptyList(), false)

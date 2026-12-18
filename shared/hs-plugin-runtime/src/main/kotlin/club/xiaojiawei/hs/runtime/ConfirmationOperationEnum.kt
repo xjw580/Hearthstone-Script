@@ -141,6 +141,7 @@ enum class ConfirmationOperationEnum(
     ),
     CHOOSE_ONE_READY(ConfirmationOperationTypeEnum.GAME_FLOW, "抉择就绪", false, false, true),
     CHOOSE(ConfirmationOperationTypeEnum.GAME_FLOW, "完成选择", true, true),
+    MULLIGAN_READY(ConfirmationOperationTypeEnum.GAME_FLOW, "换牌就绪", false, false, true),
     MULLIGAN(ConfirmationOperationTypeEnum.GAME_FLOW, "完成换牌", true, true),
     CONCEDE(ConfirmationOperationTypeEnum.GAME_FLOW, "认输", true, false),
     BUY(ConfirmationOperationTypeEnum.TAVERN, "酒馆购买", true, false),

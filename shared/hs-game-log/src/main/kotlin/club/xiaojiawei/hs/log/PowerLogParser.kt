@@ -243,13 +243,12 @@ class PowerLogParser {
                     flushChoice(events, diagnostics)
                 }
 
-                "GameState.DebugPrintEntityChoices", "GameState.DebugPrintEntitiesChosen" -> parseChoice(
-                    record,
-                    method,
-                    content,
-                    events,
-                    diagnostics
-                )
+                "GameState.DebugPrintEntityChoices", "GameState.DebugPrintEntitiesChosen" -> {
+                    parseChoice(record, method, content, events, diagnostics)
+                    // 选择结果声明了确切数量，收齐后即可发布；候选包的 CountMax 只是可选上限。
+                    val choice = pendingChoice
+                    if (choice != null && choice.chosenCount == choice.entities.size) flushChoice(events, diagnostics)
+                }
 
                 "PowerTaskList.DebugDump" -> {
                     if (content.startsWith("ID=")) {

@@ -15,7 +15,7 @@ import java.time.Duration
 import java.util.concurrent.CancellationException
 
 /**
- * 在发现、饰品和英雄选择前按配置等待客户端界面可操作。
+ * 在换牌、发现、饰品和英雄选择前按配置等待客户端界面可操作。
  * @author 肖嘉威
  * @date 2026/11/26 16:35
  */
@@ -76,6 +76,10 @@ class ChoiceReadinessGate(
                         choice.metadata.visibility in setOf(ChoiceVisibilityEnum.UNKNOWN, ChoiceVisibilityEnum.SHOWN) ->
                     Target(ConfirmationOperationEnum.SELECT_HERO, null)
 
+                choice.kind == ChoiceKindEnum.MULLIGAN && snapshot.gameType != "GT_BATTLEGROUNDS" &&
+                        snapshot.step.contains("MULLIGAN") ->
+                    Target(ConfirmationOperationEnum.MULLIGAN_READY, null)
+
                 choice.kind == ChoiceKindEnum.GENERAL && choice.offeredEntityIds.size >= 2 &&
                         choice.metadata.visibility == ChoiceVisibilityEnum.SHOWN -> {
                     val view = ChoiceView.choice(snapshot, playerId, choice.id)
@@ -121,11 +125,15 @@ class ChoiceReadinessGate(
                     val config = options(target.operation)
                     Check(key, config).apply {
                         ready = options.sourceReadiness == null || options.sourceReadiness == InputReadinessPolicyEnum.IGNORE
+                        if (!ready && target.operation == ConfirmationOperationEnum.MULLIGAN_READY) {
+                            deadlineNanos = nanoTime() + requireNotNull(config.readinessTimeout).toNanos()
+                        }
                         val result = if (ready) "跳过检查，允许策略选择" else "等待画面匹配"
                         report(target, choice.id, "候选数=${key.candidates.size}，策略=${options.sourceReadiness}，$result")
                     }
                 } catch (failure: Exception) {
                     if (failure is CancellationException || failure is InterruptedException) throw failure
+                    if (target.operation == ConfirmationOperationEnum.MULLIGAN_READY) throw failure
                     Check(key, InteractionOptions()).apply {
                         ready = true
                         logSkipped(this, failure)
@@ -152,39 +160,13 @@ class ChoiceReadinessGate(
                         throw CancellationException("${check.label}已失效")
                     }
                     check.visual = created
-                    check.deadlineNanos = nanoTime() +
-                            (check.options.readinessTimeout ?: Duration.ofMillis(1500)).toNanos()
-                }
-            }
-            val matched = visual.current()
-            return synchronized(lock) {
-                if (pending !== check) return@synchronized false
-                val policy = check.options.sourceReadiness
-                val previouslyRejected = check.rejected
-                if (matched == true) check.ready = true
-                else if (matched == false && policy == InputReadinessPolicyEnum.REQUIRE_READY) {
-                    check.rejected = true
-                    check.detail = "${check.label}界面尚未就绪，未调用策略"
-                } else if (check.deadlineNanos?.let { nanoTime() >= it } == true) {
-                    if (policy == InputReadinessPolicyEnum.WAIT_THEN_EXECUTE) check.ready = true
-                    else {
-                        check.rejected = true
-                        check.detail = "等待${check.label}界面就绪超时，未调用策略"
+                    if (check.deadlineNanos == null) {
+                        check.deadlineNanos = nanoTime() +
+                                (check.options.readinessTimeout ?: Duration.ofMillis(1500)).toNanos()
                     }
                 }
-                if (check.ready || check.rejected && !previouslyRejected) {
-                    val result = when {
-                        matched == true -> "匹配成功，允许策略选择"
-                        check.ready -> "等待匹配超时，按配置允许策略选择"
-                        else -> check.detail
-                    }
-                    if (matched == true) report(check.key.target, check.key.choice, "策略=$policy，$result")
-                    else logger.warn(actionMarker, "选择前视觉确认：{}，choiceId={}，策略={}，{}",
-                        check.key.target.operation.label, check.key.choice, policy, result)
-                }
-                if (check.ready) closeVisual(check)
-                check.ready
             }
+            return evaluate(check, visual.current())
         } catch (_: CancellationException) {
             return false
         } catch (_: InterruptedException) {
@@ -193,12 +175,51 @@ class ChoiceReadinessGate(
         } catch (failure: Exception) {
             return synchronized(lock) {
                 if (pending !== check) return@synchronized false
-                check.ready = true
-                logSkipped(check, failure)
                 closeVisual(check)
-                true
+                if (check.key.target.operation != ConfirmationOperationEnum.MULLIGAN_READY) {
+                    check.ready = true
+                    logSkipped(check, failure)
+                    return@synchronized true
+                }
+                val detail = "换牌界面检查失败：${failure.message ?: failure.javaClass.simpleName}"
+                if (check.detail != detail) {
+                    check.detail = detail
+                    logger.warn(actionMarker, "选择前视觉确认：choiceId={}，{}", check.key.choice, detail)
+                }
+                evaluate(check, null)
             }
         }
+    }
+
+    private fun evaluate(check: Check, matched: Boolean?): Boolean = synchronized(lock) {
+        if (pending !== check) return@synchronized false
+        val policy = check.options.sourceReadiness
+        val previouslyRejected = check.rejected
+        if (matched == true) check.ready = true
+        else if (matched == false && policy == InputReadinessPolicyEnum.REQUIRE_READY) {
+            check.rejected = true
+            check.detail = "${check.label}界面尚未就绪，未调用策略"
+        } else if (check.deadlineNanos?.let { nanoTime() >= it } == true) {
+            if (policy == InputReadinessPolicyEnum.WAIT_THEN_EXECUTE) check.ready = true
+            else {
+                check.rejected = true
+                check.detail = "等待${check.label}界面就绪超时，未调用策略"
+            }
+        }
+        if (check.ready || check.rejected && !previouslyRejected) {
+            val result = when {
+                matched == true -> "匹配成功，允许策略选择"
+                check.ready -> "等待匹配超时，按配置允许策略选择"
+                else -> check.detail
+            }
+            if (matched == true) report(check.key.target, check.key.choice, "策略=$policy，$result")
+            else logger.warn(
+                actionMarker, "选择前视觉确认：{}，choiceId={}，策略={}，{}",
+                check.key.target.operation.label, check.key.choice, policy, result
+            )
+        }
+        if (check.ready) closeVisual(check)
+        check.ready
     }
 
     fun retryRejected(): Boolean = synchronized(lock) {

@@ -552,6 +552,11 @@ class GameStateReducer(sessionId: String) {
                     else (blocks.isEmpty() || blockChoice(state).isPresent() || !blockMulligans(state).isEmpty())
         }
 
+    @Synchronized
+    internal fun mulliganWaitDetail(): String =
+        "状态归并未就绪，pending=${pending.size}，pendingTaskLists=$pendingTaskLists，" +
+                "ambiguousChoiceDisplays=$ambiguousChoiceDisplays，blocks=${blocks.size}"
+
     /** 酒馆因果块可能跨回合保持打开；交互边界由客户端任务、选择和招募选项给出。 */
     private fun battlegroundsDecisionBoundary(state: GameSnapshot): Boolean {
         if (currentTaskList != null) return false

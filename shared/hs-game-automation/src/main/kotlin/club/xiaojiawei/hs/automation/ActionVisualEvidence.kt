@@ -21,7 +21,7 @@ object ActionVisualEvidence {
         ConfirmationOperationEnum.CHOOSE, ConfirmationOperationEnum.CHOOSE_TRINKET -> operation.settingsId
 
         ConfirmationOperationEnum.END_TURN -> OPPONENT_TURN
-        ConfirmationOperationEnum.MULLIGAN -> MULLIGAN_SCREEN
+        ConfirmationOperationEnum.MULLIGAN_READY, ConfirmationOperationEnum.MULLIGAN -> MULLIGAN_SCREEN
         ConfirmationOperationEnum.SELECT_HERO -> HERO_SELECTION
         else -> EmoteInput.RESULT_TEMPLATE.takeIf { operation.isEmote }
     }

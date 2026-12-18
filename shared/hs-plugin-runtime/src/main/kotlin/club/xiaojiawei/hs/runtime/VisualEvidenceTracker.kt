@@ -52,7 +52,7 @@ class VisualEvidenceTracker(
     }
 
     companion object {
-        private val maxFrameAge = Duration.ofMillis(200)
+        val maxFrameAge: Duration = Duration.ofMillis(200)
 
         fun isFresh(age: Duration): Boolean = !age.isNegative && age <= maxFrameAge
 

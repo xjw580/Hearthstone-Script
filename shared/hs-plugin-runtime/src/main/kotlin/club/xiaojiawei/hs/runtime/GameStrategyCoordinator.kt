@@ -408,6 +408,12 @@ class GameStrategyCoordinator(
 
     private fun decide(run: Run, observation: Observation, request: DecisionRequest, stamp: Stamp) {
         val attempt = Attempt(stamp, request, "$actionPrefix-${nextAction.incrementAndGet()}", observation)
+        if (request.kind == RequestKindEnum.MULLIGAN) {
+            log.info(
+                actionLog, "调度换牌决策：actionId=${attempt.actionId}，version=${observation.snapshot.version}，" +
+                        "actionResultEvent=${stamp.actionResultEvent}，visualRevision=${stamp.visualRevision}"
+            )
+        }
         computing = attempt
         publish(PhaseEnum.DECIDING, "正在计算策略动作")
         run.runner.decide(
@@ -565,6 +571,16 @@ class GameStrategyCoordinator(
 
     private fun publish(phase: PhaseEnum, detail: String) {
         val latest = desired.get()
+        val observation = latest.observation
+        if (published.phase != phase && observation?.snapshot?.step?.contains("MULLIGAN") == true &&
+            phase in setOf(PhaseEnum.WAITING_FOR_STATE, PhaseEnum.WAITING_FOR_CHANGE, PhaseEnum.AWAITING_RESOLUTION)
+        ) {
+            log.info(
+                actionLog, "换牌调度等待：phase=$phase，version=${observation.snapshot.version}，" +
+                        "decisionReady=${observation.decisionReady}，requestKind=$requestKind，" +
+                        "actionResultEvent=$actionResultEvent，visualRevision=${observation.visualRevision}，detail=$detail"
+            )
+        }
         // 状态发布只呈现已完成的推断，失败上报不能再次解析导致失败的输入。
         published = Status(
             phase, latest.observation?.snapshot?.version, latest.playerId,

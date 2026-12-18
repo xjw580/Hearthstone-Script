@@ -202,8 +202,7 @@ class DesktopActionExecutor(
                                     progress.checkRunning()
                                     dispatch.decisionContext().cancellation.throwIfCancelled()
                                     checkInputEpoch()
-                                    if (!input.responseAvailable || input.responseGeneration != responseGeneration)
-                                        throw GameResponseUnavailable("换牌期间游戏响应状态已改变")
+                                    input.checkMulliganResponse(responseGeneration)
                                     if (input.geometry() != geometry)
                                         throw ConfirmationRejected("换牌期间游戏窗口已改变")
                                 },
@@ -679,6 +678,7 @@ class DesktopActionExecutor(
 interface DesktopInput {
     val responseAvailable: Boolean get() = true
     val responseGeneration: Long get() = 0
+    fun checkMulliganResponse(expectedGeneration: Long)
     fun pollResponse(): Boolean = responseAvailable
     fun awaitResponse(checkAllowed: () -> Unit) {
         checkAllowed()
