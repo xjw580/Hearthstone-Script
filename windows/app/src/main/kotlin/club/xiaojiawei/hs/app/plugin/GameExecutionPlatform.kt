@@ -1,6 +1,7 @@
 package club.xiaojiawei.hs.app.plugin
 
 import club.xiaojiawei.hs.automation.MulliganInput
+import club.xiaojiawei.hs.automation.TurnReadiness
 import club.xiaojiawei.hs.api.GameSnapshot
 import club.xiaojiawei.hs.runtime.ActionExecutor
 import club.xiaojiawei.hs.runtime.ActionConfirmationState
@@ -19,6 +20,8 @@ interface GameExecutionPlatform : AutoCloseable {
     fun presentationDelay(snapshot: GameSnapshot): Duration
     fun update(snapshot: GameSnapshot, playerId: Int?)
     fun watch(entityId: Int, kind: InteractionKindEnum): AutoCloseable
+    fun readySource(request: TurnReadiness.Request): String?
+    fun stopTurnObservation()
 
     /**
      * prepareInput 获取输入许可并返回已准备的结果视觉确认，beforeInput 在首次实际输入前登记日志确认起点。

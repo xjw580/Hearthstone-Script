@@ -10,6 +10,7 @@ import club.xiaojiawei.hs.automation.ActionOptions
 import club.xiaojiawei.hs.automation.ActionVisualEvidence
 import club.xiaojiawei.hs.automation.GameObservationPublication
 import club.xiaojiawei.hs.automation.GamePresentationTiming
+import club.xiaojiawei.hs.automation.TurnReadiness
 import club.xiaojiawei.hs.automation.advance
 import club.xiaojiawei.hs.core.ActionLogTracker
 import club.xiaojiawei.hs.core.GameLogSession
@@ -81,6 +82,7 @@ class GameExecutionBridge(
     private val choiceReadinessWorker = Executors.newSingleThreadScheduledExecutor { task ->
         Thread(task, "choice-readiness").apply { isDaemon = true }
     }
+    private val turnReadiness = TurnReadiness { selectionReadiness(ConfirmationOperationEnum.TURN_START) }
     private val choiceReadiness = ChoiceReadinessGate(
         options = selectionReadiness,
         prepareVisual = { target, checkCancelled ->
@@ -143,7 +145,7 @@ class GameExecutionBridge(
                 ConfirmationFlow.StageEnum.VISUAL -> "等待视觉确认"
                 ConfirmationFlow.StageEnum.LOG -> "等待日志确认"
                 else -> if (status.playerId == null) identityMessage
-                else choiceReadiness.detail ?: status.detail()
+                else choiceReadiness.detail ?: turnReadiness.detail ?: status.detail()
             }
         }
     val pendingAction: GameStrategyCoordinator.PendingAction? get() = status.pendingAction()
@@ -212,10 +214,13 @@ class GameExecutionBridge(
 
     private fun publishObservation(frame: GameLogSession.Frame, readiness: GameObservationPublication.Readiness) {
         val choiceReady = choiceReadiness.observe(frame.snapshot, readiness.decisionPlayerId, readiness.decisionReady, running)
+        val ready = turnReadiness.observe(
+            frame.snapshot, readiness.decisionPlayerId, readiness.decisionReady && choiceReady,
+        )
         coordinator.observe(
             publication.observation(
                 frame,
-                readiness.decisionReady && choiceReady,
+                ready,
                 readiness.decisionPlayerId,
                 executor.mulliganInput,
                 readiness
@@ -225,9 +230,10 @@ class GameExecutionBridge(
     }
 
     private fun checkChoiceReadiness() {
-        if (choiceReadiness.poll()) synchronized(this) {
+        if (choiceReadiness.poll() || turnReadiness.poll(platform::readySource)) synchronized(this) {
             if (!closed && running) publishObservation()
         }
+        if (!turnReadiness.waiting) platform.stopTurnObservation()
     }
 
     @Synchronized
@@ -441,6 +447,7 @@ class GameExecutionBridge(
         publication.clearVisual()
         executor.invalidateSelection()
         choiceReadiness.reset()
+        turnReadiness.reset()
         clearConfirmation()
         feedback.cancel("策略会话已暂停")
         feedback.clear()
@@ -452,6 +459,7 @@ class GameExecutionBridge(
         if (closed) return
         executor.invalidateSelection()
         choiceReadiness.reset()
+        turnReadiness.reset()
         publication.clear()
         latestFrame?.let {
             platform.update(it.snapshot, null)
@@ -471,6 +479,7 @@ class GameExecutionBridge(
         running = false
         executor.invalidateSelection()
         choiceReadiness.reset()
+        turnReadiness.reset()
         clearConfirmation()
         confirmationWorker.shutdown()
         choiceReadinessWorker.shutdown()

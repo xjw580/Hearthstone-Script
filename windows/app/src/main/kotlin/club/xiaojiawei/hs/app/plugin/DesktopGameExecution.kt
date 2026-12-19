@@ -1,6 +1,8 @@
 package club.xiaojiawei.hs.app.plugin
 
 import club.xiaojiawei.hs.api.GameSnapshot
+import club.xiaojiawei.hs.automation.TurnReadiness
+import club.xiaojiawei.hs.vision.capture.SharedFrames
 import club.xiaojiawei.hs.runtime.ActionConfirmationState
 import club.xiaojiawei.hs.runtime.DispatchContext
 import club.xiaojiawei.hs.runtime.SurrenderPolicy
@@ -13,6 +15,7 @@ import club.xiaojiawei.hs.sdk.StrategyFactory
 import club.xiaojiawei.hs.sdk.VisualObservation
 import java.time.Clock
 import java.time.Duration
+import java.time.Instant
 
 /**
  * 桌面输入与 OpenCV 视觉服务的执行平台适配。
@@ -27,6 +30,29 @@ class DesktopGameExecution private constructor(
     private val visualConfirmations: VisualConfirmationFactory,
     private val retryConcede: Boolean,
 ) : GameExecutionPlatform {
+    private var turnFrames: SharedFrames.Lease? = null
+    private var closed = false
+
+    @Synchronized
+    override fun readySource(request: TurnReadiness.Request): String? {
+        if (closed) return null
+        val reader = turnFrames ?: interactionVisual.frames.acquire(33).also { turnFrames = it }
+        val frame = reader.latest() ?: return null
+        fun current(): Boolean {
+            val age = Duration.between(frame.capturedAt, Instant.now())
+            return VisualEvidenceTracker.isFresh(age) && age.toNanos() <= System.nanoTime() - request.started &&
+                    reader.isCurrent(frame)
+        }
+        if (!current()) return null
+        return interactionVisual.detector.readySource(frame, request)?.takeIf { current() }
+    }
+
+    @Synchronized
+    override fun stopTurnObservation() {
+        turnFrames?.close()
+        turnFrames = null
+    }
+
     override fun inputReady(): Boolean = input.pollResponse()
     override fun presentationDelay(snapshot: GameSnapshot): Duration = input.presentationDelay(snapshot)
 
@@ -46,7 +72,10 @@ class DesktopGameExecution private constructor(
         whileEndTurnPending, retryConcede
     )
 
+    @Synchronized
     override fun close() {
+        closed = true
+        stopTurnObservation()
         interactionVisual.close()
         input.closeResponseCheck()
     }

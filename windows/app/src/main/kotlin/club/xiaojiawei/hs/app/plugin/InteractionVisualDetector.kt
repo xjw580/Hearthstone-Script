@@ -9,6 +9,7 @@ import club.xiaojiawei.hs.runtime.ActionSlots
 import club.xiaojiawei.hs.automation.InteractionSlots
 import club.xiaojiawei.hs.automation.ActionSources
 import club.xiaojiawei.hs.automation.ActionLayoutProjection
+import club.xiaojiawei.hs.automation.TurnReadiness
 import club.xiaojiawei.hs.common.geometry.CoordinateTransform
 import club.xiaojiawei.hs.common.geometry.GameLayoutLocator
 import club.xiaojiawei.hs.common.geometry.GameLayoutLocator.HandPoseEnum
@@ -44,6 +45,19 @@ class InteractionVisualDetector(
     private var framePreparer: BattlefieldDetector.ArtworkFramePreparer? = null
     private val slots = InteractionSlots()
     private val artworkMatcher = BattlefieldDetector.ArtworkMatcher()
+
+    @Synchronized
+    override fun readySource(frame: SharedFrame, request: TurnReadiness.Request): String? = request.match(
+        source = { key -> source(frame, request.snapshot, request.player, key).state.readiness == ReadinessEnum.READY },
+        opponentTurn = { templates.matches(VisualTarget(ConfirmationOperationEnum.END_TURN), frame) },
+        locator = { DesktopGameLayout.locator(frame.image.width, frame.image.height, VisualLayoutEnum.LARGE_SCREEN) },
+        itemReady = { item, shape ->
+            val type = BorderObjectTypeEnum.FRIENDLY_MINION
+            val band = rules.sampleBand(type, item, frame.viewport())
+            val colors = profile(type, shape, BorderVisualStateEnum.NORMAL).colors
+            band != null && BorderSignalEnum.READY in BorderColorDetector.signalsAtPixels(frame.image, band, colors)
+        },
+    )
 
     @Synchronized
     override fun prepareSource(snapshot: GameSnapshot, playerId: Int, key: InteractionKey) {
@@ -363,6 +377,7 @@ class InteractionVisualDetector(
  * @date 2026/10/28 21:35
  */
 interface InteractionDetection : AutoCloseable {
+    fun readySource(frame: SharedFrame, request: TurnReadiness.Request): String?
     val ruleRevision: Long get() = 0
     fun prepareSource(snapshot: GameSnapshot, playerId: Int, key: InteractionKey)
     fun prepareTarget(

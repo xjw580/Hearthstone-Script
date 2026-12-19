@@ -38,8 +38,7 @@ class ActionConfirmationSettingsController : Initializable {
     private val settings = ActionConfirmationSettings()
 
     override fun initialize(location: URL?, resources: ResourceBundle?) {
-        val groups = ConfirmationOperationEnum.entries.filterNot { it == ConfirmationOperationEnum.TURN_START }
-            .groupBy { it.type }
+        val groups = ConfirmationOperationEnum.entries.groupBy { it.type }
         // 创建操作分组
         val sections = groups.map { (type, operations) ->
             val operationBox = comboBox(operations) {
@@ -202,7 +201,7 @@ class ActionConfirmationSettingsController : Initializable {
             addChildren(
                 settingRow(
                     *buildList<Node> {
-                        add(logCheck)
+                        if (operation != ConfirmationOperationEnum.TURN_START) add(logCheck)
                         if (operation.supportsVisual) add(visualCheck)
 
                         if (operation.supportsLog) {
