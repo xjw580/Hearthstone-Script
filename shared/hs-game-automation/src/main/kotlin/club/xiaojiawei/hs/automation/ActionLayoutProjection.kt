@@ -237,7 +237,10 @@ class ActionLayoutProjection(
         }?.let(locator.viewport::input)
     }
 
-    private fun choice(state: GameSnapshot, slot: ActionSlots.ChoiceSlot): Located? {
+    /**
+     * 按当前报价定位候选，供输入和候选边框采样共用。
+     */
+    fun choice(state: GameSnapshot, slot: ActionSlots.ChoiceSlot): Located? {
         val view = ChoiceView.choice(state, playerId, slot.choiceId)
         val offer = view.offer ?: throw ActionInputRejected("当前候选请求已结束")
         val shelf = if (view.isTimewarpedTavern) ActionSlots.timewarpShelf(state, offer) else offer.offeredEntityIds
