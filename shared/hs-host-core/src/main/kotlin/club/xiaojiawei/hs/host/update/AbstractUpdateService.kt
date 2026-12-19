@@ -34,15 +34,14 @@ abstract class AbstractUpdateService<H>(
         preview: Boolean = false,
     ): ReleaseUpdate? {
         val windows = platform == ReleasePlatformEnum.WINDOWS
-        val includePreview = windows && preview
-        val releases = if (windows && !includePreview && repository is CustomRepository) {
+        val releases = if (windows && !preview && repository is CustomRepository) {
             sequenceOf(repository.latestRelease(connections)).filterNotNull()
         } else {
             repository.releases(connections, paged = !windows || repository !is CustomRepository)
         }
         val (release, version) = releases.mapNotNull { release ->
             val version = ReleaseVersion.parse(release.tag) ?: return@mapNotNull null
-            if (release.draft || (!includePreview && (release.preview || version.preview))) null else release to version
+            if (release.draft || (!preview && (release.preview || version.preview))) null else release to version
         }.maxByOrNull { it.second } ?: return null
         val current = ReleaseVersion.parse(installed) ?: throw IOException("无法解析已安装版本 $installed")
         if (version <= current) return null

@@ -47,11 +47,12 @@ class ReleaseCheckCoordinator(
         readNotified().orEmpty().lineSequence().filter(String::isNotBlank).toMutableSet()
     }
 
-    fun invalidate() {
+    fun invalidate(clearCache: Boolean = false) {
         synchronized(lock) {
             generation++
             flights.clear()
             confirmed.clear()
+            if (clearCache) cache.clear()
         }
     }
 
