@@ -131,6 +131,7 @@ enum class ConfirmationOperationEnum(
     SEND_EMOTE_THREATEN(ConfirmationOperationTypeEnum.EMOTE, "发送威胁表情", false, true),
     SEND_EMOTE_ERROR(ConfirmationOperationTypeEnum.EMOTE, "发送失误表情", false, true),
     SEND_EMOTE_WONDER(ConfirmationOperationTypeEnum.EMOTE, "发送惊叹表情", false, true),
+    TURN_START(ConfirmationOperationTypeEnum.GAME_FLOW, "我方回合开始", false, false, true),
     END_TURN(ConfirmationOperationTypeEnum.GAME_FLOW, "结束回合", true, true, true),
     DISCOVER_READY(
         ConfirmationOperationTypeEnum.GAME_FLOW,

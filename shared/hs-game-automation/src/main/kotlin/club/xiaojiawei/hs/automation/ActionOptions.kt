@@ -50,7 +50,7 @@ object ActionOptions {
 
             operation == ConfirmationOperationEnum.DISCOVER_READY -> InputReadinessPolicyEnum.WAIT_UNTIL_READY
             operation == ConfirmationOperationEnum.CHOOSE_ONE_READY || operation == ConfirmationOperationEnum.SELECT_HERO ||
-                    operation == ConfirmationOperationEnum.MULLIGAN_READY ->
+                    operation == ConfirmationOperationEnum.MULLIGAN_READY || operation == ConfirmationOperationEnum.TURN_START ->
                 InputReadinessPolicyEnum.WAIT_THEN_EXECUTE
 
             else -> InputReadinessPolicyEnum.IGNORE
@@ -58,6 +58,7 @@ object ActionOptions {
         readinessTimeoutMillis = when {
             operation.type == ConfirmationOperationTypeEnum.ATTACK_AND_POWER && operation.supportsReadiness -> 2000
             operation == ConfirmationOperationEnum.DISCOVER_READY -> 3000
+            operation == ConfirmationOperationEnum.TURN_START -> 5000
             operation == ConfirmationOperationEnum.SELECT_HERO -> 10000
             operation == ConfirmationOperationEnum.MULLIGAN_READY -> 30_000
             else -> 1500
