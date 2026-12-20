@@ -150,7 +150,14 @@ class GameStarter : AbstractStarter() {
             throw IllegalStateException("使用选中的账号配置生成登录令牌失败", error)
         }
         try {
-            CMDUtil.directExec(gamePath.toString(), "-launch", "-uid", "hs_beta")
+            val arguments = listOf("-launch", "-uid", "hs_beta")
+            if (ConfigEnum.PREVENT_ADMIN_LAUNCH_GAME.getBoolean()) {
+                check(CSystemDll.launchAsNormalUser(gamePath.toString(), arguments)) {
+                    "无法以普通用户权限启动${GAME_CN_NAME}"
+                }
+            } else {
+                CMDUtil.directExec(gamePath.toString(), *arguments.toTypedArray())
+            }
         } catch (error: Exception) {
             if (webTokenWritten) runCatching { DirectGameLoginService.clearWebToken() }.onFailure(error::addSuppressed)
             throw IllegalStateException("无战网启动失败，请通过战网检查并更新游戏", error)
