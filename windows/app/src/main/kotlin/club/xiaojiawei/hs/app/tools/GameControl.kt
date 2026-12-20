@@ -1,14 +1,15 @@
 package club.xiaojiawei.hs.app.tools
 
 import club.xiaojiawei.hs.app.bean.GameRect
-import club.xiaojiawei.hs.app.dll.moveMouseChecked
+import club.xiaojiawei.hs.app.dll.MouseGesture
+import club.xiaojiawei.hs.common.geometry.PixelPoint
+import club.xiaojiawei.hs.common.geometry.ProjectedInput
 import club.xiaojiawei.hs.app.dll.CSystemDll
 import club.xiaojiawei.hs.app.dll.User32ExDll
 import club.xiaojiawei.hs.app.enums.ConfigEnum
 import club.xiaojiawei.hs.app.enums.MouseControlModeEnum
 import club.xiaojiawei.hs.app.initializer.GameLogInitializer
 import club.xiaojiawei.hs.app.plugin.NativeDesktopInput
-import club.xiaojiawei.hs.app.plugin.checkDragResult
 import club.xiaojiawei.hs.app.utils.ConfigUtil
 import club.xiaojiawei.hs.app.plugin.Pixel
 import club.xiaojiawei.hs.app.utils.GameUtil
@@ -196,19 +197,17 @@ GameControl wait milliseconds
                 checkWindow()
                 val mode = MouseControlModeEnum.EVENT.code
                 val speed = ConfigUtil.getInt(ConfigEnum.PAUSE_STEP)
+                val mouse = MouseGesture(hwnd, mode, speed, width, height, ::checkWindow)
+                val source = PixelPoint(from.x, from.y)
                 pointerCommand(command.name, move = {
                     val start = NativeDesktopInput.clientCursor(hwnd)
-                    moveMouseChecked(start.x, start.y, from.x, from.y, hwnd, speed, mode)
+                    mouse.move(PixelPoint(start.x, start.y), ProjectedInput(source))
                 }, click = { right ->
+                    mouse.beforeClick()
                     checkWindow()
-                    if (right) CSystemDll.INSTANCE.rightClick(from.x.toLong(), from.y.toLong(), hwnd, mode)
-                    else CSystemDll.INSTANCE.leftClick(from.x.toLong(), from.y.toLong(), hwnd, mode)
+                    mouse.click(source, right)
                 }, drag = {
-                    checkDragResult(::checkWindow) { canContinue, releaseError ->
-                        CSystemDll.INSTANCE.simulateHumanDragMouse(
-                            from.x, from.y, to.x, to.y, hwnd, speed, mode, canContinue, releaseError
-                        )
-                    }
+                    mouse.drag(source, ProjectedInput(PixelPoint(to.x, to.y)))
                 })
                 println("INPUT_SENT ${command.name} from=${from.x},${from.y} to=${to.x},${to.y}")
             }

@@ -3,7 +3,9 @@ package club.xiaojiawei.hs.app.plugin
 import club.xiaojiawei.hs.app.config.DRIVER_LOCK
 import club.xiaojiawei.hs.app.dll.CSystemDll
 import club.xiaojiawei.hs.app.dll.User32ExDll
-import club.xiaojiawei.hs.app.dll.moveMouseChecked
+import club.xiaojiawei.hs.app.dll.MouseGesture
+import club.xiaojiawei.hs.common.geometry.PixelPoint
+import club.xiaojiawei.hs.common.geometry.ProjectedInput
 import club.xiaojiawei.hs.app.enums.ConfigEnum
 import club.xiaojiawei.hs.app.enums.MouseControlModeEnum
 import club.xiaojiawei.hs.app.service.GameResponseMonitor
@@ -53,17 +55,16 @@ internal class DesktopPreviewInput(
             val mode = MouseControlModeEnum.MESSAGE.code
             val speed = ConfigUtil.getInt(ConfigEnum.PAUSE_STEP)
             MouseUtil.invalidateMessagePosition()
+            val mouse = MouseGesture(window, mode, speed, target.width, target.height, ::checkTarget)
+            val start = PixelPoint(from.x, from.y)
+            val end = ProjectedInput(PixelPoint(to.x, to.y))
             if (from == to) {
-                moveMouseChecked(to.x, to.y, to.x, to.y, window, speed, mode)
+                mouse.move(start, end)
+                mouse.beforeClick()
                 checkTarget()
-                if (right) native.rightClick(to.x.toLong(), to.y.toLong(), window, mode)
-                else native.leftClick(to.x.toLong(), to.y.toLong(), window, mode)
+                mouse.click(start, right)
             } else {
-                checkDragResult(::checkTarget) { canContinue, releaseError ->
-                    native.simulateHumanDragMouse(
-                        from.x, from.y, to.x, to.y, window, speed, mode, canContinue, releaseError,
-                    )
-                }
+                mouse.drag(start, end)
             }
         } finally {
             DRIVER_LOCK.unlock()

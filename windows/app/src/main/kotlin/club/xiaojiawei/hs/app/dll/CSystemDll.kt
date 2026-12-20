@@ -39,38 +39,13 @@ enum class ACHookStateEnum(val code: Int) {
 interface CSystemDll : Library {
     // ===================================mouse===================================
 
-    fun leftClick(
-        x: Long,
-        y: Long,
-        hwnd: HWND?,
-        mouseMode: Int,
-    )
-
-    fun rightClick(
-        x: Long,
-        y: Long,
-        hwnd: HWND?,
-        mouseMode: Int,
-    )
-
-    fun interface DragContinuation : Callback {
+    fun interface GestureContinuation : Callback {
         fun invoke(): Int
     }
 
-    fun simulateHumanDragMouse(
-        startX: Int, startY: Int, endX: Int, endY: Int, hwnd: HWND,
-        pauseStep: Int, mouseMode: Int, canContinue: DragContinuation,
-        releaseError: com.sun.jna.ptr.IntByReference,
-    ): Int
-
-    fun simulateHumanMoveMouse(
-        startX: Int,
-        startY: Int,
-        endX: Int,
-        endY: Int,
-        hwnd: HWND?,
-        pauseStep: Int,
-        mouseMode: Int,
+    fun executeMouseGesture(
+        hwnd: HWND, mode: Int, right: Int, samples: IntArray, wordCount: Int,
+        canContinue: GestureContinuation, releaseError: com.sun.jna.ptr.IntByReference,
     ): Int
 
     fun clickPlatformLoginBtn(loginPlatformHWND: HWND?)
@@ -452,8 +427,3 @@ interface CSystemDll : Library {
 fun WinDef.RECT.width() = right - left
 
 fun WinDef.RECT.height() = bottom - top
-
-internal fun moveMouseChecked(startX: Int, startY: Int, endX: Int, endY: Int, hwnd: HWND?, speed: Int, mode: Int) {
-    val error = CSystemDll.INSTANCE.simulateHumanMoveMouse(startX, startY, endX, endY, hwnd, speed, mode)
-    if (error != 0) throw java.io.IOException("鼠标移动失败：模式=$mode，系统错误码=$error")
-}

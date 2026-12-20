@@ -4,8 +4,7 @@ import club.xiaojiawei.hs.automation.GamePresentationTiming
 
 import club.xiaojiawei.hs.api.GameSnapshot
 import club.xiaojiawei.hs.app.config.DRIVER_LOCK
-import club.xiaojiawei.hs.app.dll.moveMouseChecked
-import club.xiaojiawei.hs.app.dll.CSystemDll
+import club.xiaojiawei.hs.app.dll.MouseGesture
 import club.xiaojiawei.hs.app.enums.ConfigEnum
 import club.xiaojiawei.hs.app.enums.MouseControlModeEnum
 import club.xiaojiawei.hs.app.listener.WorkRuleListener
@@ -17,13 +16,15 @@ import club.xiaojiawei.hs.app.utils.prepareMouseWindow
 import club.xiaojiawei.hs.common.geometry.PixelRect
 import club.xiaojiawei.hs.common.geometry.ProjectedInput
 import club.xiaojiawei.hs.sdk.InputReadinessPolicyEnum
-import com.sun.jna.ptr.IntByReference
+import club.xiaojiawei.hs.common.geometry.PixelPoint
+import club.xiaojiawei.hs.common.input.InputDeviceEnum
+import club.xiaojiawei.hs.common.input.InputProfile
+import club.xiaojiawei.hs.common.input.InputTimingModel
 import com.sun.jna.Pointer
 import com.sun.jna.Native
 import com.sun.jna.win32.StdCallLibrary
 import com.sun.jna.platform.win32.User32
 import com.sun.jna.platform.win32.WinDef
-import java.io.IOException
 import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.CancellationException
@@ -33,39 +34,37 @@ import java.util.concurrent.CancellationException
  * @author 肖嘉威
  * @date 2026/10/24
  */
-class NativeDesktopInput internal constructor(
-    private val sendClick: (ClientGeometry, Pixel) -> Unit,
-    private val sendDrag: (ClientGeometry, Pixel, Pixel, Int, CSystemDll.DragContinuation, IntByReference) -> Int =
-        { geometry, from, to, speed, canContinue, releaseError ->
-            CSystemDll.INSTANCE.simulateHumanDragMouse(
-                from.x, from.y, to.x, to.y, WinDef.HWND(Pointer(geometry.handle)),
-                speed, geometry.inputMode, canContinue, releaseError
-            )
-        },
-    private val mouseSpeed: () -> Int = { ConfigUtil.getInt(ConfigEnum.PAUSE_STEP) },
-    private val prepareInput: (ClientGeometry) -> Unit = { expected ->
+class NativeDesktopInput : DesktopInput {
+    private fun prepareInput(expected: ClientGeometry) {
+        checkActive(expected)
+        val current = readGeometry(WinDef.HWND(Pointer(expected.handle)), expected.inputMode)
+        if (current != expected) throw ConfirmationRejected("游戏窗口位置或大小已改变，未发送输入")
+    }
+
+    private fun checkActive(expected: ClientGeometry) {
         GameInputReadiness.shared.requireReady(expected.handle)
         if (ConfigExUtil.getMouseControlMode().code != expected.inputMode)
             throw ConfirmationRejected("鼠标模式已改变，未发送输入")
-        val current = readGeometry(WinDef.HWND(Pointer(expected.handle)), expected.inputMode)
         if (!WorkRuleListener.working || !ConfigUtil.getBoolean(ConfigEnum.ENABLE_MOUSE))
             throw CancellationException("鼠标输入已暂停")
-        if (current != expected) throw ConfirmationRejected("游戏窗口位置或大小已改变，未发送输入")
-    },
-    private val sendMove: (ClientGeometry, Pixel, Pixel, Int) -> Unit = { geometry, from, to, speed ->
-        moveMouseChecked(from.x, from.y, to.x, to.y, WinDef.HWND(Pointer(geometry.handle)), speed, geometry.inputMode)
-    },
-) : DesktopInput {
-    constructor() : this(
-        { geometry, pixel ->
-            CSystemDll.INSTANCE.leftClick(
-                pixel.x.toLong(),
-                pixel.y.toLong(),
-                WinDef.HWND(Pointer(geometry.handle)),
-                geometry.inputMode
-            )
-        },
-    )
+    }
+
+    private fun mouse(geometry: ClientGeometry, checkCancelled: () -> Unit = {}): MouseGesture {
+        val window = WinDef.HWND(Pointer(geometry.handle))
+        return MouseGesture(window, geometry.inputMode, mouseSpeed(), geometry.width, geometry.height) {
+            checkCancelled()
+            checkActive(geometry)
+            if (geometry.inputMode != MouseControlModeEnum.MESSAGE.code) {
+                val origin = WinDef.POINT()
+                check(
+                    windowApi.ClientToScreen(window, origin) &&
+                            origin.x == geometry.screenX && origin.y == geometry.screenY
+                ) { "游戏窗口位置已改变" }
+            }
+        }
+    }
+
+    private fun mouseSpeed() = ConfigUtil.getInt(ConfigEnum.PAUSE_STEP)
 
     private var previous: Pair<ClientGeometry, Pixel>? = null
 
@@ -102,7 +101,7 @@ class NativeDesktopInput internal constructor(
     override fun click(geometry: ClientGeometry, target: ProjectedInput) {
         prepareInput(geometry)
         val pixel = target.pixel
-        sendClick(geometry, pixel)
+        mouse(geometry).click(target.point)
         previous = geometry to pixel
     }
 
@@ -112,10 +111,7 @@ class NativeDesktopInput internal constructor(
 
     private fun rightClick(geometry: ClientGeometry, pixel: Pixel) {
         prepareInput(geometry)
-        CSystemDll.INSTANCE.rightClick(
-            pixel.x.toLong(), pixel.y.toLong(),
-            WinDef.HWND(Pointer(geometry.handle)), geometry.inputMode
-        )
+        mouse(geometry).click(PixelPoint(pixel.x, pixel.y), right = true)
         previous = geometry to pixel
     }
 
@@ -123,23 +119,24 @@ class NativeDesktopInput internal constructor(
         prepareInput(geometry)
         DisplayGameRectPosService.show(geometry.width, geometry.height, target.bounds)
         if (dragTo != null) DisplayGameRectPosService.show(geometry.width, geometry.height, dragTo.bounds)
-        movePointer(geometry, target.pixel)
+        movePointer(geometry, target)
     }
 
     override fun move(geometry: ClientGeometry, pixel: Pixel) {
         prepareInput(geometry)
-        movePointer(geometry, pixel)
+        movePointer(geometry, ProjectedInput(PixelPoint(pixel.x, pixel.y)))
     }
 
-    private fun movePointer(geometry: ClientGeometry, pixel: Pixel) {
-        val start = pointerPosition(geometry) { pixel }
+    private fun movePointer(geometry: ClientGeometry, target: ProjectedInput) {
+        val start = pointerPosition(geometry) { target.pixel }
         previous = null
-        sendMove(geometry, start, pixel, mouseSpeed())
-        previous = geometry to pixel
+        mouse(geometry).move(PixelPoint(start.x, start.y), target)
+        previous = geometry to target.pixel
     }
 
     override fun beforeClick() {
-        Thread.sleep(60)
+        val timing = InputTimingModel(InputProfile(InputDeviceEnum.MOUSE, mouseSpeed()))
+        Thread.sleep(timing.beforeClickMillis().toLong())
     }
 
     override fun awaitEndTurnReady(policy: InputReadinessPolicyEnum, timeout: Duration, clearPointer: () -> Unit, checkAllowed: () -> Unit) {
@@ -151,12 +148,8 @@ class NativeDesktopInput internal constructor(
     /** 按下、移动和释放全程使用本次动作选定的消息、事件或驱动后端。 */
     override fun drag(geometry: ClientGeometry, from: ProjectedInput, to: ProjectedInput, checkCancelled: () -> Unit) {
         previous = null
-        checkDragResult({
-            prepareInput(geometry)
-            checkCancelled()
-        }) { canContinue, releaseError ->
-            sendDrag(geometry, from.pixel, to.pixel, mouseSpeed(), canContinue, releaseError)
-        }
+        prepareInput(geometry)
+        mouse(geometry, checkCancelled).drag(from.point, to)
         previous = geometry to to.pixel
     }
 
@@ -231,28 +224,4 @@ class NativeDesktopInput internal constructor(
 
         private val windowApi: ClientWindowApi by lazy { Native.load("user32", ClientWindowApi::class.java) }
     }
-}
-
-internal fun checkDragResult(
-    checkAllowed: () -> Unit,
-    send: (CSystemDll.DragContinuation, IntByReference) -> Int,
-) {
-    var interrupted: Throwable? = null
-    val releaseError = IntByReference()
-    val error = send({
-        try {
-            checkAllowed()
-            1
-        } catch (cause: Throwable) {
-            interrupted = cause
-            0
-        }
-    }, releaseError)
-    val failure = interrupted ?: if (error != 0) IOException("鼠标拖动失败，系统错误码=$error") else null
-    if (releaseError.value != 0) {
-        val releaseFailure = IOException("鼠标释放失败，系统错误码=${releaseError.value}")
-        if (failure == null) throw releaseFailure
-        failure.addSuppressed(releaseFailure)
-    }
-    if (failure != null) throw failure
 }

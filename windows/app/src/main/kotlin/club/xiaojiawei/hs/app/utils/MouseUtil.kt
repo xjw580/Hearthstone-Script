@@ -1,9 +1,10 @@
 package club.xiaojiawei.hs.app.utils
 
 import club.xiaojiawei.hs.app.config.DRIVER_LOCK
-import club.xiaojiawei.hs.app.dll.CSystemDll
+import club.xiaojiawei.hs.app.dll.MouseGesture
+import club.xiaojiawei.hs.common.geometry.PixelPoint
+import club.xiaojiawei.hs.common.geometry.ProjectedInput
 import club.xiaojiawei.hs.app.dll.User32ExDll
-import club.xiaojiawei.hs.app.dll.moveMouseChecked
 import club.xiaojiawei.hs.app.enums.ConfigEnum
 import club.xiaojiawei.hs.app.enums.ModeEnum
 import club.xiaojiawei.hs.app.enums.MouseControlModeEnum
@@ -42,11 +43,23 @@ object MouseUtil {
             it.x != -1 && it.y != -1
         } == true
 
-    private fun moveTo(pos: Point, hwnd: HWND?, mode: Int, speed: Int) {
+    private fun mouse(
+        hwnd: HWND?, mode: Int, target: NavigationInputPolicy.TargetEnum = NavigationInputPolicy.TargetEnum.GAME_LOBBY,
+        checkCancelled: () -> Unit = {},
+    ): MouseGesture {
+        val window = requireNotNull(hwnd)
+        val rect = checkNotNull(ScriptStatus.readGameRect(window)) { "窗口没有有效的客户区" }
+        return MouseGesture(window, mode, mouseMovePauseStep, rect.right - rect.left, rect.bottom - rect.top) {
+            checkCancelled()
+            check(validateEnv(window, target)) { "鼠标输入目标已改变" }
+        }
+    }
+
+    private fun moveTo(pos: Point, hwnd: HWND?, mode: Int, mouse: MouseGesture) {
         val start = previousPoint(hwnd, mode) ?: if (mode == MouseControlModeEnum.MESSAGE.code) pos
         else NativeDesktopInput.clientCursor(requireNotNull(hwnd)).let { Point(it.x, it.y) }
         previous = null
-        moveMouseChecked(start.x, start.y, pos.x, pos.y, hwnd, speed, mode)
+        mouse.move(PixelPoint(start.x, start.y), ProjectedInput(PixelPoint(pos.x, pos.y)))
         previous = Position(hwnd, mode, Point(pos))
     }
 
@@ -109,18 +122,19 @@ object MouseUtil {
                 if (!WorkRuleListener.working && !ScriptStatus.testMode) return false
                 if (!validateEnv(hwnd, target)) return false
 
+                val input = mouse(hwnd, mouseMode, target, checkCancelled)
                 if (previousPoint(hwnd, mouseMode) != pos) {
                     prepareMouseWindow(hwnd, mouseMode)
                     if (!validateEnv(hwnd, target)) return false
-                    moveTo(pos, hwnd, mouseMode, mouseMovePauseStep)
-                    SystemUtil.delayShort()
+                    moveTo(pos, hwnd, mouseMode, input)
+                    input.beforeClick()
                 }
                 if (!validateEnv(hwnd, target)) return false
                 prepareMouseWindow(hwnd, mouseMode)
                 if (!validateEnv(hwnd, target)) return false
                 if (responseGeneration != null && GameInputReadiness.shared.generation != responseGeneration) return false
                 checkCancelled()
-                CSystemDll.INSTANCE.leftClick(pos.x.toLong(), pos.y.toLong(), hwnd, mouseMode)
+                input.click(PixelPoint(pos.x, pos.y))
                 previous = Position(hwnd, mouseMode, Point(pos))
                 return true
             } finally {
@@ -149,17 +163,18 @@ object MouseUtil {
                 if ((!WorkRuleListener.working || Mode.currMode !== ModeEnum.GAMEPLAY) && !ScriptStatus.testMode) return
                 if (!validateEnv(hwnd)) return
 
+                val input = mouse(hwnd, mouseMode)
                 if (previousPoint(hwnd, mouseMode) != pos) {
                     prepareMouseWindow(hwnd, mouseMode)
                     if (!validateEnv(hwnd)) return
-                    moveTo(pos, hwnd, mouseMode, mouseMovePauseStep)
-                    SystemUtil.delayShort()
+                    moveTo(pos, hwnd, mouseMode, input)
+                    input.beforeClick()
                 }
                 if (!validateEnv(hwnd)) return
                 prepareMouseWindow(hwnd, mouseMode)
                 if (!validateEnv(hwnd)) return
                 if (responseGeneration != null && GameInputReadiness.shared.generation != responseGeneration) return
-                CSystemDll.INSTANCE.rightClick(pos.x.toLong(), pos.y.toLong(), hwnd, mouseMode)
+                input.click(PixelPoint(pos.x, pos.y), right = true)
                 previous = Position(hwnd, mouseMode, Point(pos))
             } finally {
                 DRIVER_LOCK.unlock()
@@ -209,18 +224,18 @@ object MouseUtil {
             if (!WorkRuleListener.working && !ScriptStatus.testMode) return
             if (!validateEnv(hwnd)) return
 
-            val speed = mouseMovePauseStep
+            val input = mouse(hwnd, mouseMode)
             fun moveSegment(point: Point): Boolean {
                 if (!validateEnv(hwnd)) return false
                 if (previousPoint(hwnd, mouseMode) == point) return true
                 prepareMouseWindow(hwnd, mouseMode)
                 if (!validateEnv(hwnd)) return false
-                moveTo(point, hwnd, mouseMode, speed)
+                moveTo(point, hwnd, mouseMode, input)
                 return true
             }
             if (startPos != null && validatePoint(startPos)) {
                 if (!moveSegment(startPos)) return
-                if (validatePoint(endPos)) SystemUtil.delayShort()
+                if (validatePoint(endPos)) input.beforeClick()
             }
             if (validatePoint(endPos)) moveSegment(endPos)
         } finally {
