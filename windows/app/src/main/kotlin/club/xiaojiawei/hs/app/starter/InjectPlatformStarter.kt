@@ -19,6 +19,10 @@ import club.xiaojiawei.hs.app.utils.getBoolean
 class InjectPlatformStarter : AbstractStarter() {
     override fun execStart(task: StarterTask) {
         AcsdkTraceConfigWriter.write()
+        if (ConfigEnum.START_WITHOUT_BATTLE_NET.getBoolean()) {
+            task.next()
+            return
+        }
         val requirements = InjectionManager.platformRequirements()
         if (requirements.isEmpty()) {
             task.next()
