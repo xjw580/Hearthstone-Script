@@ -9,7 +9,13 @@
       "path": "dll/bn.dll",
       "target": "lib/dll/bn.dll",
       "arch": "x86",
-      "sha256": "e64870f0e24cf7b89d178eb2a94e068aa1074f30d9cc300b54054707f7c10bea"
+      "sha256": "3fcd2b6f6a6dd95fea103a53bcd164b5f652b64a6b4e25aa2bbc21fd768a9670"
+    },
+    {
+      "path": "dll/acsdk_trace_hook.dll",
+      "target": "lib/dll/acsdk_trace_hook.dll",
+      "arch": "x64",
+      "sha256": "1c2e1d9826bc95eb2da303ac5c990cba523fc9855ebbb0ff021aeb1fb7558aa9"
     },
     {
       "path": "dll/capture_reader.dll",
