@@ -167,7 +167,10 @@ class GameLayoutLocator(
         val input: ProjectedInput?
             get() = clickPoint?.let {
                 val bounds = if (handVisibility == null) hitBounds else handVisibility.bounds
-                ProjectedInput(it, bounds, hitAreas, inputFace, hitTest ?: ::containsHit)
+                ProjectedInput(
+                    it, bounds, hitAreas, inputFace, handVisibility?.inputBlockers.orEmpty(),
+                    hitTest ?: ::containsHit,
+                )
             }
 
         private fun containsHit(point: PixelPoint): Boolean {
@@ -1148,7 +1151,7 @@ class GameLayoutLocator(
         }
         if (!accepts(point)) return null
         val area = PixelRect(point.x - dx, point.y - dy, point.x + dx + 1, point.y + dy + 1)
-        return ProjectedInput(point, area, emptyList(), null, ::accepts)
+        return ProjectedInput(point, area, emptyList(), null, emptyList(), ::accepts)
     }
 
     /**

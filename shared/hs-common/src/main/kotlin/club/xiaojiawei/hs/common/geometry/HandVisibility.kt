@@ -17,12 +17,13 @@ class HandVisibility internal constructor(
     private val firstHit: (PixelPoint) -> Boolean,
 ) {
     val occluders = foreground.filter(face::intersects)
+    internal val inputBlockers = blockers.filter(face::intersects)
     val bounds: PixelRect?
     val clickPoint: PixelPoint?
 
     init {
         val visible = visibleBounds(axes)
-        val input = locateInput(axes, visible, hits, blockers)
+        val input = locateInput(axes, visible, hits)
         bounds = input?.bounds ?: visible
         clickPoint = input?.point
     }
@@ -38,7 +39,7 @@ class HandVisibility internal constructor(
         containsPoint(hit) && rotatedRect().containsPixel(hit.x, hit.y)
 
     private fun locateInput(
-        axes: RotatedRect, visible: PixelRect?, hits: List<LayoutPolygon>, blockers: List<LayoutPolygon>,
+        axes: RotatedRect, visible: PixelRect?, hits: List<LayoutPolygon>,
     ): ProjectedInput? {
         if (hits.isEmpty()) return null
         fun locate(point: PixelPoint): ProjectedInput? {
@@ -47,7 +48,7 @@ class HandVisibility internal constructor(
             return ProjectedInput(point, rect)
         }
         visible?.midpoint()?.let(::locate)?.let { return it }
-        val covered = occluders + blockers.filter(face::intersects)
+        val covered = occluders + inputBlockers
         val area = face.inscribedBounds(hits, covered) ?: return null
         // 旋转取整后靠近遮挡边界的中心可能落在框外。从中心向外找同时落在框内和碰撞体内的像素。
         val center = area.midpoint()

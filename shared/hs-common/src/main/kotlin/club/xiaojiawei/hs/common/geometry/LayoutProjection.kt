@@ -40,18 +40,20 @@ data class ProjectedInput(val point: PixelPoint, val bounds: PixelRect? = null) 
 
     private var hits = emptyList<LayoutPolygon>()
     private var face: LayoutPolygon? = null
+    private var blockers = emptyList<LayoutPolygon>()
     private val sampler by lazy {
-        bounds?.takeIf { it.width > 0 && it.height > 0 }?.let { InputTargetSampler(it, hits, face) }
+        bounds?.takeIf { it.width > 0 && it.height > 0 }?.let { InputTargetSampler(it, hits, face, blockers) }
     }
 
     val safeAreas: List<LayoutPolygon> get() = sampler?.areas.orEmpty()
 
     internal constructor(
         point: PixelPoint, bounds: PixelRect?, hits: List<LayoutPolygon>, face: LayoutPolygon?,
-        hitTest: (PixelPoint) -> Boolean,
+        blockers: List<LayoutPolygon>, hitTest: (PixelPoint) -> Boolean,
     ) : this(point, bounds) {
         this.hits = hits
         this.face = face
+        this.blockers = blockers
         this.hitTest = hitTest
     }
 
@@ -59,7 +61,7 @@ data class ProjectedInput(val point: PixelPoint, val bounds: PixelRect? = null) 
         fun translate(area: LayoutPolygon) = LayoutPolygon(area.points.map { LayoutPixel(it.x + dx, it.y + dy) })
         return ProjectedInput(
             PixelPoint(point.x + dx, point.y + dy), bounds?.translated(dx, dy),
-            hits.map(::translate), face?.let(::translate),
+            hits.map(::translate), face?.let(::translate), blockers.map(::translate),
         ) { accepts(PixelPoint(it.x - dx, it.y - dy)) }
     }
 
@@ -79,7 +81,7 @@ data class ProjectedInput(val point: PixelPoint, val bounds: PixelRect? = null) 
         repeat(12) {
             val candidate = source.sample(random, drag) ?: return@repeat
             if (candidate.x in 0 until width && candidate.y in 0 until height && accepts(candidate)) {
-                return ProjectedInput(candidate, bounds, hits, face, ::accepts)
+                return ProjectedInput(candidate, bounds, hits, face, blockers, ::accepts)
             }
         }
         return this

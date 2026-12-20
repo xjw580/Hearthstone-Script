@@ -15,6 +15,7 @@ internal class InputTargetSampler(
     bounds: PixelRect,
     hits: List<LayoutPolygon>,
     face: LayoutPolygon?,
+    blockers: List<LayoutPolygon>,
 ) {
     private val regions: List<Region>
     val areas: List<LayoutPolygon>
@@ -23,8 +24,16 @@ internal class InputTargetSampler(
         val rect = LayoutPolygon(bounds.rotatedRect().corners().map { (x, y) -> LayoutPixel(x, y) })
         val surface = if (face == null) rect else rect.clip(face)
         val preferred = face?.bounds?.midpoint()?.let { LayoutPixel(it.x.toDouble(), it.y.toDouble()) }
-        regions = if (surface == null) emptyList() else hits.ifEmpty { listOf(rect) }.mapNotNull { hit ->
-            val overlap = hit.clip(surface) ?: return@mapNotNull null
+        var available =
+            if (surface == null) emptyList() else hits.ifEmpty { listOf(rect) }.mapNotNull { it.clip(surface) }
+        for (blocker in blockers) {
+            available = buildList {
+                for (polygon in available) {
+                    if (polygon.intersects(blocker)) polygon.clip(blocker, this) else add(polygon)
+                }
+            }
+        }
+        regions = available.mapNotNull { overlap ->
             val center = overlap.centroid() ?: return@mapNotNull null
             val safe = LayoutPolygon(overlap.points.map { center.towards(it, 0.8) })
             Region(safe, preferred?.takeIf(safe::contains) ?: center)
@@ -86,21 +95,27 @@ private fun LayoutPolygon.centroid(): LayoutPixel? {
     return if (area < 2.0) null else LayoutPixel(x / (3 * area), y / (3 * area))
 }
 
-// 投影轮廓均为按统一方向排列的凸多边形，逐边裁剪可保留倾斜边和圆形近似边。
-private fun LayoutPolygon.clip(mask: LayoutPolygon): LayoutPolygon? {
+// 每条边只裁剪上一步保留下来的交集。收集各次切下的凸多边形即可得到互不重叠的差集。
+private fun LayoutPolygon.clip(mask: LayoutPolygon, outside: MutableList<LayoutPolygon>? = null): LayoutPolygon? {
     var vertices = points
     var a = mask.points.last()
     for (b in mask.points) {
         val clipped = ArrayList<LayoutPixel>(vertices.size + 1)
+        val removed = outside?.let { ArrayList<LayoutPixel>(vertices.size + 1) }
         var previous = vertices.last()
         var from = a.turn(b, previous)
         for (vertex in vertices) {
             val to = a.turn(b, vertex)
-            if ((from < 0) != (to < 0)) clipped += previous.towards(vertex, from / (from - to))
-            if (to >= 0) clipped += vertex
+            if ((from < 0) != (to < 0)) {
+                val cross = previous.towards(vertex, from / (from - to))
+                clipped += cross
+                removed?.add(cross)
+            }
+            if (to >= 0) clipped += vertex else removed?.add(vertex)
             previous = vertex
             from = to
         }
+        if (removed != null && removed.size >= 3) outside.add(LayoutPolygon(removed))
         if (clipped.size < 3) return null
         vertices = clipped
         a = b
