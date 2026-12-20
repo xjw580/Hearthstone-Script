@@ -4,11 +4,9 @@ import club.xiaojiawei.hs.app.config.log
 import club.xiaojiawei.hs.app.consts.INSTALL_DRIVE_FILE
 import club.xiaojiawei.hs.app.consts.MOUSE_DRIVE_PATH
 import club.xiaojiawei.hs.app.dll.CSystemDll
-import club.xiaojiawei.hs.app.enums.ConfigEnum
 import club.xiaojiawei.hs.app.enums.MouseControlModeEnum
 import club.xiaojiawei.hs.app.enums.WindowEnum
 import club.xiaojiawei.hs.app.utils.ConfigExUtil
-import club.xiaojiawei.hs.app.utils.ConfigUtil
 import club.xiaojiawei.hs.app.utils.SystemUtil
 import club.xiaojiawei.hs.app.utils.WindowUtil
 import club.xiaojiawei.hs.app.utils.runUI
@@ -31,7 +29,6 @@ class DriverInitializer : AbstractInitializer() {
     override fun exec() {
         val mouseControlMode = ConfigExUtil.getMouseControlMode()
         if (mouseControlMode === MouseControlModeEnum.DRIVE) {
-            ConfigExUtil.storePreventAntiCheat(ConfigUtil.getBoolean(ConfigEnum.PREVENT_AC))
             install(true)
         }
     }

@@ -31,7 +31,7 @@ import club.xiaojiawei.hs.app.service.PauseStepService
 import club.xiaojiawei.hs.app.service.PlatformWindowOpacityService
 import club.xiaojiawei.hs.app.service.PlatformWindowReductionFactorService
 import club.xiaojiawei.hs.app.service.PowerBootService
-import club.xiaojiawei.hs.app.service.PreventACService
+import club.xiaojiawei.hs.app.service.AcsdkTraceConfigService
 import club.xiaojiawei.hs.app.service.Service
 import club.xiaojiawei.hs.app.service.TopGameWindowService
 import club.xiaojiawei.hs.app.service.UpdateGameWindowService
@@ -239,7 +239,20 @@ enum class ConfigEnum(
     /**
      * 阻止游戏的反作弊
      */
-    PREVENT_AC(group = BEHAVIOR_CONFIG_GROUP, defaultValueInitializer = { FALSE_STR }, service = PreventACService),
+    PREVENT_AC(
+        group = BEHAVIOR_CONFIG_GROUP,
+        defaultValueInitializer = { FALSE_STR },
+        service = AcsdkTraceConfigService,
+    ),
+
+    /**
+     * 输出 ACSDK 调用数据。
+     */
+    ACSDK_DUMP(
+        group = BEHAVIOR_CONFIG_GROUP,
+        defaultValueInitializer = { FALSE_STR },
+        service = AcsdkTraceConfigService,
+    ),
 
     /**
      * 限制鼠标范围
@@ -626,6 +639,14 @@ enum class ConfigEnum(
     BATTLE_NET_LOGIN(
         group = OTHER_CONFIG_GROUP,
         defaultValueInitializer = { "{}" },
+    ),
+
+    /**
+     * 不启动战网客户端，直接启动游戏
+     */
+    START_WITHOUT_BATTLE_NET(
+        group = BEHAVIOR_CONFIG_GROUP,
+        defaultValueInitializer = { FALSE_STR },
     ),
 
     /**

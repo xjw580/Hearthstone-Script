@@ -22,8 +22,6 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import java.io.File
-import java.io.FileOutputStream
-import java.nio.file.Files
 import java.nio.file.Path
 
 /**
@@ -158,21 +156,6 @@ object ConfigExUtil {
             check(customDomain.isNotBlank()) { "自定义更新源未配置服务器地址" }
         }
         return AbstractRepository.of(repository, customDomain, customUser, PROJECT_NAME)
-    }
-
-    fun storePreventAntiCheat(status: Boolean) {
-        ConfigUtil.putBoolean(ConfigEnum.PREVENT_AC, status, true)
-        val gameDir = File(ConfigUtil.getString(ConfigEnum.GAME_PATH))
-        if (gameDir.exists()) {
-            val acFile = gameDir.resolve(".ac")
-            if (acFile.exists()) {
-                Files.setAttribute(acFile.toPath(), "dos:hidden", false)
-            }
-            FileOutputStream(acFile).use {
-                it.write(status.toString().toByteArray())
-            }
-            Files.setAttribute(acFile.toPath(), "dos:hidden", true)
-        }
     }
 
     fun getWorkRuleSet(): MutableList<WorkRuleSet> =

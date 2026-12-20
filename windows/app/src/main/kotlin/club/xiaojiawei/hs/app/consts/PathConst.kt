@@ -30,6 +30,8 @@ val AOT_FILE_PATH: String by lazy { Path.of(AOT_PATH, "${PROGRAM_NAME}_${BuildIn
 
 val LIBRARY_PATH: String by lazy { Path.of(ROOT_PATH, "lib").toString() }
 val DLL_PATH: String by lazy { Path.of(LIBRARY_PATH, "dll").toString() }
+val ACSDK_TRACE_CONFIG_PATH: Path by lazy { Path.of(DLL_PATH, "acsdk_trace.ini") }
+val ACSDK_TRACE_OUTPUT_PATH: Path by lazy { Path.of(LOG_PATH, "acsdk-trace") }
 
 val CONFIG_PATH: String by lazy { Path.of(ROOT_PATH, "config").toString() }
 
@@ -64,6 +66,7 @@ val LIB_HS_FILE = ResourceFile("hs.dll")
 val LIB_HS_BASE_FILE = ResourceFile("hs_base.dll")
 
 val LIB_BN_FILE = ResourceFile("bn.dll")
+val LIB_ACSDK_TRACE_HOOK_FILE = ResourceFile("acsdk_trace_hook.dll")
 val LIB_UI_AUTOMATION_FILE = ResourceFile("ui_automation.dll")
 val LIB_WGC_CAPTURE_FILE = ResourceFile("wgc_capture.dll")
 
