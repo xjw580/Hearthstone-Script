@@ -453,11 +453,12 @@ class DesktopActionExecutor(
                             retryEndTurn(
                                 whilePending = { check -> whileEndTurnPending(dispatch, check) },
                                 prepare = {
-                                    if (canClick()) {
-                                        button = plan.first().sampleClick(geometry.width, geometry.height).also {
+                                    button = if (canClick()) {
+                                        plan.first().sampleClick(geometry.width, geometry.height).also {
                                             input.move(geometry, it)
+                                            input.beforeClick()
                                         }
-                                    }
+                                    } else null
                                 },
                                 afterAttempt = {
                                     if (button != null && resultVisual?.hasResultFrame() == true && canClick() &&

@@ -147,9 +147,10 @@ class NativeDesktopInput : DesktopInput {
         previous = geometry to target.pixel
     }
 
+    private fun timing() = InputTimingModel(InputProfile(InputDeviceEnum.MOUSE, mouseSpeed()))
+
     override fun beforeClick() {
-        val timing = InputTimingModel(InputProfile(InputDeviceEnum.MOUSE, mouseSpeed()))
-        Thread.sleep(timing.beforeClickMillis().toLong())
+        Thread.sleep(timing().beforeClickMillis().toLong())
     }
 
     override fun awaitEndTurnReady(policy: InputReadinessPolicyEnum, timeout: Duration, clearPointer: () -> Unit, checkAllowed: () -> Unit) {
@@ -167,7 +168,7 @@ class NativeDesktopInput : DesktopInput {
     }
 
     override fun betweenClicks(delayMillis: Long) {
-        Thread.sleep(delayMillis)
+        Thread.sleep(timing().intervalMillis(delayMillis))
     }
 
     override fun afterAbilitySelection(delay: Duration) {

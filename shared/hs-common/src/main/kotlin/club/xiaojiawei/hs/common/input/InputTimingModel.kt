@@ -44,6 +44,11 @@ class InputTimingModel(
 
     fun releaseMillis(): Int = if (touch) duration(48.0, 20, 100) else duration(36.0, 15, 80)
 
+    fun intervalMillis(minimum: Long): Long {
+        val median = (if (touch) 195.0 else 175.0) * sqrt(profile.durationScale)
+        return maxOf(minimum, duration(median, 90, 450).toLong())
+    }
+
     fun movementMillis(distance: Double, targetWidth: Double): Int {
         require(distance.isFinite() && distance >= 0 && targetWidth.isFinite() && targetWidth > 0)
         val difficulty = log2(1.0 + distance / targetWidth)
