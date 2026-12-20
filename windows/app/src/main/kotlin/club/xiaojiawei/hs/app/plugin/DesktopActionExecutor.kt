@@ -566,7 +566,7 @@ class DesktopActionExecutor(
         if (input.geometry() != geometry) throw ConfirmationRejected("视觉检查前游戏窗口位置或大小已改变")
         val point = DesktopActionLayout.visualPointer(geometry)
         input.move(geometry, point)
-        return point
+        return point.pixel
     }
 
     private fun awaitChoiceReady(branch: ActionSlots.SubOptionSlot, checkAllowed: () -> Unit) {
@@ -638,8 +638,8 @@ class DesktopActionExecutor(
             val destination = path.last()
             input.movePath(geometry, path.dropLast(1), ProjectedInput(destination), constrained = true) {
                 dispatch.decisionContext().cancellation.throwIfCancelled()
-                if (input.geometry() != geometry) throw ConfirmationRejected("视觉检查期间游戏窗口位置或大小已改变")
             }
+            if (input.geometry() != geometry) throw ConfirmationRejected("视觉检查期间游戏窗口位置或大小已改变")
             onPointerMoved(Pixel(destination.x, destination.y))
         }
 

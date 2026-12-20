@@ -26,11 +26,9 @@ object DesktopActionLayout {
         DesktopGameLayout.locator(geometry.width, geometry.height, VisualLayoutEnum.LARGE_SCREEN)?.battlefieldDrop()?.y
             ?: throw ConfirmationRejected("无法定位战场中央")
 
-    internal fun visualPointer(geometry: ClientGeometry): Pixel {
-        val point = detectionAreas(geometry).firstOrNull()?.midpoint()
+    internal fun visualPointer(geometry: ClientGeometry): ProjectedInput =
+        locator(geometry).blankInput?.sampleClick(geometry.width, geometry.height)
             ?: throw ConfirmationRejected("无法定位战场空白区域")
-        return Pixel(point.x, point.y)
-    }
 
     internal fun inputPlan(
         action: GameAction, snapshot: GameSnapshot, player: Int, geometry: ClientGeometry,

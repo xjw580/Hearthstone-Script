@@ -1097,6 +1097,9 @@ class GameLayoutLocator(
     }
 
     val detectionAreas: List<PixelRect> by lazy { projectDetectionAreas() }
+    val blankInput: ProjectedInput? by lazy {
+        detectionAreas.firstOrNull()?.let { ProjectedInput(it.midpoint(), it) }
+    }
 
     private fun projectDetectionAreas(): List<PixelRect> {
         val board = board ?: return emptyList()

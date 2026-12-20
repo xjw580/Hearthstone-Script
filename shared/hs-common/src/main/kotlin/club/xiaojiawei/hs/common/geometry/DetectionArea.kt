@@ -13,15 +13,24 @@ object DetectionArea {
         areas: List<PixelRect>, bounds: PixelRect, source: PixelPoint, target: PixelRect, handLiftY: Int? = null,
     ): List<PixelPoint>? {
         if (handLiftY != null && handLiftY >= source.y) return null
-        val candidates = areas.asSequence()
-            .filter { bounds.contains(it) }
-            .map { it.midpoint() }
+        val valid = areas.filter(bounds::contains)
+        val sampled = valid.map { area ->
+            ProjectedInput(area.midpoint(), area).sampleDrag(bounds.right, bounds.bottom).point
+        }
+        return route(sampled, source, target, handLiftY)
+            ?: route(valid.map(PixelRect::midpoint), source, target, handLiftY)
+    }
+
+    private fun route(
+        points: List<PixelPoint>, source: PixelPoint, target: PixelRect, handLiftY: Int?,
+    ): List<PixelPoint>? {
+        val candidates = points
             .filter { it != source && !target.containsPoint(it) }
             .sortedBy {
                 val dx = it.x.toLong() - source.x
                 val dy = it.y.toLong() - source.y
                 dx * dx + dy * dy
-            }.toList()
+            }
         val lift = handLiftY?.let { height ->
             val preferred = PixelPoint(source.x, height)
             if (target.containsPoint(source) || !target.intersectsSegment(source, preferred)) preferred

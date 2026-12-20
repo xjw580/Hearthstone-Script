@@ -178,7 +178,7 @@ class NativeDesktopInput : DesktopInput {
     override val supportsSelectionCancellation: Boolean get() = true
 
     override fun cancelSelection(geometry: ClientGeometry) {
-        val point = pointerPosition(geometry) { DesktopActionLayout.visualPointer(geometry) }
+        val point = pointerPosition(geometry) { DesktopActionLayout.visualPointer(geometry).pixel }
         rightClick(geometry, point)
     }
 
@@ -192,6 +192,7 @@ class NativeDesktopInput : DesktopInput {
         checkAllowed()
         val point = DesktopActionLayout.visualPointer(geometry)
         move(geometry, point)
+        beforeClick()
         checkAllowed()
         rightClick(geometry, point)
         val after = Instant.now()
