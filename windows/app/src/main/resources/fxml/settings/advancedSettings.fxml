@@ -81,11 +81,16 @@
                     styleClass="titled-pane-ui, titled-pane-ui-big, titled-pane-ui-pure, item-titled-pane">
             <VBox styleClass="settings-list">
                 <SettingHBox name="阻止游戏反作弊"
-                             tip="拦截游戏本地反作弊插件接口，必须用本软件启动游戏才能生效。需要游戏注入。" beta="true"
+                             tip="拦截游戏本地反作弊插件接口，必须用本软件启动游戏才能生效。需要战网注入。" beta="true"
                              tabWindow="ADVANCED_SETTINGS" group="行为">
                     <Button fx:id="refreshACBtn" text="刷新"
                             styleClass="btn-ui, btn-ui-normal, btn-ui-small" onAction="#checkACStatus"
                             contentDisplay="RIGHT"/>
+                    <Label text="输出 Dump" contentDisplay="RIGHT">
+                        <graphic>
+                            <ConfigSwitch notificationManager="${notificationManager}" config="ACSDK_DUMP"/>
+                        </graphic>
+                    </Label>
                     <ConfigSwitch notificationManager="${notificationManager}" config="PREVENT_AC"/>
                 </SettingHBox>
                 <SettingHBox name="退出软件后卸载注入" tip="只能卸载游戏的"
@@ -139,14 +144,16 @@
                                        prefWidth="${fieldWidth}"
                                        notificationManager="${notificationManager}"/>
                 </SettingHBox>
-                <SettingHBox name="最长空闲时间/min" tip="工作期间 Power 日志超过此时间没有新增时重启游戏，包括大厅和匹配等待时间"
+                <SettingHBox name="最长空闲时间/min"
+                             tip="工作期间 Power 日志超过此时间没有新增时重启游戏，包括大厅和匹配等待时间"
                              tabWindow="ADVANCED_SETTINGS" group="行为">
                     <ConfigNumberField config="IDLE_MAXIMUM_TIME"
                                        styleClass="text-field-ui, text-field-ui-small"
                                        prefWidth="${fieldWidth}"
                                        notificationManager="${notificationManager}"/>
                 </SettingHBox>
-                <SettingHBox name="离线检测间隔/s" tip="每隔多长时间检测一次离线" tabWindow="ADVANCED_SETTINGS" group="行为">
+                <SettingHBox name="离线检测间隔/s" tip="每隔多长时间检测一次离线" tabWindow="ADVANCED_SETTINGS"
+                             group="行为">
                     <ConfigNumberField minValue="1" config="OFFLINE_CHECK_INTERVAL"
                                        styleClass="text-field-ui, text-field-ui-small"
                                        prefWidth="${fieldWidth}"

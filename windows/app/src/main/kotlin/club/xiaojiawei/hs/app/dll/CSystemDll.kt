@@ -15,23 +15,6 @@ import java.time.format.DateTimeFormatter
 import java.util.concurrent.CountDownLatch
 
 /**
- * ACSDK Hook 运行状态。
- */
-enum class ACHookStateEnum(val code: Int) {
-    QUERY_FAILED(-1),
-    DISABLED(0),
-    WAITING_FOR_SDK(1),
-    INSTALLING(2),
-    INSTALLED(3),
-    FAILED(4),
-    ;
-
-    companion object {
-        fun fromCode(code: Int): ACHookStateEnum = entries.firstOrNull { it.code == code } ?: QUERY_FAILED
-    }
-}
-
-/**
  * 系统相关功能
  * @author 肖嘉威
  * @date 2023/9/16 17:34
@@ -204,10 +187,6 @@ interface CSystemDll : Library {
     fun mouseHook(enable: Boolean)
 
     fun logHook(enable: Boolean)
-
-    fun acHook(enable: Boolean)
-
-    fun acHookStatus(): Int
 
     fun resizeGameWindow(enable: Boolean)
 

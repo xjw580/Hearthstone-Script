@@ -4,40 +4,28 @@ import club.xiaojiawei.controls.Modal
 import club.xiaojiawei.controls.ico.FailIco
 import club.xiaojiawei.controls.ico.OKIco
 import club.xiaojiawei.controls.ico.WarnIco
-import club.xiaojiawei.hs.host.update.ReleaseRepositoryEnum
 import club.xiaojiawei.hs.app.bean.HotKey
-import club.xiaojiawei.hs.app.consts.AOT_FILE_PATH
-import club.xiaojiawei.hs.app.consts.AOT_PATH
-import club.xiaojiawei.hs.app.consts.BuildInfo
-import club.xiaojiawei.hs.app.consts.GAME_CN_NAME
-import club.xiaojiawei.hs.app.consts.PROTECT_PATH
-import club.xiaojiawei.hs.app.consts.SoftRunModeEnum
-import club.xiaojiawei.hs.app.consts.UNLOCK_BATCH_NAME
-import club.xiaojiawei.hs.app.consts.UNLOCK_FILE
+import club.xiaojiawei.hs.app.consts.*
 import club.xiaojiawei.hs.app.controller.javafx.settings.view.AdvancedSettingsView
-import club.xiaojiawei.hs.app.dll.ACHookStateEnum
 import club.xiaojiawei.hs.app.dll.CSystemDll
 import club.xiaojiawei.hs.app.enums.ConfigEnum
 import club.xiaojiawei.hs.app.enums.MouseControlModeEnum
 import club.xiaojiawei.hs.app.enums.SoftProtectedModeEnum
+import club.xiaojiawei.hs.app.injection.AcsdkTraceStateEnum
+import club.xiaojiawei.hs.app.injection.AcsdkTraceStateReader
 import club.xiaojiawei.hs.app.interfaces.StageHook
 import club.xiaojiawei.hs.app.listener.GlobalHotkeyListener
-import club.xiaojiawei.hs.app.utils.AOTUtil
-import club.xiaojiawei.hs.app.utils.ConfigExUtil
-import club.xiaojiawei.hs.app.utils.ConfigUtil
-import club.xiaojiawei.hs.app.utils.GameUtil
-import club.xiaojiawei.hs.app.utils.SystemUtil
-import club.xiaojiawei.hs.app.utils.getString
-import club.xiaojiawei.hs.app.utils.go
-import club.xiaojiawei.hs.app.utils.putString
-import club.xiaojiawei.hs.app.utils.runUI
+import club.xiaojiawei.hs.app.utils.*
+import club.xiaojiawei.hs.host.update.ReleaseRepositoryEnum
 import club.xiaojiawei.kt.dsl.*
 import com.melloware.jintellitype.JIntellitypeConstants
 import javafx.event.ActionEvent
 import javafx.event.EventHandler
 import javafx.fxml.FXML
 import javafx.fxml.Initializable
-import javafx.scene.control.*
+import javafx.scene.control.ContentDisplay
+import javafx.scene.control.ToggleButton
+import javafx.scene.control.Tooltip
 import javafx.scene.input.KeyCode
 import javafx.scene.input.KeyEvent
 import java.io.File
@@ -45,7 +33,6 @@ import java.net.URL
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.*
-import kotlin.collections.addAll
 import kotlin.io.path.Path
 
 /**
@@ -349,19 +336,17 @@ class AdvancedSettingsController : AdvancedSettingsView(), StageHook, Initializa
 
     @FXML
     private fun checkACStatus() {
-        val status = if (GameUtil.isAliveOfGame()) {
-            ACHookStateEnum.fromCode(CSystemDll.INSTANCE.acHookStatus())
-        } else {
-            null
-        }
+        val processId = CSystemDll.INSTANCE.findProcessId(GAME_PROGRAM_NAME, true).toInt()
+        val status = processId.takeIf { it > 0 }?.let(AcsdkTraceStateReader::read)
         val (tooltip, icon) = when (status) {
             null -> "${GAME_CN_NAME}未运行" to OKIco()
-            ACHookStateEnum.QUERY_FAILED -> "无法获取ACSDK Hook状态" to FailIco()
-            ACHookStateEnum.DISABLED -> "ACSDK Hook未启用" to WarnIco()
-            ACHookStateEnum.WAITING_FOR_SDK -> "等待游戏加载ACSDK" to WarnIco()
-            ACHookStateEnum.INSTALLING -> "正在安装ACSDK Hook" to WarnIco()
-            ACHookStateEnum.INSTALLED -> "ACSDK Hook已安装" to OKIco()
-            ACHookStateEnum.FAILED -> "ACSDK Hook安装失败" to FailIco()
+            AcsdkTraceStateEnum.QUERY_FAILED -> "无法获取ACSDK Hook状态" to FailIco()
+            AcsdkTraceStateEnum.DISABLED -> "ACSDK Hook未启用" to WarnIco()
+            AcsdkTraceStateEnum.WAITING_FOR_SDK -> "等待游戏加载ACSDK" to WarnIco()
+            AcsdkTraceStateEnum.INSTALLING -> "正在安装ACSDK Hook" to WarnIco()
+            AcsdkTraceStateEnum.INSTALLED -> "ACSDK Hook已安装" to OKIco()
+            AcsdkTraceStateEnum.FAILED -> "ACSDK Hook安装失败" to FailIco()
+            AcsdkTraceStateEnum.PARTIAL -> "ACSDK旁路已启用，部分观察Hook已安装" to WarnIco()
         }
         refreshACBtn.graphic = icon
         refreshACBtn.tooltip = Tooltip(tooltip)
