@@ -9,7 +9,7 @@
       "path": "dll/bn.dll",
       "target": "lib/dll/bn.dll",
       "arch": "x86",
-      "sha256": "3fcd2b6f6a6dd95fea103a53bcd164b5f652b64a6b4e25aa2bbc21fd768a9670"
+      "sha256": "f356e541d093246ddf82fb795b48019c85de488c1866dc0156c2d49f31efec53"
     },
     {
       "path": "dll/acsdk_trace_hook.dll",
