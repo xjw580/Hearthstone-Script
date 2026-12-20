@@ -18,7 +18,7 @@ jobs:
         id: release
         run: |
           case "$GITHUB_REF_NAME" in
-            *-dev.*|*-beta.*|*DEV|*BETA|*TEST) echo "prerelease=true" ;;
+            *-dev.*|*-beta.*) echo "prerelease=true" ;;
             *) echo "prerelease=false" ;;
           esac >> "$GITHUB_OUTPUT"
           git log -1 --pretty=%B | tr '\n' ' ' > release-notes.md
