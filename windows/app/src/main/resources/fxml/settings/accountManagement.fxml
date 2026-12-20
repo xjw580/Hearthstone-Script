@@ -3,6 +3,7 @@
 <?import club.xiaojiawei.controls.ico.*?>
 <?import club.xiaojiawei.controls.NotificationManager?>
 <?import club.xiaojiawei.controls.ProgressModal?>
+<?import club.xiaojiawei.controls.Switch?>
 <?import club.xiaojiawei.hs.app.component.TipNode?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
@@ -20,6 +21,12 @@
                         <FileIco/>
                     </graphic>
                 </Button>
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="8">
+                <Label text="无战网启动"/>
+                <TipNode text="启用后直接启动炉石，不启动战网客户端。游戏更新仍需通过战网完成。"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Switch fx:id="startWithoutBattleNet"/>
             </HBox>
             <FlowPane fx:id="loginActions" hgap="8" vgap="8">
                 <Label fx:id="waiting" text="等待网页登录" styleClass="login-state"/>

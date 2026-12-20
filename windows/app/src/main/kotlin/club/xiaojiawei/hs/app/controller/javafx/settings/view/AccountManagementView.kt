@@ -2,6 +2,7 @@ package club.xiaojiawei.hs.app.controller.javafx.settings.view
 
 import club.xiaojiawei.controls.NotificationManager
 import club.xiaojiawei.controls.ProgressModal
+import club.xiaojiawei.controls.Switch
 import club.xiaojiawei.hs.app.auth.LoginProfileInfo
 import javafx.fxml.FXML
 import javafx.scene.control.Button
@@ -23,6 +24,9 @@ abstract class AccountManagementView {
 
     @FXML
     protected lateinit var profileRoot: Hyperlink
+
+    @FXML
+    protected lateinit var startWithoutBattleNet: Switch
 
     @FXML
     protected lateinit var profiles: ListView<LoginProfileInfo>

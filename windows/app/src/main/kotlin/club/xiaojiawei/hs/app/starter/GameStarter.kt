@@ -4,6 +4,7 @@ import club.xiaojiawei.hs.app.config.EXTRA_THREAD_POOL
 import club.xiaojiawei.hs.app.config.LAUNCH_PROGRAM_THREAD_POOL
 import club.xiaojiawei.hs.app.config.log
 import club.xiaojiawei.hs.app.consts.GAME_CN_NAME
+import club.xiaojiawei.hs.app.consts.GAME_PROGRAM_NAME
 import club.xiaojiawei.hs.app.dll.CSystemDll
 import club.xiaojiawei.hs.app.dll.User32ExDll
 import club.xiaojiawei.hs.app.enums.ConfigEnum
@@ -15,6 +16,7 @@ import club.xiaojiawei.hs.common.util.isFalse
 import com.sun.jna.platform.win32.User32
 import com.sun.jna.platform.win32.WinDef.HWND
 import com.sun.jna.platform.win32.WinUser.*
+import java.nio.file.Path
 import java.util.concurrent.TimeUnit
 
 
@@ -32,6 +34,10 @@ class GameStarter : AbstractStarter() {
             next(gameHWND, task)
             return
         }
+        val startWithoutBattleNet = ConfigEnum.START_WITHOUT_BATTLE_NET.getBoolean()
+        if (startWithoutBattleNet) {
+            launchWithoutBattleNet()
+        }
         var startTime = System.currentTimeMillis()
         var firstLogLaunch = true
         var firstLogSecondaryLaunch = true
@@ -42,6 +48,9 @@ class GameStarter : AbstractStarter() {
                         if (startTime == -1L) break
                         val diffTime = System.currentTimeMillis() - startTime
                         if (diffTime > 30_000) {
+                            if (startWithoutBattleNet) {
+                                throw IllegalStateException("无战网启动失败，请通过战网检查并更新游戏")
+                            }
                             log.warn { "启动${GAME_CN_NAME}失败次数过多，重新执行启动器链" }
                             startTime = -1L
                             task.schedule {
@@ -64,6 +73,10 @@ class GameStarter : AbstractStarter() {
                                 }
                             }
                         } else {
+                            if (startWithoutBattleNet) {
+                                Thread.sleep(500)
+                                break
+                            }
                             if (diffTime > 10_000) {
                                 val startupModeEnum = ConfigExUtil.getGameStartupMode().last()
                                 if (firstLogSecondaryLaunch) {
@@ -104,9 +117,13 @@ class GameStarter : AbstractStarter() {
                 log.info { GAME_CN_NAME + "正在运行" }
             }
             if (!task.execution.isCurrent()) return@go
-            if (ConfigEnum.CLOSE_PLATFORM_AFTER_START_GAME.getBoolean()) {
+            if (!ConfigEnum.START_WITHOUT_BATTLE_NET.getBoolean() &&
+                ConfigEnum.CLOSE_PLATFORM_AFTER_START_GAME.getBoolean()
+            ) {
                 GameUtil.killPlatform()
-            } else if (ConfigEnum.BOTTOM_PLACEMENT_PLATFORM_AFTER_START_GAME.getBoolean()) {
+            } else if (!ConfigEnum.START_WITHOUT_BATTLE_NET.getBoolean() &&
+                ConfigEnum.BOTTOM_PLACEMENT_PLATFORM_AFTER_START_GAME.getBoolean()
+            ) {
 //        将战网窗口置底
                 User32ExDll.INSTANCE.SetWindowPos(
                     ScriptStatus.platformHWND,
@@ -122,6 +139,16 @@ class GameStarter : AbstractStarter() {
 
 
         task.next()
+    }
+
+    private fun launchWithoutBattleNet() {
+        val gamePath = Path.of(ConfigEnum.GAME_PATH.getString(), GAME_PROGRAM_NAME)
+        check(gamePath.toFile().isFile) { "未找到${GAME_CN_NAME}程序，请先通过战网安装或更新游戏" }
+        try {
+            CMDUtil.directExec(gamePath.toString(), "-launch", "-uid", "hs_beta")
+        } catch (error: Exception) {
+            throw IllegalStateException("无战网启动失败，请通过战网检查并更新游戏", error)
+        }
     }
 
     private fun updateGameMsg(gameHWND: HWND, task: StarterTask) {

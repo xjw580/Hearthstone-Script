@@ -17,6 +17,10 @@ import java.util.concurrent.TimeUnit
 class PlatformStarter : AbstractStarter() {
 
     override fun execStart(task: StarterTask) {
+        if (ConfigEnum.START_WITHOUT_BATTLE_NET.getBoolean()) {
+            task.next()
+            return
+        }
         if ((task.attempt == null || !WorkAccountCoordinator.accountCheckRequired) && GameUtil.isAliveOfGame()) {
             next(task)
             return
