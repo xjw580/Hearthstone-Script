@@ -35,7 +35,6 @@ object ShutdownHookConfig {
                         CSystemDll.INSTANCE.limitMouseRange(false)
                         CSystemDll.INSTANCE.showMouseTrack(false)
                         CSystemDll.INSTANCE.mouseHook(false)
-                        CSystemDll.INSTANCE.acHook(false)
                         log.info { "软件已关闭" }
                     },
                     "ShutdownHook Thread",
