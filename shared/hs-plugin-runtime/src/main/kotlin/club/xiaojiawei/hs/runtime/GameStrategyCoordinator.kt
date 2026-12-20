@@ -341,6 +341,7 @@ class GameStrategyCoordinator(
             cancelComputation(); publish(PhaseEnum.WAITING_FOR_STATE, "游戏状态或本方身份尚未完整"); return
         }
         val stamp = stamp(wanted)
+        current?.blockedActions?.values?.removeIf { !it.stillApplies(wanted.observation!!.snapshot) }
         if (alreadyAttempted(stamp)) {
             publish(PhaseEnum.WAITING_FOR_CHANGE, lastOutcome); return
         }
@@ -521,6 +522,12 @@ class GameStrategyCoordinator(
                 visualRevision = ticket.sourceContext.observation.visualRevision
             )
         )
+        // 保留首次拒绝反馈，允许策略改选其他动作。无关画面变化不能解除战场布局限制。
+        if ((decision as Decision.Action).action in run.blockedActions) {
+            lastOutcome = "等待战场布局变化"
+            reconcile()
+            return
+        }
         dispatch(run, ticket)
     }
 
@@ -543,6 +550,9 @@ class GameStrategyCoordinator(
                         val outcome = checkNotNull(result)
                         if (ticket.surrender != null && outcome.status == ActionResult.StatusEnum.REJECTED) {
                             rejectedSurrender = pending.sourceStateVersion
+                        }
+                        if (outcome.status == ActionResult.StatusEnum.REJECTED) {
+                            outcome.boardRejection?.let { run.blockedActions[pending.action] = it }
                         }
                         recordOutcome(outcome, pending)
                         if (outcome.status == ActionResult.StatusEnum.ACCEPTED_AWAITING_CHOICE)
@@ -705,7 +715,9 @@ class GameStrategyCoordinator(
         val visualRevision: Long
     )
 
-    private data class Run(val spec: Spec, val runner: StrategyRunner)
+    private class Run(val spec: Spec, val runner: StrategyRunner) {
+        val blockedActions = mutableMapOf<GameAction, ActionSlots.BoardRejection>()
+    }
     private data class Attempt(
         val stamp: Stamp,
         val request: DecisionRequest,

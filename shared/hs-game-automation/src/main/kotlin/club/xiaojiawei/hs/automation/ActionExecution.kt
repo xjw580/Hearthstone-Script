@@ -84,6 +84,11 @@ class ActionInputProgress(private val dispatch: DispatchContext) {
 
     fun unexpected(failure: Throwable): ActionResult {
         if (failure !is Exception || failure is CancellationException || failure is InterruptedException) throw failure
+        if (failure is ActionSlots.BoardLayoutException) {
+            val result = interrupted(failure.message.orEmpty())
+            return if (result.status == ActionResult.StatusEnum.REJECTED) result.copy(boardRejection = failure.rejection)
+            else result
+        }
         if (failure is ActionSlots.MagneticTargetUnavailable || failure is GameActionPlan.TargetUnavailable)
             return rejected(failure.message.orEmpty())
         return interrupted(failure.message ?: failure.javaClass.simpleName)

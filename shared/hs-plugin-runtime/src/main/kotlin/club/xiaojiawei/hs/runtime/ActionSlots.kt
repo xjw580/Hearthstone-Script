@@ -165,8 +165,44 @@ object ActionSlots {
     fun hasPositions(cards: List<EntitySnapshot>): Boolean =
         cards.indices.all { cards[it].zonePosition == it + 1 }
 
+    enum class BoardFailureEnum { UNKNOWN_BOARD_LAYOUT, INVALID_BOARD_POSITION }
+
+    class BoardRejection(val reason: BoardFailureEnum, cards: List<EntitySnapshot>) {
+        private val owner = cards.first().controllerId
+        private val positions = cards.map(::position)
+
+        private data class Position(val id: Int, val type: CardTypeEnum, val index: Int)
+
+        private fun position(card: EntitySnapshot) = Position(card.id, card.cardType, card.zonePosition)
+
+        fun stillApplies(state: GameSnapshot): Boolean {
+            val cards = when (reason) {
+                BoardFailureEnum.UNKNOWN_BOARD_LAYOUT -> unknownBoardEntities(state, owner)
+                BoardFailureEnum.INVALID_BOARD_POSITION -> state.player(owner).board
+            }
+            return cards.map(::position) == positions
+        }
+    }
+
+    class BoardLayoutException(val rejection: BoardRejection, message: String) : IllegalArgumentException(message)
+
+    fun isBoardCard(card: EntitySnapshot) =
+        card.cardType == CardTypeEnum.MINION || card.cardType == CardTypeEnum.LOCATION
+
+    fun unknownBoardEntities(state: GameSnapshot, owner: Int) = state.player(owner).play.filter {
+        it.zonePosition > 0 && !isBoardCard(it)
+    }
+
     fun requirePositions(cards: List<EntitySnapshot>) {
-        require(hasPositions(cards)) { "实体槽位缺失、重复或不连续" }
+        if (hasPositions(cards)) return
+        val message = "实体槽位缺失、重复或不连续"
+        if (cards.all { it.zone == ZoneEnum.PLAY && isBoardCard(it) }) {
+            throw BoardLayoutException(
+                BoardRejection(BoardFailureEnum.INVALID_BOARD_POSITION, cards),
+                "$message，战场实体=" + cards.joinToString { "${it.id}@${it.zonePosition}" }
+            )
+        }
+        throw IllegalArgumentException(message)
     }
 
     fun entity(

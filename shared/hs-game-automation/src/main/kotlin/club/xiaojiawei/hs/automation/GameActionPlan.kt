@@ -127,7 +127,7 @@ object GameActionPlan {
     fun entity(state: GameSnapshot, player: Int, id: Int): ActionSlots.Location {
         val tavern = state.gameType == "GT_BATTLEGROUNDS"
         val card = state.entities.getValue(id)
-        if (!tavern && card.zone == ZoneEnum.PLAY && card.cardType in boardTypes) {
+        if (!tavern && card.zone == ZoneEnum.PLAY && ActionSlots.isBoardCard(card)) {
             requireKnownBoard(state, card.controllerId)
         }
         val location = ActionSlots.entity(state, player, id, ActionSlots::requirePositions)
@@ -248,16 +248,17 @@ object GameActionPlan {
         } else slot
     }
 
-    private val boardTypes = setOf(CardTypeEnum.MINION, CardTypeEnum.LOCATION)
-
     private fun requireKnownBoard(state: GameSnapshot, player: Int) {
-        val invalid = state.player(player).play.filter { it.zonePosition > 0 && it.cardType !in boardTypes }
-        require(invalid.isEmpty()) {
+        val invalid = ActionSlots.unknownBoardEntities(state, player)
+        if (invalid.isNotEmpty()) {
             val tags = setOf("CARDTYPE", "ZONE", "ZONE_POSITION", "FAKE_ZONE_POSITION", "CONTROLLER")
             val details = invalid.joinToString { card ->
                 "[id=${card.id}, cardId=${card.cardId}, type=${card.cardType}, tags=${card.tags.filterKeys { it in tags }}]"
             }
-            "未知战场布局，player=$player，version=${state.version}，异常实体=$details"
+            throw ActionSlots.BoardLayoutException(
+                ActionSlots.BoardRejection(ActionSlots.BoardFailureEnum.UNKNOWN_BOARD_LAYOUT, invalid),
+                "未知战场布局，player=$player，version=${state.version}，异常实体=$details"
+            )
         }
     }
 

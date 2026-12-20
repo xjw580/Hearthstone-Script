@@ -32,6 +32,10 @@ data class ActionResult(
      * 系统在投递输入时发现实际命中的窗口不属于预期目标。
      */
     val inputTargetMismatch: Boolean = false,
+    /**
+     * 输入发送前发现的战场布局问题，用于判断相同动作是否可以重试。
+     */
+    val boardRejection: ActionSlots.BoardRejection? = null,
 ) {
     /**
      * 动作生命周期状态；未知或超时不表示成功，也不表示可以安全重发原动作。
