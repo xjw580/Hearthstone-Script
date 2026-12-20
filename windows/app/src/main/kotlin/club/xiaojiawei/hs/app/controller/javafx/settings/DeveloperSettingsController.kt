@@ -10,17 +10,7 @@ import club.xiaojiawei.hs.app.builder.buildStarter
 import club.xiaojiawei.hs.app.catalog.CardDatabaseService
 import club.xiaojiawei.hs.app.config.EXTRA_THREAD_POOL
 import club.xiaojiawei.hs.app.config.log
-import club.xiaojiawei.hs.app.consts.COMMON_CSS_PATH
-import club.xiaojiawei.hs.app.consts.GAME_CN_NAME
-import club.xiaojiawei.hs.app.consts.GAME_IMG_NAME
-import club.xiaojiawei.hs.app.consts.GAME_MODE_LOG_NAME
-import club.xiaojiawei.hs.app.consts.GAME_PROGRAM_NAME
-import club.xiaojiawei.hs.app.consts.GAME_WAR_LOG_NAME
-import club.xiaojiawei.hs.app.consts.LIB_HS_BASE_FILE
-import club.xiaojiawei.hs.app.consts.LIB_HS_FILE
-import club.xiaojiawei.hs.app.consts.LOG_PATH
-import club.xiaojiawei.hs.app.consts.PLATFORM_CN_NAME
-import club.xiaojiawei.hs.app.consts.PLATFORM_IMG_NAME
+import club.xiaojiawei.hs.app.consts.*
 import club.xiaojiawei.hs.app.controller.javafx.settings.view.DeveloperSettingsView
 import club.xiaojiawei.hs.app.dll.CSystemDll
 import club.xiaojiawei.hs.app.enums.ConfigEnum
@@ -31,15 +21,7 @@ import club.xiaojiawei.hs.app.interfaces.StageHook
 import club.xiaojiawei.hs.app.starter.AbstractStarter
 import club.xiaojiawei.hs.app.starter.InjectGameStarter
 import club.xiaojiawei.hs.app.status.ScriptStatus
-import club.xiaojiawei.hs.app.utils.ConfigUtil
-import club.xiaojiawei.hs.app.utils.GameUtil
-import club.xiaojiawei.hs.app.utils.LoadingScreenLogUtil
-import club.xiaojiawei.hs.app.utils.PowerLogExport
-import club.xiaojiawei.hs.app.utils.SystemUtil
-import club.xiaojiawei.hs.app.utils.WindowUtil
-import club.xiaojiawei.hs.app.utils.go
-import club.xiaojiawei.hs.app.utils.runUI
-import club.xiaojiawei.hs.app.utils.toHWND
+import club.xiaojiawei.hs.app.utils.*
 import club.xiaojiawei.hs.common.util.isFalse
 import club.xiaojiawei.hs.common.util.isTrue
 import club.xiaojiawei.kt.ext.runUILater
@@ -413,6 +395,7 @@ class DeveloperSettingsController : DeveloperSettingsView(), Initializable, Stag
     private fun launchGame() {
         buildStarter {
             platform()
+            injectPlatform()
             game()
             injectGame()
         }.start()

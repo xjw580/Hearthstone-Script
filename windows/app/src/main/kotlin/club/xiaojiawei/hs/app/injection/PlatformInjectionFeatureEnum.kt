@@ -8,4 +8,5 @@ package club.xiaojiawei.hs.app.injection
 enum class PlatformInjectionFeatureEnum {
     LOGIN_HOOK,
     WINDOW_RESIZE,
+    ACSDK_PRELOAD,
 }

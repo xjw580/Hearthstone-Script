@@ -2,17 +2,7 @@ package club.xiaojiawei.hs.app.builder
 
 import club.xiaojiawei.hs.app.core.TaskManager
 import club.xiaojiawei.hs.app.enums.ConfigEnum
-import club.xiaojiawei.hs.app.starter.AbstractStarter
-import club.xiaojiawei.hs.app.starter.ClearStarter
-import club.xiaojiawei.hs.app.starter.ExceptionListenStarter
-import club.xiaojiawei.hs.app.starter.GameStarter
-import club.xiaojiawei.hs.app.starter.InjectGameStarter
-import club.xiaojiawei.hs.app.starter.InjectPlatformStarter
-import club.xiaojiawei.hs.app.starter.InjectedAfterStarter
-import club.xiaojiawei.hs.app.starter.LogListenStarter
-import club.xiaojiawei.hs.app.starter.LoginPlatformStarter
-import club.xiaojiawei.hs.app.starter.PlatformStarter
-import club.xiaojiawei.hs.app.starter.PrepareStarter
+import club.xiaojiawei.hs.app.starter.*
 import club.xiaojiawei.hs.app.utils.ConfigUtil
 
 /**
@@ -104,6 +94,7 @@ fun buildInjectStarter(
     enableDebug: () -> Boolean = { ConfigUtil.getBoolean(ConfigEnum.ENABLE_CONSOLE_HOTKEY) },
 ): AbstractStarter = buildStarter {
     platform()
+    injectPlatform()
     game()
     injectGame(enableDebug)
     custom(lastStarter)

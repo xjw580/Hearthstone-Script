@@ -15,6 +15,7 @@ object StarterConfig {
         clear()
         prepare()
         platform()
+        injectPlatform()
         loginPlatform()
         game()
         injectGame()

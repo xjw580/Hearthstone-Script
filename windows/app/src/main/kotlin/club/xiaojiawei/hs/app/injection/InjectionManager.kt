@@ -21,6 +21,7 @@ object InjectionManager {
     val platformDependencies: Map<ConfigEnum, PlatformInjectionFeatureEnum> = mapOf(
         ConfigEnum.BATTLE_NET_LOGIN to PlatformInjectionFeatureEnum.LOGIN_HOOK,
         ConfigEnum.PLATFORM_WINDOW_REDUCTION_FACTOR to PlatformInjectionFeatureEnum.WINDOW_RESIZE,
+        ConfigEnum.PREVENT_AC to PlatformInjectionFeatureEnum.ACSDK_PRELOAD,
     )
 
     /**
@@ -29,10 +30,12 @@ object InjectionManager {
     fun platformRequirements(
         loginEnabled: Boolean = BattleNetAuthService.settings().enabled,
         windowReductionFactor: Float = ConfigUtil.getFloat(ConfigEnum.PLATFORM_WINDOW_REDUCTION_FACTOR),
+        preventAcEnabled: Boolean = ConfigUtil.getBoolean(ConfigEnum.PREVENT_AC),
     ): Map<ConfigEnum, PlatformInjectionFeatureEnum> = platformDependencies.filterKeys {
         when (it) {
             ConfigEnum.BATTLE_NET_LOGIN -> loginEnabled
             ConfigEnum.PLATFORM_WINDOW_REDUCTION_FACTOR -> windowReductionFactor > 0
+            ConfigEnum.PREVENT_AC -> preventAcEnabled
             else -> false
         }
     }
@@ -115,7 +118,6 @@ object InjectionManager {
      */
     val gameDependencies: Map<ConfigEnum, InjectionFeatureEnum> = mapOf(
         ConfigEnum.MOUSE_CONTROL_MODE to InjectionFeatureEnum.MOUSE_HOOK,
-        ConfigEnum.PREVENT_AC to InjectionFeatureEnum.CONNECTION,
         ConfigEnum.LIMIT_MOUSE_RANGE to InjectionFeatureEnum.LIMIT_MOUSE_RANGE,
         ConfigEnum.AUTO_REFRESH_GAME_TASK to InjectionFeatureEnum.CONNECTION,
         ConfigEnum.GAME_LOG_LIMIT to InjectionFeatureEnum.LOG_HOOK,
