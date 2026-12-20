@@ -1,8 +1,8 @@
 {
   "appVersion": "v5.0.0-beta.1",
   "jar": {
-    "length": 3103220,
-    "sha256": "258778604bc329b13e074d231b834082f3f6706fd1485a42ecab73b4a8922310"
+    "length": 3131216,
+    "sha256": "df823f6ac1f7346acf1e1b7867416fccf4a9f572b1bb96b1f73628f7c857d7ef"
   },
   "files": [
     {
@@ -27,7 +27,7 @@
       "path": "dll/csystem.dll",
       "target": "lib/dll/csystem.dll",
       "arch": "x64",
-      "sha256": "fa23e82af546741faf43678edb345c7116e75d2b70cd1317f1f9a948216fd694"
+      "sha256": "5ae9b57723d7e304cae0a8f62527630dda5a85dbb750be69431a27a1c141653d"
     },
     {
       "path": "dll/gsystem.dll",
@@ -39,13 +39,13 @@
       "path": "dll/hs_base.dll",
       "target": "lib/dll/hs_base.dll",
       "arch": "x64",
-      "sha256": "28d280302429bcc9aa0ba5ec7798b78e4c17f7d4b1b5d4815b32b01f58e08dc3"
+      "sha256": "e6d4de82af285815c976c960e86f2a16b4fb9a8540d9f8a5c37aca779cf928bd"
     },
     {
       "path": "dll/hs.dll",
       "target": "lib/dll/hs.dll",
       "arch": "x64",
-      "sha256": "ca4d8dbbd3b7bfebb688f9fda590dfba046bc5f144e22b34603f078c1b155e40"
+      "sha256": "94e0d98e7ca9949d0be540655f1f5e9d85dfab940e092c369729d5b77af61d9e"
     },
     {
       "path": "dll/interception.dll",
@@ -135,13 +135,13 @@
       "path": "tools/inject-util-x86.exe",
       "target": "tools/inject-util-x86.exe",
       "arch": "x86",
-      "sha256": "27827c46632cc19484acb32d489a857eca1035a76e0fa9ebcbe13165ed76daa7"
+      "sha256": "a9bacf71a6c7b830c185447c58910a3878b996bed149d84b379c20d78be4aaa5"
     },
     {
       "path": "tools/inject-util.exe",
       "target": "tools/inject-util.exe",
       "arch": "x64",
-      "sha256": "baf3f3e51d2a369cd89b751adcce42ad1c6a06ccb691bf93bd39dabee4c0c65a"
+      "sha256": "ac1986165b1e78f5af6834a80f2eb5c49c15b6cb39583170ca41ac9419e0fbba"
     },
     {
       "path": "tools/install-drive.exe",
