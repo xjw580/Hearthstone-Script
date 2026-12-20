@@ -322,11 +322,14 @@ class DesktopActionExecutor(
                                 }
 
                                 var projected = stepInput()
-                                val dragTo = if (drag) plan[1] else null
-                                fun moveToTarget(): ProjectedInput {
-                                    val target =
-                                        if (drag) projected else projected.sampleClick(geometry.width, geometry.height)
-                                    input.move(geometry, target, dragTo)
+                                val dragTo = if (drag) plan[1].sampleDrag(geometry.width, geometry.height) else null
+                                fun moveToTarget(via: List<PixelPoint> = emptyList()): ProjectedInput {
+                                    val target = if (drag) projected.sampleDrag(geometry.width, geometry.height)
+                                    else projected.sampleClick(geometry.width, geometry.height)
+                                    if (via.isEmpty()) input.move(geometry, target, dragTo)
+                                    else input.movePath(geometry, via, target, constrained = false) {
+                                        dispatch.decisionContext().cancellation.throwIfCancelled()
+                                    }
                                     input.beforeClick()
                                     return target
                                 }
@@ -359,16 +362,15 @@ class DesktopActionExecutor(
                                     if (input.geometry() != geometry) throw ConfirmationRejected("点击前游戏窗口位置或大小已改变")
                                     moved
                                 } else {
-                                    if (index == 1 && handSelected && GameActionPlan.requiresHandPlayLift(action)) {
-                                        val source = checkNotNull(pointerPosition)
-                                        val path = GameActionPlan.handPlayPath(
-                                            PixelPoint(source.x, source.y), projected.point,
-                                            DesktopActionLayout.boardCenterY(geometry),
-                                        )
-                                        val lift = path.first()
-                                        input.move(geometry, Pixel(lift.x, lift.y))
-                                    }
-                                    moveToTarget()
+                                    val via =
+                                        if (index == 1 && handSelected && GameActionPlan.requiresHandPlayLift(action)) {
+                                            val source = checkNotNull(pointerPosition)
+                                            GameActionPlan.handPlayPath(
+                                                PixelPoint(source.x, source.y), projected.point,
+                                                DesktopActionLayout.boardCenterY(geometry),
+                                            ).dropLast(1)
+                                        } else emptyList()
+                                    moveToTarget(via)
                                 }
                                 fun stillValid(current: ProjectedInput) =
                                     current.point == projected.point && current.accepts(target.point)
@@ -377,6 +379,7 @@ class DesktopActionExecutor(
                                     beforeInput = dispatch.latestObservation()
                                     plan = layoutBeforeInput(dispatch, geometry, beforeInput)
                                     if (!stillValid(plan.first())) return@runSteps 0
+                                    if (dragTo != null && !plan[1].accepts(dragTo.point)) return@runSteps 0
                                 }
                                 dispatch.decisionContext().cancellation.throwIfCancelled()
                                 targets.checkPlacement()
@@ -387,7 +390,7 @@ class DesktopActionExecutor(
                                 if (drag) {
                                     checkInputEpoch()
                                     progress.begin()
-                                    input.drag(geometry, target, plan[1]) {
+                                    input.drag(geometry, target, checkNotNull(dragTo)) {
                                         checkInputEpoch()
                                         if (!input.responseAvailable || input.responseGeneration != responseGeneration)
                                             throw GameResponseUnavailable("拖动期间游戏响应状态已改变")
@@ -631,13 +634,12 @@ class DesktopActionExecutor(
                 handLiftY = if (fromHand) DetectionArea.handLiftY(source.y, DesktopActionLayout.boardCenterY(geometry))
                 else null,
             ) ?: throw ConfirmationRejected("无可用的检测待放区")
-            for (waypoint in path) {
+            val destination = path.last()
+            input.movePath(geometry, path.dropLast(1), ProjectedInput(destination), constrained = true) {
                 dispatch.decisionContext().cancellation.throwIfCancelled()
                 if (input.geometry() != geometry) throw ConfirmationRejected("视觉检查期间游戏窗口位置或大小已改变")
-                val pixel = Pixel(waypoint.x, waypoint.y)
-                input.move(geometry, pixel)
-                onPointerMoved(pixel)
             }
+            onPointerMoved(Pixel(destination.x, destination.y))
         }
 
         if (fromHand) movePointer()
@@ -707,6 +709,18 @@ interface DesktopInput {
     fun move(geometry: ClientGeometry, pixel: Pixel) {}
     fun move(geometry: ClientGeometry, target: ProjectedInput, dragTo: ProjectedInput? = null) {
         move(geometry, target.pixel)
+    }
+
+    fun movePath(
+        geometry: ClientGeometry, via: List<PixelPoint>, target: ProjectedInput, constrained: Boolean,
+        checkCancelled: () -> Unit,
+    ) {
+        for (point in via) {
+            checkCancelled()
+            move(geometry, Pixel(point.x, point.y))
+        }
+        checkCancelled()
+        move(geometry, target)
     }
 
     fun beforeClick() {}

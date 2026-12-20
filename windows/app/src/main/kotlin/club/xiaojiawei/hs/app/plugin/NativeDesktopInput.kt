@@ -127,10 +127,23 @@ class NativeDesktopInput : DesktopInput {
         movePointer(geometry, ProjectedInput(PixelPoint(pixel.x, pixel.y)))
     }
 
-    private fun movePointer(geometry: ClientGeometry, target: ProjectedInput) {
+    override fun movePath(
+        geometry: ClientGeometry, via: List<PixelPoint>, target: ProjectedInput, constrained: Boolean,
+        checkCancelled: () -> Unit,
+    ) {
+        prepareInput(geometry)
+        checkCancelled()
+        DisplayGameRectPosService.show(geometry.width, geometry.height, target.bounds)
+        movePointer(geometry, target, via, constrained, checkCancelled)
+    }
+
+    private fun movePointer(
+        geometry: ClientGeometry, target: ProjectedInput, via: List<PixelPoint> = emptyList(),
+        constrained: Boolean = false, checkCancelled: () -> Unit = {},
+    ) {
         val start = pointerPosition(geometry) { target.pixel }
         previous = null
-        mouse(geometry).move(PixelPoint(start.x, start.y), target)
+        mouse(geometry, checkCancelled).move(PixelPoint(start.x, start.y), target, via, constrained)
         previous = geometry to target.pixel
     }
 
