@@ -6,8 +6,9 @@ import java.io.File
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
-import java.util.HexFormat
+import java.util.*
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
@@ -20,12 +21,19 @@ object InjectUtil {
      * 按进程创建时间加载 DLL，并使用内容摘要区分临时副本。
      */
     fun execInjectPid(injector: File, dll: File, pid: Int, executable: String, identity: String) {
-        val bytes = Files.readAllBytes(dll.toPath())
-        val hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes))
-        val directory = Path.of(System.getProperty("java.io.tmpdir"), "hs-native", hash)
-        Files.createDirectories(directory)
-        val prepared = directory.resolve(dll.name)
-        if (!Files.exists(prepared)) Files.write(prepared, bytes)
+        execInjectPid(injector, dll, pid, executable, identity, emptyList(), emptyList())
+    }
+
+    fun execInjectPid(
+        injector: File,
+        dll: File,
+        pid: Int,
+        executable: String,
+        identity: String,
+        dependencies: List<File>,
+        runtimeFiles: List<File>,
+    ) {
+        val prepared = prepareBundle(dll, dependencies, runtimeFiles)
         val child =
             ProcessBuilder(injector.absolutePath, "--pid", pid.toString(), prepared.toString(), executable, identity)
                 .redirectErrorStream(true).start()
@@ -45,6 +53,30 @@ object InjectUtil {
             if (child.isAlive) child.destroyForcibly()
             reader.interrupt()
         }
+    }
+
+    internal fun bundleDirectory(dll: File, dependencies: List<File>): Path {
+        val digest = MessageDigest.getInstance("SHA-256")
+        (listOf(dll) + dependencies.sortedBy { it.name }).forEach { file ->
+            digest.update(file.name.toByteArray(Charsets.UTF_8))
+            digest.update(0.toByte())
+            digest.update(Files.readAllBytes(file.toPath()))
+        }
+        val hash = HexFormat.of().formatHex(digest.digest())
+        return Path.of(System.getProperty("java.io.tmpdir"), "hs-native", hash)
+    }
+
+    private fun prepareBundle(dll: File, dependencies: List<File>, runtimeFiles: List<File>): Path {
+        val directory = bundleDirectory(dll, dependencies)
+        Files.createDirectories(directory)
+        (listOf(dll) + dependencies).forEach { file ->
+            val target = directory.resolve(file.name)
+            if (!Files.exists(target)) Files.copy(file.toPath(), target)
+        }
+        runtimeFiles.forEach { file ->
+            Files.copy(file.toPath(), directory.resolve(file.name), StandardCopyOption.REPLACE_EXISTING)
+        }
+        return directory.resolve(dll.name)
     }
 
     /**

@@ -54,7 +54,20 @@ object InjectionManager {
                 ?: throw AuthException(AuthErrorCodeEnum.RUNTIME_NOT_FOUND)
             val dll = SystemUtil.findDllFile(LIB_BN_FILE).getOrNull()
                 ?: throw AuthException(AuthErrorCodeEnum.RUNTIME_NOT_FOUND)
-            InjectUtil.execInjectPid(injector, dll, pid, "Battle.net.exe", AuthProcesses.identity(pid))
+            val traceHook = SystemUtil.findDllFile(LIB_ACSDK_TRACE_HOOK_FILE).getOrNull()
+                ?: throw AuthException(AuthErrorCodeEnum.RUNTIME_NOT_FOUND)
+            val traceInjector = SystemUtil.findToolFile(INJECT_UTIL_FILE).getOrNull()
+                ?: throw AuthException(AuthErrorCodeEnum.RUNTIME_NOT_FOUND)
+            AcsdkTraceConfigWriter.write()
+            InjectUtil.execInjectPid(
+                injector = injector,
+                dll = dll,
+                pid = pid,
+                executable = "Battle.net.exe",
+                identity = AuthProcesses.identity(pid),
+                dependencies = listOf(traceHook, traceInjector),
+                runtimeFiles = listOf(ACSDK_TRACE_CONFIG_PATH.toFile()),
+            )
         },
     ) {
         if (!allowed()) throw AuthException(AuthErrorCodeEnum.INJECTION_DISABLED)
