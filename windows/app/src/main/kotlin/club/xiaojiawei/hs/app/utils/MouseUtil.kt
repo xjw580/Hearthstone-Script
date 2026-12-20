@@ -55,12 +55,15 @@ object MouseUtil {
         }
     }
 
-    private fun moveTo(pos: Point, hwnd: HWND?, mode: Int, mouse: MouseGesture) {
+    private fun Point.input() = ProjectedInput(PixelPoint(x, y))
+
+    private fun moveTo(destination: ProjectedInput, hwnd: HWND?, mode: Int, mouse: MouseGesture) {
+        val pos = Point(destination.point.x, destination.point.y)
         val start = previousPoint(hwnd, mode) ?: if (mode == MouseControlModeEnum.MESSAGE.code) pos
         else NativeDesktopInput.clientCursor(requireNotNull(hwnd)).let { Point(it.x, it.y) }
         previous = null
-        mouse.move(PixelPoint(start.x, start.y), ProjectedInput(PixelPoint(pos.x, pos.y)))
-        previous = Position(hwnd, mode, Point(pos))
+        mouse.move(PixelPoint(start.x, start.y), destination)
+        previous = Position(hwnd, mode, pos)
     }
 
     fun leftButtonClick(hwnd: HWND?) {
@@ -82,18 +85,18 @@ object MouseUtil {
         hwnd: HWND?,
         mouseMode: Int = ConfigExUtil.getMouseControlMode().code,
     ) {
-        leftButtonClick(pos, hwnd, mouseMode, NavigationInputPolicy.TargetEnum.GAME_LOBBY)
+        leftButtonClick(pos.input(), hwnd, mouseMode, NavigationInputPolicy.TargetEnum.GAME_LOBBY)
     }
 
     /** Explicit launcher path: it can run before a game screen exists, only for the current Battle.net window. */
     fun leftPlatformButtonClick(pos: Point, hwnd: HWND?, mouseMode: Int) {
-        leftButtonClick(pos, hwnd, mouseMode, NavigationInputPolicy.TargetEnum.PLATFORM_LAUNCHER)
+        leftButtonClick(pos.input(), hwnd, mouseMode, NavigationInputPolicy.TargetEnum.PLATFORM_LAUNCHER)
     }
 
     /**
      * 点击已由视觉确认的离线重连按钮，返回是否已发送点击。
      */
-    internal fun leftReconnectButtonClick(pos: Point, hwnd: HWND?, checkCurrent: () -> Unit = {}): Boolean =
+    internal fun leftReconnectButtonClick(pos: ProjectedInput, hwnd: HWND?, checkCurrent: () -> Unit = {}): Boolean =
         leftButtonClick(
             pos,
             hwnd,
@@ -102,17 +105,18 @@ object MouseUtil {
             checkCurrent,
         )
 
-    internal fun leftPageButtonClick(pos: Point, hwnd: HWND, checkCancelled: () -> Unit): Boolean =
+    internal fun leftPageButtonClick(pos: ProjectedInput, hwnd: HWND, checkCancelled: () -> Unit): Boolean =
         leftButtonClick(pos, hwnd, ConfigExUtil.getMouseControlMode().code, NavigationInputPolicy.TargetEnum.GAME_LOBBY, checkCancelled)
 
     private fun leftButtonClick(
-        pos: Point,
+        destination: ProjectedInput,
         hwnd: HWND?,
         mouseMode: Int,
         target: NavigationInputPolicy.TargetEnum,
         checkCancelled: () -> Unit = {},
     ): Boolean {
         if (!validateEnv(hwnd, target)) return false
+        val pos = Point(destination.point.x, destination.point.y)
         val responseGeneration =
             if (target == NavigationInputPolicy.TargetEnum.PLATFORM_LAUNCHER || ScriptStatus.testMode)
                 null else GameInputReadiness.shared.generation
@@ -126,7 +130,7 @@ object MouseUtil {
                 if (previousPoint(hwnd, mouseMode) != pos) {
                     prepareMouseWindow(hwnd, mouseMode)
                     if (!validateEnv(hwnd, target)) return false
-                    moveTo(pos, hwnd, mouseMode, input)
+                    moveTo(destination, hwnd, mouseMode, input)
                     input.beforeClick()
                 }
                 if (!validateEnv(hwnd, target)) return false
@@ -134,8 +138,8 @@ object MouseUtil {
                 if (!validateEnv(hwnd, target)) return false
                 if (responseGeneration != null && GameInputReadiness.shared.generation != responseGeneration) return false
                 checkCancelled()
-                input.click(PixelPoint(pos.x, pos.y))
-                previous = Position(hwnd, mouseMode, Point(pos))
+                input.click(destination.point)
+                previous = Position(hwnd, mouseMode, pos)
                 return true
             } finally {
                 DRIVER_LOCK.unlock()
@@ -167,7 +171,7 @@ object MouseUtil {
                 if (previousPoint(hwnd, mouseMode) != pos) {
                     prepareMouseWindow(hwnd, mouseMode)
                     if (!validateEnv(hwnd)) return
-                    moveTo(pos, hwnd, mouseMode, input)
+                    moveTo(pos.input(), hwnd, mouseMode, input)
                     input.beforeClick()
                 }
                 if (!validateEnv(hwnd)) return
@@ -230,7 +234,7 @@ object MouseUtil {
                 if (previousPoint(hwnd, mouseMode) == point) return true
                 prepareMouseWindow(hwnd, mouseMode)
                 if (!validateEnv(hwnd)) return false
-                moveTo(point, hwnd, mouseMode, input)
+                moveTo(point.input(), hwnd, mouseMode, input)
                 return true
             }
             if (startPos != null && validatePoint(startPos)) {

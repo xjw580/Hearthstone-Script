@@ -162,7 +162,7 @@ object GameUtil {
         }
         checkCancelled()
         DisplayGameRectPosService.show(bounds.width(), bounds.height(), target.bounds)
-        val sent = MouseUtil.leftPageButtonClick(point, window) {
+        val sent = MouseUtil.leftPageButtonClick(target, window) {
             checkCancelled()
             checkViewport(window, bounds)
         }
@@ -257,7 +257,7 @@ object GameUtil {
         val target = locate(bounds.width(), bounds.height()).sampleClick(bounds.width(), bounds.height())
         checkCurrent()
         DisplayGameRectPosService.show(bounds.width(), bounds.height(), target.bounds)
-        return MouseUtil.leftReconnectButtonClick(Point(target.point.x, target.point.y), window) {
+        return MouseUtil.leftReconnectButtonClick(target, window) {
             checkCurrent()
             checkViewport(window, bounds)
         }
