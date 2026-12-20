@@ -220,7 +220,7 @@ class ActionLayoutProjection(
                 val center = position(state, placement.slot) ?: return null
                 val neighbor = placement.neighbourIndex?.let { position(state, placement.slot.copy(index = it)) }
                 val x = neighbor?.let { ActionControls.magneticX(center.x, it.x) } ?: center.x
-                ProjectedInput(LayoutPixel(x, center.y).round())
+                drop(state, placement.slot, LayoutPixel(x, center.y), magnetic = true)
             }
 
             is GameActionPlan.Ability -> {
@@ -229,7 +229,7 @@ class ActionLayoutProjection(
                 subOption(state, source, step.id, step.index, MinionAbilities.cards(source.cardId).size)?.input
             }
 
-            GameActionPlan.EmptyBoard -> locator.battlefieldDrop()?.let { ProjectedInput(it) }
+            GameActionPlan.EmptyBoard -> locator.battlefieldInput()
         }
         return candidate?.takeIf {
             it.point.x in locator.viewport.bounds.left until locator.viewport.bounds.right &&
@@ -304,7 +304,16 @@ class ActionLayoutProjection(
     }
 
     private fun boardPosition(state: GameSnapshot, slot: ActionSlots.CardSlot): ProjectedInput? =
-        position(state, slot)?.let { ProjectedInput(it.round()) }
+        position(state, slot)?.let { drop(state, slot, it, magnetic = false) }
+
+    private fun drop(
+        state: GameSnapshot, slot: ActionSlots.CardSlot, center: LayoutPixel, magnetic: Boolean,
+    ): ProjectedInput? {
+        val count = maxOf(2, slot.count)
+        val left = position(state, slot.copy(index = 0, count = count)) ?: return null
+        val right = position(state, slot.copy(index = count - 1, count = count)) ?: return null
+        return locator.boardDrop(center.round(), kotlin.math.abs(right.x - left.x) / (count - 1), magnetic)
+    }
 
     private fun position(state: GameSnapshot, slot: ActionSlots.CardSlot): LayoutPixel? =
         slot.row.boardRow()?.let {

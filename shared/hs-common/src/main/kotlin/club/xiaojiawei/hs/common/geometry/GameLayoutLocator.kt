@@ -1126,21 +1126,42 @@ class GameLayoutLocator(
         ).filter(viewport.bounds::contains)
     }
 
-    fun battlefieldDrop(): PixelPoint? {
-        val board = board ?: return null
+    fun battlefieldDrop(): PixelPoint? = battlefieldInput()?.point
+
+    fun battlefieldInput(): ProjectedInput? {
         val camera = camera(SceneEnum.BOARD) ?: return null
-        val field = board.binding("BattlefieldHitbox") ?: return null
         val friendly = boardPose(BoardRowEnum.FRIENDLY, 0, 1, 7) ?: return null
         val opposing = boardPose(BoardRowEnum.OPPOSING, 0, 1, 7) ?: return null
         val center = camera.point((friendly.position + opposing.position) * 0.5) ?: return null
         val point = PixelPoint(center.x.roundToInt(), center.y.roundToInt())
-        val ray = camera.ray(point)
-        if (board.colliders(within = field).none { it.hit(ray) != null }) return null
-        for (name in listOf("deckActionArea", "PassActionArea")) {
-            val bounds = board.worldBounds(name) ?: return null
-            if (bounds.intersect(ray) != null) return null
+        val rowGap = abs((camera.point(friendly.position) ?: return null).y - center.y)
+        val dx = (rowGap * 0.45).toInt()
+        val dy = (rowGap * 0.12).toInt()
+        val board = board ?: return null
+        val field = board.binding("BattlefieldHitbox") ?: return null
+        val bodies = board.colliders(within = field)
+        val deck = board.worldBounds("deckActionArea") ?: return null
+        val pass = board.worldBounds("PassActionArea") ?: return null
+        fun accepts(p: PixelPoint): Boolean {
+            val ray = camera.ray(p)
+            return bodies.any { it.hit(ray) != null } && deck.intersect(ray) == null && pass.intersect(ray) == null
         }
-        return point
+        if (!accepts(point)) return null
+        val area = PixelRect(point.x - dx, point.y - dy, point.x + dx + 1, point.y + dy + 1)
+        return ProjectedInput(point, area, emptyList(), null, ::accepts)
+    }
+
+    /**
+     * 随从落位按棋盘槽距选取，磁力合体保留决定左右站位的横坐标。
+     */
+    fun boardDrop(point: PixelPoint, spacing: Double, magnetic: Boolean): ProjectedInput {
+        val dx = if (magnetic) 0 else (spacing * 0.15).toInt()
+        val dy = (spacing * 0.10).toInt()
+        val area = PixelRect(
+            maxOf(point.x - dx, viewport.bounds.left), maxOf(point.y - dy, viewport.bounds.top),
+            minOf(point.x + dx + 1, viewport.bounds.right), minOf(point.y + dy + 1, viewport.bounds.bottom),
+        )
+        return ProjectedInput(point, area)
     }
 
     fun deckDrop(cardCount: Int): Located? {

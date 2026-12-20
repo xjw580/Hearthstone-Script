@@ -41,7 +41,7 @@ data class ProjectedInput(val point: PixelPoint, val bounds: PixelRect? = null) 
     private var hits = emptyList<LayoutPolygon>()
     private var face: LayoutPolygon? = null
     private val sampler by lazy {
-        bounds?.takeIf { it.width >= 2 && it.height >= 2 }?.let { InputTargetSampler(it, hits, face) }
+        bounds?.takeIf { it.width > 0 && it.height > 0 }?.let { InputTargetSampler(it, hits, face) }
     }
 
     val safeAreas: List<LayoutPolygon> get() = sampler?.areas.orEmpty()
