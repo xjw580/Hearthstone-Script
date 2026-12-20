@@ -159,6 +159,7 @@ class GameLayoutLocator(
         val handVisibility: HandVisibility? = null,
         internal val bandProjection: BandProjection? = null,
         private val hitTest: ((PixelPoint) -> Boolean)? = null,
+        private val inputFace: LayoutPolygon? = null,
     ) {
         val sampleBands: List<PixelRect> get() = listOfNotNull(sampleBand)
         val hitBounds: PixelRect? get() = bounds(hitAreas)
@@ -166,7 +167,7 @@ class GameLayoutLocator(
         val input: ProjectedInput?
             get() = clickPoint?.let {
                 val bounds = if (handVisibility == null) hitBounds else handVisibility.bounds
-                ProjectedInput(it, bounds, hitTest ?: ::containsHit)
+                ProjectedInput(it, bounds, hitAreas, inputFace, hitTest ?: ::containsHit)
             }
 
         private fun containsHit(point: PixelPoint): Boolean {
@@ -443,7 +444,10 @@ class GameLayoutLocator(
         val position = if (model != null && modelNode != null) {
             transform.point(model.transform(modelNode, modelPose).position)
         } else transform.position
-        return locate(sceneCamera, position, pieces, outlines)
+        val face = if (modelPose != null && modelNode == null) {
+            model.meshPolygon(sceneCamera, "face", modelPose, transform)
+        } else null
+        return locate(sceneCamera, position, pieces, outlines, inputFace = face)
     }
 
     fun hero(
@@ -489,7 +493,7 @@ class GameLayoutLocator(
         val face = model.meshPolygon(camera, "face", pose, mount)
         val artwork = if (model.binding("artwork") != null) model.meshPolygon(camera, "artwork", pose, mount) else face
         val position = mount.point(pose.position)
-        val located = locate(camera, position, pieces, listOfNotNull(face), artwork)
+        val located = locate(camera, position, pieces, listOfNotNull(face), artwork, inputFace = face)
         val center = camera.pointUnclipped(position) ?: return located
         val segments = model.highlight(camera, pose, mount)
         val excluded = model.decorations(camera, pose, mount) + occluders
@@ -522,7 +526,6 @@ class GameLayoutLocator(
         }
         return located.withBand(band, shape, center, excluded)
     }
-
     private fun tavernButtonBand(
         edges: List<PixelRect>, center: LayoutPixel, medallion: LayoutPolygon?,
     ): PixelRect? {
@@ -532,6 +535,7 @@ class GameLayoutLocator(
         val right = longest(true)
         val left = longest(false)
         val thickness = listOfNotNull(right, left).maxOfOrNull { minOf(it.width, it.height) } ?: return null
+
         // 普通按钮取亮带内沿，向两侧覆盖渐变区。圆章的静态亮带被本体覆盖，沿模型边缘取色。
         fun stripe(edge: PixelRect, rightSide: Boolean): PixelRect? {
             val x = when {
@@ -622,7 +626,6 @@ class GameLayoutLocator(
         (points.minOf { it.y } + points.maxOf { it.y }) / 2,
         points.minOf { it.z },
     )
-
     fun controlScene(id: String): SceneEnum? = when (binding(id)?.path("resource")?.asText()) {
         "BoardStandardGame", "RewindTimelineUI", "StarshipHUD", "EmoteHandler",
         "VictoryTwoScoop", "BaconTwoScoop" -> SceneEnum.BOARD
@@ -637,6 +640,7 @@ class GameLayoutLocator(
         "BaconCollectionManager", "BaconCollectionManager_Phone", "GameModeDisplay",
         "ArenaLandingPage_ControllerWidget", "ArenaLandingPage_ControllerWidget_phone",
         "LettuceMapDisplay", "TavernBrawl_NoDeck", "TavernBrawl_phone" -> SceneEnum.OPEN_BOX
+
         else -> null
     }
 
@@ -973,7 +977,7 @@ class GameLayoutLocator(
                 excluded += resource(it)?.meshPolygons(projection, null, other.transform()).orEmpty()
             }
         }
-        val card = locate(projection, pose.position, model.colliders(pose), outlines, artwork, occluders)
+        val card = locate(projection, pose.position, model.colliders(pose), outlines, artwork, occluders, face)
         val center = projection.pointUnclipped(pose.position) ?: return card
         val span = BoardSlots.ownershipSpan(
             index, count, viewport.bounds.left.toDouble(), viewport.bounds.right.toDouble(),
@@ -1284,7 +1288,10 @@ class GameLayoutLocator(
         val model = handActor(type) ?: return null
         val bodies = model.colliders(pose)
         val outlines = listOfNotNull(model.meshPolygon(camera, "face", pose))
-        val card = locate(camera, pose.position, bodies, outlines, model.meshPolygon(camera, "artwork", pose))
+        val card = locate(
+            camera, pose.position, bodies, outlines, model.meshPolygon(camera, "artwork", pose),
+            inputFace = outlines.firstOrNull(),
+        )
         val center = camera.pointUnclipped(pose.position) ?: return card
         val segments = model.highlight(camera, pose, card = type)
         val decorations = model.decorations(camera, pose, card = type)
@@ -1372,7 +1379,7 @@ class GameLayoutLocator(
         val model = resource("Bacon_Leaderboard_Hero") ?: return null
         val camera = camera(SceneEnum.BOARD) ?: return null
         val face = model.meshPolygon(camera, "face", pose) ?: return null
-        val hero = locate(camera, pose.position, model.colliders(pose), listOf(face))
+        val hero = locate(camera, pose.position, model.colliders(pose), listOf(face), inputFace = face)
         val center = camera.pointUnclipped(pose.position) ?: return hero
         val bands = edgeBands(model.highlight(camera, pose, name = "selectionGlow"), center, emptyList()) { true }
         return hero.withBand(bands.maxByOrNull { it.width * it.height }, model.resourceName, center, emptyList())
@@ -1450,7 +1457,7 @@ class GameLayoutLocator(
             position = position, rotation = LayoutRotation.eulerDegrees(LayoutVector(90.0, 90.0, 90.0)),
         )
         val face = button.meshPolygon(camera, "face", pose)
-        return locate(camera, position, button.colliders(pose), listOfNotNull(face))
+        return locate(camera, position, button.colliders(pose), listOfNotNull(face), inputFace = face)
     }
 
     fun subOptionCard(index: Int, count: Int, model: CardModel, parentBoardSlot: BoardSlot?): Located? {
@@ -1645,7 +1652,6 @@ class GameLayoutLocator(
         position = transform().point(LayoutVector(0.0, 0.8, 0.0)),
         scale = scale.copy(x = scale.x * 1.08, z = scale.z * 1.08),
     )
-
     private fun handBand(
         sample: HandSampleEnum, axes: RotatedRect, segments: List<List<LayoutPixel>>, center: LayoutPixel,
         exclusions: List<LayoutPolygon>, behind: List<LayoutPolygon>, raised: Boolean, visible: (PixelPoint) -> Boolean,
@@ -1663,6 +1669,7 @@ class GameLayoutLocator(
         val order = compareBy<PixelRect> { left(it) }.thenBy { it.width * it.height }
         fun bands(clip: BandClipEnum, blocked: List<LayoutPolygon>) =
             edgeBands(segments, center, blocked, clip, visible)
+
         fun outer() = bands(BandClipEnum.OUTER_HALF, exclusions).maxWithOrNull(order)
         // 后方原画会混色，但不遮挡亮带。来源保留完整的左侧段，另一条干净直边更大时才换边。
         val clear = if (behind.isEmpty()) exclusions else exclusions + behind
@@ -1890,11 +1897,14 @@ class GameLayoutLocator(
         outlines: List<LayoutPolygon>,
         artwork: LayoutPolygon? = null,
         occluders: List<Collider> = emptyList(),
+        inputFace: LayoutPolygon? = null,
     ): Located {
         val anchor = projection.point(position)
         val areas = bodies.mapNotNull { it.shape.project(it.transform, projection) }
         val hitTest = { point: PixelPoint -> firstHit(projection, bodies, occluders, point) }
-        return Located(anchor, clickPoint(areas, hitTest), areas, outlines, artwork, hitTest = hitTest)
+        return Located(
+            anchor, clickPoint(areas, hitTest), areas, outlines, artwork, hitTest = hitTest, inputFace = inputFace,
+        )
     }
 
     private fun clickPoint(areas: List<LayoutPolygon>, visible: (PixelPoint) -> Boolean): PixelPoint? =
@@ -2287,7 +2297,6 @@ class GameLayoutLocator(
         private fun inside(node: Node, within: Int?): Boolean =
             within == null || node.index == within || node.parent?.let { inside(nodes[it], within) } == true
     }
-
     private class Node(val index: Int, json: JsonNode, category: String, actor: Boolean) {
         val widgetRect = json.get("widgetRect")?.let {
             val x = it.path("x").doubleValue()
@@ -2296,6 +2305,7 @@ class GameLayoutLocator(
         }
         val parent = json.get("parent")?.takeUnless(JsonNode::isNull)?.intValue()?.also { require(it in 0 until index) }
         private val local = json.path("deviceOverrides").get(category) ?: json
+
         // Actor.SetCard 和 Init 将直接子节点 RootObject 归一，网格和法术仍使用各自的局部变换。
         val pose = if (actor && parent == 0 && json.path("name").asText() == "RootObject") LayoutPose.IDENTITY else LayoutPose(
             checkNotNull(local.readVector("position")),
@@ -2316,7 +2326,6 @@ class GameLayoutLocator(
         private val highlightBands = json.get("highlightBands")?.segments()
         private val normalBands = json.get("normalHighlightBands")?.segments()
         private val variants = json.path("highlightVariants").properties().associate { it.key to it.value.segments() }
-
         fun bands(card: CardModel?): List<List<LayoutVector>>? {
             if (card == null) return highlightBands
             if (card.quest) variants["m_BattlegroundQuestSiloutteTexture"]?.let { return it }
@@ -2328,6 +2337,7 @@ class GameLayoutLocator(
             if (card.banners.any { it != BannerEnum.RUNE }) variant("BannerStaticSilouetteTexture")?.let { return it }
             return if (card.elite) variant("StaticSilouetteTexture") ?: highlightBands else normalBands ?: highlightBands
         }
+
         val vertices = json.path("vertices").map {
             LayoutVector(it[0].doubleValue(), it[1].doubleValue(), it[2].doubleValue())
         }

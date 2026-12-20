@@ -1,10 +1,10 @@
 package club.xiaojiawei.hs.common.geometry
 
+import java.util.Random
 import java.util.concurrent.ThreadLocalRandom
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
-import kotlin.math.roundToInt
 import kotlin.math.sqrt
 import kotlin.math.tan
 
@@ -27,9 +27,7 @@ data class LayoutViewport(
     fun input(point: PixelPoint) = PixelPoint(point.x - inputOrigin.x, point.y - inputOrigin.y)
     fun input(target: ProjectedInput): ProjectedInput {
         if (inputOrigin.x == 0 && inputOrigin.y == 0) return target
-        return ProjectedInput(input(target.point), target.bounds?.translated(-inputOrigin.x, -inputOrigin.y)) {
-            target.accepts(PixelPoint(it.x + inputOrigin.x, it.y + inputOrigin.y))
-        }
+        return target.translated(-inputOrigin.x, -inputOrigin.y)
     }
 }
 
@@ -40,34 +38,48 @@ data class ProjectedInput(val point: PixelPoint, val bounds: PixelRect? = null) 
     // 手势复核只比较定位结果，不比较每次投影生成的命中检测函数。
     private var hitTest: ((PixelPoint) -> Boolean)? = null
 
-    internal constructor(point: PixelPoint, bounds: PixelRect?, hitTest: (PixelPoint) -> Boolean) : this(
-        point,
-        bounds
-    ) {
+    private var hits = emptyList<LayoutPolygon>()
+    private var face: LayoutPolygon? = null
+    private val sampler by lazy {
+        bounds?.takeIf { it.width >= 2 && it.height >= 2 }?.let { InputTargetSampler(it, hits, face) }
+    }
+
+    val safeAreas: List<LayoutPolygon> get() = sampler?.areas.orEmpty()
+
+    internal constructor(
+        point: PixelPoint, bounds: PixelRect?, hits: List<LayoutPolygon>, face: LayoutPolygon?,
+        hitTest: (PixelPoint) -> Boolean,
+    ) : this(point, bounds) {
+        this.hits = hits
+        this.face = face
         this.hitTest = hitTest
+    }
+
+    internal fun translated(dx: Int, dy: Int): ProjectedInput {
+        fun translate(area: LayoutPolygon) = LayoutPolygon(area.points.map { LayoutPixel(it.x + dx, it.y + dy) })
+        return ProjectedInput(
+            PixelPoint(point.x + dx, point.y + dy), bounds?.translated(dx, dy),
+            hits.map(::translate), face?.let(::translate),
+        ) { accepts(PixelPoint(it.x - dx, it.y - dy)) }
     }
 
     fun accepts(candidate: PixelPoint): Boolean = candidate == point ||
             bounds?.rotatedRect()
                 ?.containsPixel(candidate.x, candidate.y) == true && hitTest?.invoke(candidate) != false
 
-    /**
-     * 在原命中点附近采样一次点击，移动和按键共用返回的坐标。
-     */
-    fun sampleClick(width: Int, height: Int): ProjectedInput {
-        val area = bounds?.rotatedRect() ?: return this
-        if (area.width < 2 || area.height < 2) return this
-        val random = ThreadLocalRandom.current()
-        val u = area.localX(point.x + 0.5, point.y + 0.5)
-        val v = area.localY(point.x + 0.5, point.y + 0.5)
+    fun sampleClick(width: Int, height: Int): ProjectedInput =
+        sample(width, height, false, ThreadLocalRandom.current())
+
+    fun sampleDrag(width: Int, height: Int): ProjectedInput =
+        sample(width, height, true, ThreadLocalRandom.current())
+
+    internal fun sample(width: Int, height: Int, drag: Boolean, random: Random): ProjectedInput {
+        val source = sampler ?: return this
+        if (source.areas.isEmpty()) return this
         repeat(12) {
-            val x = u + random.nextGaussian() * area.width * 0.15
-            val y = v + random.nextGaussian() * area.height * 0.15
-            if (abs(x) > area.width * 0.4 || abs(y) > area.height * 0.4) return@repeat
-            val (px, py) = area.point(x, y)
-            val candidate = PixelPoint((px - 0.5).roundToInt(), (py - 0.5).roundToInt())
+            val candidate = source.sample(random, drag) ?: return@repeat
             if (candidate.x in 0 until width && candidate.y in 0 until height && accepts(candidate)) {
-                return ProjectedInput(candidate, bounds, ::accepts)
+                return ProjectedInput(candidate, bounds, hits, face, ::accepts)
             }
         }
         return this
@@ -290,7 +302,6 @@ internal sealed interface LayoutShape {
 internal data class LayoutBox(val center: LayoutVector, val size: LayoutVector) : LayoutShape {
     private val lower = center - size * 0.5
     private val upper = center + size * 0.5
-
     fun wholeWidth(transform: LayoutTransform): Double =
         abs(transform.xAxis.x) * size.x + abs(transform.yAxis.x) * size.y + abs(transform.zAxis.x) * size.z
 
@@ -304,6 +315,7 @@ internal data class LayoutBox(val center: LayoutVector, val size: LayoutVector) 
                 )
             )
         }
+
     override fun project(transform: LayoutTransform, projection: LayoutProjection): LayoutPolygon? =
         projection.project(corners(transform), edges)
 
