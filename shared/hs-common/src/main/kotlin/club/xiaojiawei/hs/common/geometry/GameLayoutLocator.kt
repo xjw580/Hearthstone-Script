@@ -1134,15 +1134,16 @@ class GameLayoutLocator(
 
     fun battlefieldDrop(): PixelPoint? = battlefieldInput()?.point
 
-    fun battlefieldInput(): ProjectedInput? {
+    fun battlefieldInput(): ProjectedInput? = battlefieldInput(untargetedSpell = false)
+
+    fun untargetedSpellInput(): ProjectedInput? = battlefieldInput(untargetedSpell = true)
+
+    private fun battlefieldInput(untargetedSpell: Boolean): ProjectedInput? {
         val camera = camera(SceneEnum.BOARD) ?: return null
         val friendly = boardPose(BoardRowEnum.FRIENDLY, 0, 1, 7) ?: return null
         val opposing = boardPose(BoardRowEnum.OPPOSING, 0, 1, 7) ?: return null
         val center = camera.point((friendly.position + opposing.position) * 0.5) ?: return null
         val point = PixelPoint(center.x.roundToInt(), center.y.roundToInt())
-        val rowGap = abs((camera.point(friendly.position) ?: return null).y - center.y)
-        val dx = (rowGap * 0.45).toInt()
-        val dy = (rowGap * 0.12).toInt()
         val board = board ?: return null
         val field = board.binding("BattlefieldHitbox") ?: return null
         val bodies = board.colliders(within = field)
@@ -1153,6 +1154,15 @@ class GameLayoutLocator(
             return bodies.any { it.hit(ray) != null } && deck.intersect(ray) == null && pass.intersect(ray) == null
         }
         if (!accepts(point)) return null
+        if (untargetedSpell) {
+            val body = bodies.singleOrNull() ?: return null
+            val area = body.shape.project(body.transform, camera) ?: return null
+            val blockers = listOf(deck, pass).mapNotNull { it.project(LayoutPose.IDENTITY.transform(), camera) }
+            return ProjectedInput(point, area.bounds, listOf(area), null, blockers, ::accepts)
+        }
+        val rowGap = abs((camera.point(friendly.position) ?: return null).y - center.y)
+        val dx = (rowGap * 0.45).toInt()
+        val dy = (rowGap * 0.12).toInt()
         val area = PixelRect(point.x - dx, point.y - dy, point.x + dx + 1, point.y + dy + 1)
         return ProjectedInput(point, area, emptyList(), null, emptyList(), ::accepts)
     }

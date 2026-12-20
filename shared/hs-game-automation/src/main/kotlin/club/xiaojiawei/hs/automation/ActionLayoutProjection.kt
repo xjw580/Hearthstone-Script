@@ -230,6 +230,7 @@ class ActionLayoutProjection(
             }
 
             GameActionPlan.EmptyBoard -> locator.battlefieldInput()
+            GameActionPlan.UntargetedSpell -> locator.untargetedSpellInput()
         }
         return candidate?.takeIf {
             it.point.x in locator.viewport.bounds.left until locator.viewport.bounds.right &&

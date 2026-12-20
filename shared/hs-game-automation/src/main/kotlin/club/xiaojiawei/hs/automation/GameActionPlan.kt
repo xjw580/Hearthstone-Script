@@ -30,6 +30,7 @@ object GameActionPlan {
     data class BoardPosition(val position: Int) : Point
     data class Magnetic(val play: GameAction.PlayCard) : Point
     data object EmptyBoard : Point
+    data object UntargetedSpell : Point
 
     fun requiresHandPlayLift(action: GameAction): Boolean =
         action is GameAction.PlayCard && action.targetEntityIds.isEmpty()
@@ -271,6 +272,9 @@ object GameActionPlan {
         val placement = when {
             ActionSlots.canPlace(state, source) ->
                 Insertion(action.position ?: ActionSlots.board(state, player, player).size)
+
+            !tavern && source.cardType == CardTypeEnum.SPELL && choice == null && targets.isEmpty() ->
+                UntargetedSpell
 
             tavern || source.cardType in setOf(CardTypeEnum.SPELL, CardTypeEnum.HERO) ->
                 EmptyBoard.takeIf { choice != null || targets.isEmpty() }
