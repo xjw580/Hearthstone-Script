@@ -24,7 +24,7 @@
             </HBox>
             <HBox alignment="CENTER_LEFT" spacing="8">
                 <Label text="无战网启动"/>
-                <TipNode text="启用后直接启动炉石，不启动战网客户端。游戏更新仍需通过战网完成。"/>
+                <TipNode text="启用后直接启动炉石，不启动战网客户端；已选账号配置将通过官方认证服务换取一次性登录令牌。游戏更新仍需通过战网完成。"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Switch fx:id="startWithoutBattleNet"/>
             </HBox>
@@ -51,7 +51,7 @@
                 </Button>
             </HBox>
             <ListView fx:id="profiles" minHeight="140" VBox.vgrow="ALWAYS"
-                          styleClass="list-view-ui">
+                      styleClass="list-view-ui">
                 <contextMenu>
                     <ContextMenu styleClass="context-menu-ui">
                         <items>

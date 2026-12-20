@@ -2,10 +2,10 @@ package club.xiaojiawei.hs.app.auth
 
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.module.kotlin.readValue
+import java.net.HttpCookie
 import java.net.URI
 import java.net.URLDecoder
 import java.net.URLEncoder
-import java.net.HttpCookie
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
@@ -85,13 +85,15 @@ internal class AuthHttpFlow(
         return response
     }
 
-    private fun follow(initial: URI): Pair<URI, ByteArray> {
+    private fun follow(initial: URI, initialResponse: Response? = null): Pair<URI, ByteArray> {
         var current = initial
+        var currentResponse = initialResponse
         repeat(12) {
-            val response = request(current)
+            val response = currentResponse ?: request(current)
             if (response.status in listOf(301, 302, 303, 307, 308)) {
                 current = current.resolve(response.header("Location") ?: AuthTransport.fail("MISSING_REDIRECT"))
                 external(current)
+                currentResponse = null
             } else {
                 if (response.status != 200) AuthTransport.fail("PAGE_HTTP_STATUS_" + response.status)
                 return current to response.body
@@ -124,6 +126,51 @@ internal class AuthHttpFlow(
         val entry = entry(initial)
         val callback = parameters(entry).getValue("return")
         val front = follow(entry).first
+        val redirect = authorize(front)
+        val (end, html) = follow(redirect)
+        if (end.path != "/login/flow/end") AuthTransport.fail("NOT_CLIENT_COMPLETION_PAGE")
+        val (destination, data) = completion(html.toString(Charsets.UTF_8))
+        if (destination != callback || data.isEmpty()) AuthTransport.fail("CALLBACK_BINDING_MISMATCH")
+        val response = request(
+            URI(destination), data.toByteArray(Charsets.UTF_8),
+            mapOf(
+                "Content-Type" to "text/plain",
+                "Origin" to AuthBrowserSession.ACCOUNT,
+                "Referer" to AuthBrowserSession.ACCOUNT + "/"
+            ), true
+        )
+        if (response.status !in 200..299) AuthTransport.fail("CLIENT_CALLBACK_HTTP_STATUS_" + response.status)
+        return updatedSession()
+    }
+
+    /**
+     * 使用已保存的账号会话换取炉石桌面端一次性登录令牌。
+     */
+    fun exchangeGameLoginToken(): ByteArray {
+        val callbackRoot = URI("blizzard-hearthstone://localhost:0/")
+        val flow = AuthBrowserSession.ACCOUNT + "/login/zh/flow/wtcg-and.app" +
+                "?externalChallenge=login" +
+                "&continuation-type=NATIVE_HANDOFF" +
+                "&client-environment=web-view" +
+                "&app=wtcg-and" +
+                "&ref=" + encode(callbackRoot.toString())
+        val entry = URI(AuthBrowserSession.ACCOUNT + "/login/logout?ref=" + encode(flow))
+        var page = follow(entry)
+        if (page.first.host == "account.battlenet.com.cn" && page.first.path == "/login/zh/") {
+            page = submitNeteaseLogin(page)
+        }
+        val callback = followGameCallback(authorize(page.first), callbackRoot)
+        val token = parameters(callback).entries.firstOrNull { (name, _) ->
+            name.equals("ST", true) || name.equals("token", true) ||
+                    name.equals("web_token", true) || name.equals("code", true)
+        }?.value ?: AuthTransport.fail("GAME_LOGIN_TOKEN_MISSING")
+        if (token.length !in 16..512 || token.any { it.code !in 0x21..0x7e }) {
+            AuthTransport.fail("GAME_LOGIN_TOKEN_INVALID")
+        }
+        return token.toByteArray(Charsets.US_ASCII)
+    }
+
+    private fun authorize(front: URI): URI {
         if (front.host != "oauth.g.mkey.163.com" || front.path != "/oauth-front/") AuthTransport.fail("UNEXPECTED_AUTHENTICATION_PAGE")
         val fields = parameters(front)
         if (fields["client_id"] != "ld12" || fields["redirect_uri"] != AuthBrowserSession.ACCOUNT + "/login/signin/ntes" ||
@@ -148,19 +195,102 @@ internal class AuthHttpFlow(
         if (redirect.host != "account.battlenet.com.cn" || redirect.path != "/login/signin/ntes" ||
             redirected["state"] != fields["state"] || redirected["code"].isNullOrEmpty()
         ) AuthTransport.fail("UNEXPECTED_AUTHORIZATION_REDIRECT")
-        val (end, html) = follow(redirect)
-        if (end.path != "/login/flow/end") AuthTransport.fail("NOT_CLIENT_COMPLETION_PAGE")
-        val (destination, data) = completion(html.toString(Charsets.UTF_8))
-        if (destination != callback || data.isEmpty()) AuthTransport.fail("CALLBACK_BINDING_MISMATCH")
-        val response = request(
-            URI(destination), data.toByteArray(Charsets.UTF_8),
+        return redirect
+    }
+
+    private fun submitNeteaseLogin(page: Pair<URI, ByteArray>): Pair<URI, ByteArray> {
+        val (action, fields) = neteaseForm(page.first, page.second.toString(Charsets.UTF_8))
+        val csrfResponse = request(
+            page.first.resolve("/login/csrf-token"), byteArrayOf(),
             mapOf(
-                "Content-Type" to "text/plain",
                 "Origin" to AuthBrowserSession.ACCOUNT,
-                "Referer" to AuthBrowserSession.ACCOUNT + "/"
-            ), true
+                "Referer" to page.first.toString(),
+                "X-Requested-With" to "XMLHttpRequest",
+            )
         )
-        if (response.status !in 200..299) AuthTransport.fail("CLIENT_CALLBACK_HTTP_STATUS_" + response.status)
+        if (csrfResponse.status != 200) AuthTransport.fail("CSRF_HTTP_STATUS_" + csrfResponse.status)
+        val csrfToken = csrfResponse.body.toString(Charsets.UTF_8).trim()
+        if (csrfToken.isEmpty() || csrfToken.length > 512 || '\r' in csrfToken || '\n' in csrfToken) {
+            AuthTransport.fail("INVALID_CSRF_TOKEN")
+        }
+        fields["csrftoken"] = csrfToken
+        val body = fields.entries.joinToString("&") { (name, value) -> "${encode(name)}=${encode(value)}" }
+            .toByteArray(Charsets.UTF_8)
+        val response = request(
+            action, body,
+            mapOf(
+                "Content-Type" to "application/x-www-form-urlencoded",
+                "Origin" to AuthBrowserSession.ACCOUNT,
+                "Referer" to page.first.toString(),
+            )
+        )
+        return follow(action, response)
+    }
+
+    private fun neteaseForm(page: URI, html: String): Pair<URI, LinkedHashMap<String, String>> {
+        var inTargetForm = false
+        var found = false
+        var action: URI? = null
+        val fields = linkedMapOf<String, String>()
+        val parser = object : HTMLEditorKit.ParserCallback() {
+            override fun handleStartTag(tag: HTML.Tag, attributes: MutableAttributeSet, position: Int) {
+                if (tag == HTML.Tag.FORM && attributes.getAttribute(HTML.Attribute.ID)?.toString() == "ntesLogin") {
+                    if (found || !attributes.getAttribute(HTML.Attribute.METHOD).toString().equals("post", true)) {
+                        AuthTransport.fail("INVALID_NETEASE_LOGIN_FORM")
+                    }
+                    val rawAction = attributes.getAttribute(HTML.Attribute.ACTION)?.toString()
+                        ?: AuthTransport.fail("INVALID_NETEASE_LOGIN_FORM")
+                    action = page.resolve(rawAction).also {
+                        external(it)
+                        if (it.host != "account.battlenet.com.cn" || it.path != "/login/signin/ntes") {
+                            AuthTransport.fail("INVALID_NETEASE_LOGIN_FORM")
+                        }
+                    }
+                    found = true
+                    inTargetForm = true
+                }
+            }
+
+            override fun handleSimpleTag(tag: HTML.Tag, attributes: MutableAttributeSet, position: Int) {
+                if (tag != HTML.Tag.INPUT || !inTargetForm ||
+                    !attributes.getAttribute(HTML.Attribute.TYPE).toString().equals("hidden", true)
+                ) return
+                val name = attributes.getAttribute(HTML.Attribute.NAME)?.toString()
+                    ?: AuthTransport.fail("INVALID_NETEASE_LOGIN_FORM")
+                val value = attributes.getAttribute(HTML.Attribute.VALUE)?.toString()
+                    ?: AuthTransport.fail("INVALID_NETEASE_LOGIN_FORM")
+                if (name.isEmpty() || fields.put(name, value) != null) AuthTransport.fail("INVALID_NETEASE_LOGIN_FORM")
+            }
+
+            override fun handleEndTag(tag: HTML.Tag, position: Int) {
+                if (tag == HTML.Tag.FORM && inTargetForm) inTargetForm = false
+            }
+        }
+        ParserDelegator().parse(html.reader(), parser, true)
+        if (!found || fields["fromApp"].isNullOrEmpty() || fields["scene"] != "1" ||
+            fields["flowTrackingId"].isNullOrEmpty() || fields["csrftoken"].isNullOrEmpty()
+        ) AuthTransport.fail("NETEASE_LOGIN_FORM_MISSING")
+        return requireNotNull(action) to fields
+    }
+
+    private fun followGameCallback(initial: URI, callbackRoot: URI): URI {
+        var current = initial
+        repeat(12) {
+            val response = request(current)
+            if (response.status !in listOf(301, 302, 303, 307, 308)) {
+                AuthTransport.fail("CALLBACK_REDIRECT_HTTP_STATUS_" + response.status)
+            }
+            val next = current.resolve(response.header("Location") ?: AuthTransport.fail("MISSING_REDIRECT"))
+            if (next.scheme.equals(callbackRoot.scheme, true) && next.host.equals(callbackRoot.host, true) &&
+                next.port == callbackRoot.port && next.userInfo == null
+            ) return next
+            external(next)
+            current = next
+        }
+        AuthTransport.fail("TOO_MANY_REDIRECTS")
+    }
+
+    private fun updatedSession(): AuthSession {
         return AuthSession(session.aid, session.deviceId, session.userAgent, cookies).also {
             it.account = session.account
         }

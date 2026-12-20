@@ -1,5 +1,6 @@
 package club.xiaojiawei.hs.app.starter
 
+import club.xiaojiawei.hs.app.auth.DirectGameLoginService
 import club.xiaojiawei.hs.app.config.EXTRA_THREAD_POOL
 import club.xiaojiawei.hs.app.config.LAUNCH_PROGRAM_THREAD_POOL
 import club.xiaojiawei.hs.app.config.log
@@ -35,9 +36,7 @@ class GameStarter : AbstractStarter() {
             return
         }
         val startWithoutBattleNet = ConfigEnum.START_WITHOUT_BATTLE_NET.getBoolean()
-        if (startWithoutBattleNet) {
-            launchWithoutBattleNet()
-        }
+        val webTokenWritten = startWithoutBattleNet && launchWithoutBattleNet()
         var startTime = System.currentTimeMillis()
         var firstLogLaunch = true
         var firstLogSecondaryLaunch = true
@@ -49,6 +48,7 @@ class GameStarter : AbstractStarter() {
                         val diffTime = System.currentTimeMillis() - startTime
                         if (diffTime > 30_000) {
                             if (startWithoutBattleNet) {
+                                if (webTokenWritten) DirectGameLoginService.clearWebToken()
                                 throw IllegalStateException("无战网启动失败，请通过战网检查并更新游戏")
                             }
                             log.warn { "启动${GAME_CN_NAME}失败次数过多，重新执行启动器链" }
@@ -141,14 +141,21 @@ class GameStarter : AbstractStarter() {
         task.next()
     }
 
-    private fun launchWithoutBattleNet() {
+    private fun launchWithoutBattleNet(): Boolean {
         val gamePath = Path.of(ConfigEnum.GAME_PATH.getString(), GAME_PROGRAM_NAME)
         check(gamePath.toFile().isFile) { "未找到${GAME_CN_NAME}程序，请先通过战网安装或更新游戏" }
+        val webTokenWritten = try {
+            DirectGameLoginService.prepareSelectedProfile()
+        } catch (error: Exception) {
+            throw IllegalStateException("使用选中的账号配置生成登录令牌失败", error)
+        }
         try {
             CMDUtil.directExec(gamePath.toString(), "-launch", "-uid", "hs_beta")
         } catch (error: Exception) {
+            if (webTokenWritten) runCatching { DirectGameLoginService.clearWebToken() }.onFailure(error::addSuppressed)
             throw IllegalStateException("无战网启动失败，请通过战网检查并更新游戏", error)
         }
+        return webTokenWritten
     }
 
     private fun updateGameMsg(gameHWND: HWND, task: StarterTask) {
