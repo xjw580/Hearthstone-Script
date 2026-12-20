@@ -251,8 +251,13 @@ object GameActionPlan {
     private val boardTypes = setOf(CardTypeEnum.MINION, CardTypeEnum.LOCATION)
 
     private fun requireKnownBoard(state: GameSnapshot, player: Int) {
-        require(state.player(player).play.none { it.zonePosition > 0 && it.cardType !in boardTypes }) {
-            "未知战场布局"
+        val invalid = state.player(player).play.filter { it.zonePosition > 0 && it.cardType !in boardTypes }
+        require(invalid.isEmpty()) {
+            val tags = setOf("CARDTYPE", "ZONE", "ZONE_POSITION", "FAKE_ZONE_POSITION", "CONTROLLER")
+            val details = invalid.joinToString { card ->
+                "[id=${card.id}, cardId=${card.cardId}, type=${card.cardType}, tags=${card.tags.filterKeys { it in tags }}]"
+            }
+            "未知战场布局，player=$player，version=${state.version}，异常实体=$details"
         }
     }
 
