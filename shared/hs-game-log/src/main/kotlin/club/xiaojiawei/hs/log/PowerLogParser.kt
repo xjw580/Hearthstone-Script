@@ -173,8 +173,10 @@ class PowerLogParser {
             if (reset != null) {
                 val authoritative = method == "PowerTaskList.DebugPrintPower"
                 if (authoritative) flushEntity(events, diagnostics) else upstreamDepth = 0
-                // 上游重置之后到达的选择属于新时间线，不能被延迟的权威重置标记丢弃。
+                // 同一次回溯只清理一次旧包，延迟的 PowerTaskList 标记不能丢弃新时间线的选择和选项。
                 if (!timelineResetPending) {
+                    options.reset()
+                    optionsObserved = false
                     pendingChoice = null
                     nextGameChoices.clear()
                     nextGameOptions = null
@@ -182,8 +184,6 @@ class PowerLogParser {
                     collectingNextGameChoices = false
                 }
                 timelineResetPending = true
-                options.reset()
-                optionsObserved = false
                 if (authoritative && reset == ResetMarkerEnum.GAME_RESET_BLOCK) {
                     blockDepth = 0
                     timelineResetBlockOpen = true

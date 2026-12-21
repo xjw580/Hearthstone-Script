@@ -43,6 +43,7 @@ class GameStateReducer(sessionId: String) {
     private val placeholderPlayers: MutableMap<String, MutableSet<Int>> = HashMap<String, MutableSet<Int>>()
     private val choices: MutableMap<ChoiceKey, ChoiceSnapshot> = LinkedHashMap<ChoiceKey, ChoiceSnapshot>()
     private val choiceVisibilityOrders: MutableMap<ChoiceKey, Long> = HashMap<ChoiceKey, Long>()
+    private val previousTimelineDisplays = mutableSetOf<Int>()
     private val ambiguousChoiceDisplays: MutableSet<ChoiceKey> = HashSet<ChoiceKey>()
     private val blocks: Deque<BlockStarted> = ArrayDeque<BlockStarted>()
     private val pendingTaskLists: MutableSet<Int> = HashSet<Int>()
@@ -102,6 +103,15 @@ class GameStateReducer(sessionId: String) {
                     epoch++
                     clearBartender()
                     timelineReset = true
+                    options = OptionsSnapshot.unavailable()
+                    // GameState 已回溯时，ChoiceCardMgr 仍可能在等旧任务结束后才展示、隐藏选择框。
+                    previousTimelineDisplays.clear()
+                    for (choice in choices.values) {
+                        val visibility = choice.metadata.visibility
+                        if (visibility == ChoiceVisibilityEnum.WAITING || visibility == ChoiceVisibilityEnum.SHOWN) {
+                            previousTimelineDisplays.add(choice.id)
+                        }
+                    }
                     choices.clear()
                     choiceVisibilityOrders.clear()
                     ambiguousChoiceDisplays.clear()
@@ -109,7 +119,6 @@ class GameStateReducer(sessionId: String) {
                     completedTaskLists.clear()
                     pending.clear()
                 }
-                options = OptionsSnapshot.unavailable()
                 if (e.authoritative && e.marker == ResetMarkerEnum.GAME_RESET_BLOCK) blocks.clear()
                 if (e.authoritative && e.marker == ResetMarkerEnum.RESET_GAME &&
                     blocks.size == 1 && blocks.peek().type == "GAME_RESET" && !rebuildingTimeline
@@ -125,14 +134,14 @@ class GameStateReducer(sessionId: String) {
             }
 
             is OptionsStarted -> {
-                if (!timelineReset) options = OptionsSnapshot(
+                options = OptionsSnapshot(
                     OptionsSnapshot.AvailabilityEnum.PENDING,
                     e.packetId, null, java.util.List.of<OptionsSnapshot.Option>()
                 )
             }
 
             is OptionsOffered -> {
-                if (!timelineReset) options = OptionsSnapshot(
+                options = OptionsSnapshot(
                     OptionsSnapshot.AvailabilityEnum.AVAILABLE,
                     e.packetId,
                     StateVersion(sessionId, epoch, order),
@@ -270,7 +279,12 @@ class GameStateReducer(sessionId: String) {
                 choiceVisibilityOrders.remove(offered.key)
                 ambiguousChoiceDisplays.remove(offered.key)
                 choices.put(offered.key, offered)
-                e.taskList?.let { if (completedTaskLists.getOrDefault(it, -1L) < order) pendingTaskLists.add(it) }
+                val task = e.taskList
+                if (task != null && completedTaskLists.getOrDefault(task, -1L) < order) {
+                    pendingTaskLists.add(task)
+                } else {
+                    previousTimelineDisplays.remove(e.choiceId)
+                }
             }
 
             is EntitiesChosen -> {
@@ -295,6 +309,11 @@ class GameStateReducer(sessionId: String) {
             }
 
             is ChoiceVisibilityChanged -> {
+                // 新选择可复用旧编号。带任务号的 WAIT 属于新展示，任务结束前无任务号的回调仍属于旧展示。
+                if (e.taskList == null && e.choiceId in previousTimelineDisplays) {
+                    if (e.visibility == ChoiceDisplayEnum.HIDDEN) previousTimelineDisplays.remove(e.choiceId)
+                    return true
+                }
                 val candidates = displayChoices(e)
                 if (candidates.isEmpty()) return false
                 if (candidates.size > 1) {
@@ -329,7 +348,11 @@ class GameStateReducer(sessionId: String) {
 
             is TaskListEnded -> {
                 if (currentTaskList == e.taskList) currentTaskList = null
-                pendingTaskLists.remove(e.taskList)
+                if (pendingTaskLists.remove(e.taskList) && previousTimelineDisplays.isNotEmpty()) {
+                    for (choice in choices.values) {
+                        if (choice.metadata.taskList == e.taskList) previousTimelineDisplays.remove(choice.id)
+                    }
+                }
                 completedTaskLists.put(e.taskList, order)
                 if (resetCompletionTask == e.taskList) {
                     resetCompletionTask = null
@@ -532,7 +555,8 @@ class GameStateReducer(sessionId: String) {
             step,
             sync,
             choices,
-            options,
+            // 重建期间照常接收、替换和撤销新选项，待玩家、英雄及重置任务全部恢复后才对外发布。
+            if (timelineReset) OptionsSnapshot.unavailable() else options,
             gameType,
             recoveredRecruitPlayer(currentPlayer, sync)
         ).also { cachedSnapshot = it }
@@ -623,6 +647,7 @@ class GameStateReducer(sessionId: String) {
         blocks.clear()
         pending.clear()
         choiceVisibilityOrders.clear()
+        previousTimelineDisplays.clear()
         ambiguousChoiceDisplays.clear()
         pendingTaskLists.clear()
         completedTaskLists.clear()
