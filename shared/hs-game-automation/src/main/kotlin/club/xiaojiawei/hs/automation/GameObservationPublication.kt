@@ -1,11 +1,14 @@
 package club.xiaojiawei.hs.automation
 
-import club.xiaojiawei.hs.api.GameSnapshot
+import club.xiaojiawei.hs.api.ChoiceKindEnum
+import club.xiaojiawei.hs.api.ChoiceStatusEnum
 import club.xiaojiawei.hs.api.GameAction
+import club.xiaojiawei.hs.api.GameSnapshot
 import club.xiaojiawei.hs.api.StateVersion
 import club.xiaojiawei.hs.api.SyncStatusEnum
 import club.xiaojiawei.hs.core.GameLogSession
 import club.xiaojiawei.hs.core.LocalPlayerResolver
+import club.xiaojiawei.hs.core.ObservedGameTracker.GameKey
 import club.xiaojiawei.hs.runtime.ActionExecutor
 import club.xiaojiawei.hs.runtime.ActionResult
 import club.xiaojiawei.hs.runtime.DispatchContext
@@ -19,6 +22,8 @@ import org.slf4j.LoggerFactory
 import org.slf4j.MarkerFactory
 import java.io.IOException
 import java.util.concurrent.CompletionStage
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 /**
  * 组合策略使用的日志、画面和回合计时。
@@ -36,7 +41,13 @@ class GameObservationPublication {
     private val turnTime = TurnTimeTracker()
     private val remainingTurnTime = turnTime::remaining
     private var visualRevision = 0L
-    private var lastMulliganStatus: String? = null
+
+    private class MulliganWait(val game: GameKey, val player: Int, val choice: Int) {
+        val started = TimeSource.Monotonic.markNow()
+        var reported = false
+    }
+
+    private var mulliganWait: MulliganWait? = null
     private var visual = VisualObservation.unavailable("尚未请求视觉观察")
 
     fun observeVisual(next: VisualObservation, revision: Long): Boolean {
@@ -64,8 +75,9 @@ class GameObservationPublication {
         readiness: Readiness? = null,
     ): Observation {
         val state = frame.snapshot
-        val decisionReady = ready && !mulligan.isConfirmed(state, player)
-        if (readiness != null) logMulliganStatus(state, readiness, ready, decisionReady)
+        val confirmed = mulligan.isConfirmed(state, player)
+        val decisionReady = ready && !confirmed
+        if (readiness != null) checkMulliganWait(state, readiness, ready, confirmed)
         return Observation(
             state,
             decisionReady,
@@ -76,28 +88,31 @@ class GameObservationPublication {
         )
     }
 
-    private fun logMulliganStatus(state: GameSnapshot, readiness: Readiness, ready: Boolean, decisionReady: Boolean) {
-        if (!state.step.contains("MULLIGAN")) {
-            lastMulliganStatus = null
+    private fun checkMulliganWait(state: GameSnapshot, readiness: Readiness, ready: Boolean, confirmed: Boolean) {
+        val player = readiness.observationPlayerId
+        val offer = if (!ready && !confirmed && player != null && state.step.contains("MULLIGAN")) {
+            state.choices.values.firstOrNull {
+                it.playerId == player && it.kind == ChoiceKindEnum.MULLIGAN && it.status == ChoiceStatusEnum.OFFERED
+            }
+        } else null
+        if (offer == null) {
+            mulliganWait = null
             return
         }
-        val reason = when {
-            !readiness.decisionReady -> readiness.mulliganWaitReason
-            !ready -> "候选画面未就绪"
-            !decisionReady -> "已确认换牌，等待协议更新"
-            else -> "允许决策"
+        val game = GameKey.of(state.version)
+        val wait = mulliganWait
+        if (wait == null || wait.game != game || wait.player != offer.playerId || wait.choice != offer.id) {
+            mulliganWait = MulliganWait(game, offer.playerId, offer.id)
+            return
         }
-        val local = readiness.observationPlayerId
-        val choices = state.choices.values.filter { it.playerId == local }.joinToString { "${it.id}:${it.status}" }
-        val status = "decisionReady=$decisionReady，原因=$reason，step=${state.step}，sync=${state.syncStatus}，" +
-                "playerId=$local，mulliganState=${local?.let { state.player(it).mulliganState }}，choices=[$choices]"
-        if (status == lastMulliganStatus) return
-        lastMulliganStatus = status
-        log.info(actionLog, "换牌决策状态：{}，{}", state.version, status)
+        if (wait.reported || wait.started.elapsedNow() < 5.seconds) return
+        wait.reported = true
+        val reason = if (readiness.decisionReady) "候选画面未就绪" else readiness.mulliganWaitReason
+        log.warn(actionLog, "换牌等待超过5秒，choiceId={}，原因={}", offer.id, reason)
     }
 
     fun clear() {
-        lastMulliganStatus = null
+        mulliganWait = null
         turnTime.clear()
         clearVisual()
     }

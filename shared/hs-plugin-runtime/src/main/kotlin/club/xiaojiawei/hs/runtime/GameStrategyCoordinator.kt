@@ -15,6 +15,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 import java.util.function.Supplier
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /**
  * 单个策略工厂的长期协调器；观测提交不调用插件，旧会话清理完成后才创建新会话。
@@ -249,7 +251,7 @@ class GameStrategyCoordinator(
             suspendedActions[outcome.actionId] = dispatch
         else suspendedActions.remove(outcome.actionId)
         lastActionRecord.set(dispatch.action.copy(result = outcome))
-        recordOutcome(outcome, dispatch.action)
+        recordOutcome(outcome, dispatch)
         result.complete(true)
         reconcile()
     }
@@ -467,10 +469,9 @@ class GameStrategyCoordinator(
     private fun decide(run: Run, observation: Observation, request: DecisionRequest, stamp: Stamp) {
         val attempt = Attempt(stamp, request, "$actionPrefix-${nextAction.incrementAndGet()}", observation)
         if (request.kind == RequestKindEnum.MULLIGAN) {
-            log.info(
-                actionLog, "调度换牌决策：actionId=${attempt.actionId}，version=${observation.snapshot.version}，" +
-                        "actionResultEvent=${stamp.actionResultEvent}，visualRevision=${stamp.visualRevision}"
-            )
+            val count =
+                ChoiceRequestState.offered(observation.snapshot, run.spec.playerId).single().offeredEntityIds.size
+            log.info(actionLog, "开始换牌决策，候选数={}", count)
         }
         computing = attempt
         publish(PhaseEnum.DECIDING, "正在计算策略动作")
@@ -528,13 +529,13 @@ class GameStrategyCoordinator(
             reconcile()
             return
         }
-        dispatch(run, ticket)
+        dispatch(run, ticket, attempt.started)
     }
 
-    private fun dispatch(run: Run, ticket: DecisionTicket) {
+    private fun dispatch(run: Run, ticket: DecisionTicket, started: TimeMark = TimeSource.Monotonic.markNow()) {
         val action = (ticket.decision as Decision.Action).action
         val pending = PendingAction(ticket.context.decisionId, action, ticket.sourceContext.snapshot.version, null)
-        outstanding.set(Dispatch(pending, run.runner))
+        outstanding.set(Dispatch(pending, run.runner, started))
         lastActionRecord.set(pending)
         publish(PhaseEnum.DISPATCHING, "正在执行策略动作")
         run.runner.execute(ticket, executor).whenComplete { result, failed ->
@@ -554,10 +555,10 @@ class GameStrategyCoordinator(
                         if (outcome.status == ActionResult.StatusEnum.REJECTED) {
                             outcome.boardRejection?.let { run.blockedActions[pending.action] = it }
                         }
-                        recordOutcome(outcome, pending)
+                        recordOutcome(outcome, previous)
                         if (outcome.status == ActionResult.StatusEnum.ACCEPTED_AWAITING_CHOICE)
-                            suspendedActions[outcome.actionId] = Dispatch(record, run.runner)
-                        if (outcome.status == ActionResult.StatusEnum.SENT) outstanding.set(Dispatch(record, run.runner))
+                            suspendedActions[outcome.actionId] = previous.copy(action = record)
+                        if (outcome.status == ActionResult.StatusEnum.SENT) outstanding.set(previous.copy(action = record))
                         else outstanding.set(null)
                     }
                     previous.afterSubmission.forEach { it() }
@@ -567,11 +568,19 @@ class GameStrategyCoordinator(
         }
     }
 
-    private fun recordOutcome(outcome: ActionResult, pending: PendingAction) {
+    private fun recordOutcome(outcome: ActionResult, dispatch: Dispatch) {
+        val pending = dispatch.action
         if (pending.action is GameAction.Concede && outcome.status != ActionResult.StatusEnum.REJECTED) {
             surrender?.claim(pending.sourceStateVersion)
         }
         lastOutcome = outcome.detail
+        if (pending.action is GameAction.Mulligan && outcome.status == ActionResult.StatusEnum.CONFIRMED) {
+            log.info(
+                actionLog, "换牌确认成功，替换实体={}，耗时={}ms",
+                pending.action.entityIds, dispatch.started.elapsedNow().inWholeMilliseconds
+            )
+            return
+        }
         val message = buildString {
             append("策略动作结果：actionId=${outcome.actionId}，action=${pending.action}，")
             append("status=${outcome.status}，detail=${outcome.detail}")
@@ -582,8 +591,10 @@ class GameStrategyCoordinator(
         when (outcome.status) {
             ActionResult.StatusEnum.SENT, ActionResult.StatusEnum.ACCEPTED_AWAITING_CHOICE ->
                 log.debug(actionLog, message)
+
             ActionResult.StatusEnum.EXECUTED, ActionResult.StatusEnum.CONFIRMED ->
                 log.info(actionLog, message)
+
             ActionResult.StatusEnum.REJECTED, ActionResult.StatusEnum.TIMED_OUT, ActionResult.StatusEnum.UNKNOWN ->
                 log.warn(actionLog, message)
         }
@@ -655,16 +666,6 @@ class GameStrategyCoordinator(
 
     private fun publish(phase: PhaseEnum, detail: String) {
         val latest = desired.get()
-        val observation = latest.observation
-        if (published.phase != phase && observation?.snapshot?.step?.contains("MULLIGAN") == true &&
-            phase in setOf(PhaseEnum.WAITING_FOR_STATE, PhaseEnum.WAITING_FOR_CHANGE, PhaseEnum.AWAITING_RESOLUTION)
-        ) {
-            log.info(
-                actionLog, "换牌调度等待：phase=$phase，version=${observation.snapshot.version}，" +
-                        "decisionReady=${observation.decisionReady}，requestKind=$requestKind，" +
-                        "actionResultEvent=$actionResultEvent，visualRevision=${observation.visualRevision}，detail=$detail"
-            )
-        }
         // 状态发布只呈现已完成的推断，失败上报不能再次解析导致失败的输入。
         published = Status(
             phase, latest.observation?.snapshot?.version, latest.playerId,
@@ -718,14 +719,16 @@ class GameStrategyCoordinator(
     private class Run(val spec: Spec, val runner: StrategyRunner) {
         val blockedActions = mutableMapOf<GameAction, ActionSlots.BoardRejection>()
     }
+
     private data class Attempt(
         val stamp: Stamp,
         val request: DecisionRequest,
         val actionId: String,
-        val observation: Observation
+        val observation: Observation,
+        val started: TimeMark = TimeSource.Monotonic.markNow(),
     )
 
-    private class Dispatch(val action: PendingAction, val owner: StrategyRunner) {
+    private data class Dispatch(val action: PendingAction, val owner: StrategyRunner, val started: TimeMark) {
         val afterSubmission = mutableListOf<() -> Unit>()
     }
 
