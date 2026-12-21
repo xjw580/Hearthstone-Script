@@ -26,7 +26,7 @@ class ActionConfirmationState(
     private var accepted = false
     private var unconfirmedPlacement: String? = null
     private var logDeadline: Instant? = null
-    private var settlementDeadline: Instant? = null
+    private var settlementDeadline: ActionLogTracker.SettlementDeadline? = null
     private var visualDeadline: Instant? = null
 
     @JvmOverloads
@@ -132,7 +132,8 @@ class ActionConfirmationState(
     fun finish(now: Instant, startLog: (Instant, Duration) -> Unit, cancelLog: (String) -> Unit): ActionResult? {
         if (flow.stage == ConfirmationFlow.StageEnum.LOG) {
             endTurnRetryDue = false
-            val deadline = settlementDeadline ?: logDeadline ?: now.plus(timeout).also {
+            val settlement = settlementDeadline
+            val deadline = settlement?.at ?: logDeadline ?: now.plus(timeout).also {
                 logDeadline = it
                 // EndTurn 的日志监听跨重试保留，由当前确认阶段管理超时。
                 if (!retryEnabled) startLog(now, timeout)
@@ -142,9 +143,9 @@ class ActionConfirmationState(
                     signalEndTurnRetry(true)
                     return null
                 }
-                if (settlementDeadline != null) {
-                    cancelLog(ActionLogTracker.SETTLEMENT_TIMEOUT)
-                    return unknown(ActionLogTracker.SETTLEMENT_TIMEOUT)
+                if (settlement != null) {
+                    cancelLog(settlement.description)
+                    return unknown(settlement.description)
                 }
                 val message = "日志确认超时"
                 cancelLog(message)

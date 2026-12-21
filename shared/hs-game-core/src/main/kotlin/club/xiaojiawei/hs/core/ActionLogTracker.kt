@@ -50,6 +50,15 @@ class ActionLogTracker {
         override fun toString() = "Evidence(event=$event, description=$description)"
     }
 
+    data class SettlementDeadline(val at: Instant, val limit: Instant) {
+        val description: String
+            get() = if (at == limit) {
+                "结算超时，出牌已受理，等待 ${MAX_SETTLEMENT.seconds} 秒仍未确认结果"
+            } else {
+                "结算超时，出牌已受理，连续 ${SETTLEMENT_IDLE.seconds} 秒未收到相关日志"
+            }
+    }
+
     class Confirmation(
         actionId: String,
         action: GameAction,
@@ -57,7 +66,7 @@ class ActionLogTracker {
         status: StatusEnum,
         evidence: List<Evidence>,
         reason: String,
-        val settlementDeadline: Instant? = null,
+        val settlementDeadline: SettlementDeadline? = null,
     ) {
         val actionId: String
         val action: GameAction
@@ -373,9 +382,10 @@ class ActionLogTracker {
     @Synchronized
     fun expire(now: Instant) {
         Objects.requireNonNull<Instant>(now, "now")
-        val deadline = pending?.settlementDeadline ?: pending?.deadline ?: return
+        val settlement = pending?.settlementDeadline
+        val deadline = settlement?.at ?: pending?.deadline ?: return
         if (!now.isBefore(deadline)) {
-            cancel(if (pending?.settlementDeadline != null) SETTLEMENT_TIMEOUT else "日志确认超时")
+            cancel(settlement?.description ?: "日志确认超时")
         }
     }
 
@@ -860,14 +870,13 @@ class ActionLogTracker {
         val plan: Plan
         val fence: MutableMap<String, Long>
         var deadline: Instant? = null
-        private var settlementLimit: Instant? = null
-        var settlementDeadline: Instant? = null
+        var settlementDeadline: SettlementDeadline? = null
             private set
 
         fun progress(now: Instant) {
             deadline = null
-            val limit = settlementLimit ?: now.plus(MAX_SETTLEMENT).also { settlementLimit = it }
-            settlementDeadline = minOf(limit, now.plusSeconds(3))
+            val limit = settlementDeadline?.limit ?: now.plus(MAX_SETTLEMENT)
+            settlementDeadline = SettlementDeadline(minOf(limit, now.plus(SETTLEMENT_IDLE)), limit)
         }
 
         val choiceContext: ChoicesOffered?
@@ -902,7 +911,7 @@ class ActionLogTracker {
 
     companion object {
         val MAX_SETTLEMENT: Duration = Duration.ofSeconds(30)
-        const val SETTLEMENT_TIMEOUT = "出牌已受理，等待结算证据超时"
+        val SETTLEMENT_IDLE: Duration = Duration.ofSeconds(3)
 
         private val AUTHORITATIVE_TAG: Pattern? = Pattern.compile(
             "^(?:[DWEI] +[0-9:.]+ +)?PowerTaskList\\.DebugPrintPower\\(\\)\\s*-\\s*TAG_CHANGE(?:\\s.*)$"

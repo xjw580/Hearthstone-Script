@@ -26,17 +26,20 @@ object ActionOptions {
 
     enum class ChoiceReadinessEnum { READY, WAIT, PROCEED, NOT_READY, TIMED_OUT, NO_FRAME }
 
+    fun usesPlaySettlement(operation: ConfirmationOperationEnum): Boolean = when (operation) {
+        ConfirmationOperationEnum.PLAY_MINION, ConfirmationOperationEnum.PLAY_SPELL,
+        ConfirmationOperationEnum.PLAY_WEAPON, ConfirmationOperationEnum.PLAY_HERO,
+        ConfirmationOperationEnum.PLAY_LOCATION -> true
+
+        else -> false
+    }
+
     fun defaults(
         operation: ConfirmationOperationEnum,
         log: Boolean = operation.supportsLog,
         visual: Boolean = operation.isEmote || operation == ConfirmationOperationEnum.ENTER_TOURNAMENT ||
                 operation == ConfirmationOperationEnum.START_MATCHING,
-        logTimeoutMillis: Long = when (operation) {
-            ConfirmationOperationEnum.PLAY_MINION, ConfirmationOperationEnum.PLAY_SPELL,
-            ConfirmationOperationEnum.PLAY_WEAPON, ConfirmationOperationEnum.PLAY_HERO,
-            ConfirmationOperationEnum.PLAY_LOCATION -> 1500L
-            else -> defaultLogTimeout.toMillis()
-        },
+        logTimeoutMillis: Long = if (usesPlaySettlement(operation)) 1500L else defaultLogTimeout.toMillis(),
     ): OperationDefaults = if (operation.type == ConfirmationOperationTypeEnum.PLAY_CARD) {
         OperationDefaults(
             log = log,
