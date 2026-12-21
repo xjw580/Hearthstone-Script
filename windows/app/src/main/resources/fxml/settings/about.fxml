@@ -19,7 +19,7 @@
                     styleClass="titled-pane-ui, titled-pane-ui-big, titled-pane-ui-pure, item-titled-pane">
             <VBox styleClass="settings-list">
                 <HBox styleClass="settings-hbox" spacing="10">
-                    <VBox spacing="25">
+                    <VBox spacing="10">
                         <HBox alignment="CENTER_LEFT" spacing="10">
                             <fx:define>
                                 <Double fx:id="icoSize" fx:value="40"/>
@@ -29,8 +29,10 @@
                             <Label text="Hearthstone-Script"
                                    style="-fx-font-weight: bold;-fx-font-size: 18"/>
                         </HBox>
-                        <Label text="Copyright © 2024 肖嘉威"/>
-                        <Label text="本项目遵循 GPL 3.0 开源协议"/>
+                        <VBox alignment="CENTER_LEFT" spacing="2">
+                            <Label text="Copyright © 2024 肖嘉威"/>
+                            <Label text="许可：GPL 3.0"/>
+                        </VBox>
                         <HBox alignment="CENTER_LEFT" spacing="10">
                             <Label text="项目主页"/>
                             <HBox spacing="5" alignment="CENTER_LEFT">
@@ -49,8 +51,6 @@
                                 </UrlLabel>
                             </HBox>
                         </HBox>
-                        <Label text="本软件面向个人免费使用，所有需要收费的都是骗子！"
-                               style="-fx-font-size: 13;-fx-font-weight: bold"/>
                         <HBox alignment="CENTER_LEFT" spacing="10">
                             <Label text="软件下载"/>
                             <HBox spacing="5" alignment="CENTER_LEFT">
@@ -90,9 +90,9 @@
                     styleClass="titled-pane-ui, titled-pane-ui-big, titled-pane-ui-pure, item-titled-pane">
             <VBox styleClass="settings-list">
                 <HBox styleClass="settings-hbox" alignment="CENTER_LEFT" spacing="12">
-                    <Label text="在安卓手机上自动对局，支持策略插件。"/>
+                    <Label text="在安卓手机上自动对局。"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Button text="了解与购买" styleClass="btn-ui, btn-ui-small" onAction="#openAndroidPromotion"/>
+                    <Button text="了解与购买" styleClass="btn-ui, btn-ui-small, btn-ui-success" onAction="#openAndroidPromotion"/>
                 </HBox>
             </VBox>
         </TitledPane>

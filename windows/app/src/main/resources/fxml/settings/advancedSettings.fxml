@@ -103,15 +103,9 @@
                         <ConfigSwitch notificationManager="${notificationManager}" config="ACSDK_DUMP"/>
                     </SettingHBox>
                 </VBox>
-                <SettingHBox name="退出软件后卸载注入" tip="只能卸载游戏的"
-                             tabWindow="ADVANCED_SETTINGS" group="行为">
-                    <ConfigSwitch notificationManager="${notificationManager}"
-                                  config="UNINSTALL_DLL_AFTER_QUIT_SOFT"/>
-                </SettingHBox>
-                <SettingHBox name="自动刷新游戏任务" tip="每次进入游戏首页时检查，需要游戏注入。" beta="true"
-                             tabWindow="ADVANCED_SETTINGS" group="行为">
-                    <ConfigSwitch notificationManager="${notificationManager}"
-                                  config="AUTO_REFRESH_GAME_TASK"/>
+                <SettingHBox name="游戏启动方式偏好" tabWindow="ADVANCED_SETTINGS" group="行为">
+                    <ConfigComboBox fx:id="gameStartupModeComboBox" config="GAME_STARTUP_PREFERENCE"
+                                    styleClass="combo-box-ui, combo-box-ui-small, combo-box-ui-normal"/>
                 </SettingHBox>
                 <SettingHBox name="启动游戏后"
                              tabWindow="ADVANCED_SETTINGS" group="行为">
@@ -128,13 +122,19 @@
                         </graphic>
                     </Label>
                 </SettingHBox>
-                <SettingHBox name="游戏启动方式偏好" tabWindow="ADVANCED_SETTINGS" group="行为">
-                    <ConfigComboBox fx:id="gameStartupModeComboBox" config="GAME_STARTUP_PREFERENCE"
-                                    styleClass="combo-box-ui, combo-box-ui-small, combo-box-ui-normal"/>
-                </SettingHBox>
                 <SettingHBox name="避免以管理员权限启动游戏" tabWindow="ADVANCED_SETTINGS" group="行为">
                     <ConfigSwitch notificationManager="${notificationManager}"
                                   config="PREVENT_ADMIN_LAUNCH_GAME"/>
+                </SettingHBox>
+                <SettingHBox name="自动刷新游戏任务" tip="每次进入游戏首页时检查，需要游戏注入。" beta="true"
+                             tabWindow="ADVANCED_SETTINGS" group="行为">
+                    <ConfigSwitch notificationManager="${notificationManager}"
+                                  config="AUTO_REFRESH_GAME_TASK"/>
+                </SettingHBox>
+                <SettingHBox name="退出软件后卸载注入" tip="只能卸载游戏的"
+                             tabWindow="ADVANCED_SETTINGS" group="行为">
+                    <ConfigSwitch notificationManager="${notificationManager}"
+                                  config="UNINSTALL_DLL_AFTER_QUIT_SOFT"/>
                 </SettingHBox>
                 <SettingHBox name="工作时最小化"
                              tip="工作时将关闭软件所有窗口仅保留托盘"
@@ -193,28 +193,29 @@
                 <SettingHBox name="发送Windows通知" tabWindow="ADVANCED_SETTINGS" group="系统">
                     <ConfigSwitch notificationManager="${notificationManager}" config="SEND_NOTICE"/>
                 </SettingHBox>
-                <SettingHBox name="使用系统代理" tabWindow="ADVANCED_SETTINGS" group="系统">
-                    <ConfigSwitch notificationManager="${notificationManager}" config="USE_PROXY"/>
-                </SettingHBox>
-                <SettingHBox name="开始/暂停快捷键" tabWindow="ADVANCED_SETTINGS" group="系统">
-                    <TextField fx:id="pauseHotKey" styleClass="text-field-ui, text-field-ui-small"
-                               prefWidth="${fieldWidth}" editable="false"/>
-                </SettingHBox>
-                <SettingHBox name="退出快捷键" tabWindow="ADVANCED_SETTINGS" group="系统">
-                    <TextField fx:id="exitHotKey" styleClass="text-field-ui, text-field-ui-small"
-                               prefWidth="${fieldWidth}" editable="false"/>
-                </SettingHBox>
-                <SettingHBox name="软件保护" tip="软件所在目录无权限的程序和用户无法访问"
-                             tabWindow="ADVANCED_SETTINGS" group="系统">
-                    <ConfigComboBox fx:id="softProtectedModeComboBox" config="SOFT_PROTECTED_MODE"
-                                    styleClass="combo-box-ui, combo-box-ui-small, combo-box-ui-normal"/>
-                </SettingHBox>
-                <SettingHBox fx:id="onlyRuntimeProtectItem" name="仅软件运行时保护"
-                             tabWindow="ADVANCED_SETTINGS" group="系统">
-                    <ConfigSwitch fx:id="onlyRuntimeProtectSwitch"
-                                  notificationManager="${notificationManager}"
-                                  config="ONLY_RUNTIME_PROTECT"/>
-                </SettingHBox>
+                <VBox styleClass="settings-group">
+                    <SettingHBox name="开始/暂停快捷键" tabWindow="ADVANCED_SETTINGS" group="系统">
+                        <TextField fx:id="pauseHotKey" styleClass="text-field-ui, text-field-ui-small"
+                                   prefWidth="${fieldWidth}" editable="false"/>
+                    </SettingHBox>
+                    <SettingHBox name="退出快捷键" tabWindow="ADVANCED_SETTINGS" group="系统">
+                        <TextField fx:id="exitHotKey" styleClass="text-field-ui, text-field-ui-small"
+                                   prefWidth="${fieldWidth}" editable="false"/>
+                    </SettingHBox>
+                </VBox>
+                <VBox styleClass="settings-group">
+                    <SettingHBox name="软件保护" tip="软件所在目录无权限的程序和用户无法访问"
+                                 tabWindow="ADVANCED_SETTINGS" group="系统">
+                        <ConfigComboBox fx:id="softProtectedModeComboBox" config="SOFT_PROTECTED_MODE"
+                                        styleClass="combo-box-ui, combo-box-ui-small, combo-box-ui-normal"/>
+                    </SettingHBox>
+                    <SettingHBox fx:id="onlyRuntimeProtectItem" name="仅软件运行时保护"
+                                 tabWindow="ADVANCED_SETTINGS" group="系统">
+                        <ConfigSwitch fx:id="onlyRuntimeProtectSwitch"
+                                      notificationManager="${notificationManager}"
+                                      config="ONLY_RUNTIME_PROTECT"/>
+                    </SettingHBox>
+                </VBox>
                 <SettingHBox fx:id="aotPane" name="AOT缓存" tabWindow="ADVANCED_SETTINGS" group="系统">
                     <Button fx:id="aotFlushBtn" text="刷新" onAction="#refreshAOTCache"
                             contentDisplay="RIGHT"
@@ -230,63 +231,68 @@
                         </graphic>
                     </Button>
                 </SettingHBox>
+                <SettingHBox name="使用系统代理" tabWindow="ADVANCED_SETTINGS" group="系统">
+                    <ConfigSwitch notificationManager="${notificationManager}" config="USE_PROXY"/>
+                </SettingHBox>
             </VBox>
         </TitledPane>
         <TitledPane text="版本"
                     styleClass="titled-pane-ui, titled-pane-ui-big, titled-pane-ui-pure, item-titled-pane">
             <VBox styleClass="settings-list">
-                <SettingHBox name="更新源" tabWindow="ADVANCED_SETTINGS" group="版本">
-                    <fx:define>
-                        <Double fx:id="icoScale" fx:value="1.1"/>
-                        <ToggleGroup fx:id="updateSourceToggle"/>
-                    </fx:define>
-                    <RadioButton fx:id="giteeUpdateSource" toggleGroup="$updateSourceToggle"
-                                 styleClass="radio-button-ui, radio-button-ui-main">
-                        <graphic>
-                            <GiteeIco scaleX="${icoScale}" scaleY="${icoScale}"/>
-                        </graphic>
-                        <tooltip>
-                            <Tooltip text="没有魔法推荐选此，此更新源只有稳定版">
-                                <showDuration>
-                                    <fx:reference source="tooltipDuration"/>
-                                </showDuration>
-                            </Tooltip>
-                        </tooltip>
-                    </RadioButton>
-                    <RadioButton fx:id="githubUpdateSource" toggleGroup="$updateSourceToggle"
-                                 styleClass="radio-button-ui, radio-button-ui-main">
-                        <graphic>
-                            <GithubIco scaleX="${icoScale}" scaleY="${icoScale}"/>
-                        </graphic>
-                        <tooltip>
-                            <Tooltip text="从项目 GitHub 仓库获取正式版及预览版">
-                                <showDuration>
-                                    <fx:reference source="tooltipDuration"/>
-                                </showDuration>
-                            </Tooltip>
-                        </tooltip>
-                    </RadioButton>
-                    <RadioButton fx:id="customUpdateSource" toggleGroup="$updateSourceToggle"
-                                 styleClass="radio-button-ui, radio-button-ui-main">
-                        <graphic>
-                            <EditIco scaleX="${icoScale}" scaleY="${icoScale}"
-                                     onMouseClicked="#settingCustomUpdateSource"/>
-                        </graphic>
-                        <tooltip>
-                            <Tooltip text="使用第三方更新源，需要遵循Github API风格">
-                                <showDuration>
-                                    <fx:reference source="tooltipDuration"/>
-                                </showDuration>
-                            </Tooltip>
-                        </tooltip>
-                    </RadioButton>
-                </SettingHBox>
-                <SettingHBox name="更新开发版" tabWindow="ADVANCED_SETTINGS" group="版本">
-                    <ConfigSwitch notificationManager="${notificationManager}" config="UPDATE_DEV"/>
-                </SettingHBox>
-                <SettingHBox name="自动更新" tabWindow="ADVANCED_SETTINGS" group="版本">
-                    <ConfigSwitch notificationManager="${notificationManager}" config="AUTO_UPDATE"/>
-                </SettingHBox>
+                <VBox styleClass="settings-group">
+                    <SettingHBox name="更新源" tabWindow="ADVANCED_SETTINGS" group="版本">
+                        <fx:define>
+                            <Double fx:id="icoScale" fx:value="1.1"/>
+                            <ToggleGroup fx:id="updateSourceToggle"/>
+                        </fx:define>
+                        <RadioButton fx:id="giteeUpdateSource" toggleGroup="$updateSourceToggle"
+                                     styleClass="radio-button-ui, radio-button-ui-main">
+                            <graphic>
+                                <GiteeIco scaleX="${icoScale}" scaleY="${icoScale}"/>
+                            </graphic>
+                            <tooltip>
+                                <Tooltip text="没有魔法推荐选此，此更新源只有稳定版">
+                                    <showDuration>
+                                        <fx:reference source="tooltipDuration"/>
+                                    </showDuration>
+                                </Tooltip>
+                            </tooltip>
+                        </RadioButton>
+                        <RadioButton fx:id="githubUpdateSource" toggleGroup="$updateSourceToggle"
+                                     styleClass="radio-button-ui, radio-button-ui-main">
+                            <graphic>
+                                <GithubIco scaleX="${icoScale}" scaleY="${icoScale}"/>
+                            </graphic>
+                            <tooltip>
+                                <Tooltip text="从项目 GitHub 仓库获取正式版及预览版">
+                                    <showDuration>
+                                        <fx:reference source="tooltipDuration"/>
+                                    </showDuration>
+                                </Tooltip>
+                            </tooltip>
+                        </RadioButton>
+                        <RadioButton fx:id="customUpdateSource" toggleGroup="$updateSourceToggle"
+                                     styleClass="radio-button-ui, radio-button-ui-main">
+                            <graphic>
+                                <EditIco scaleX="${icoScale}" scaleY="${icoScale}"
+                                         onMouseClicked="#settingCustomUpdateSource"/>
+                            </graphic>
+                            <tooltip>
+                                <Tooltip text="使用第三方更新源，需要遵循Github API风格">
+                                    <showDuration>
+                                        <fx:reference source="tooltipDuration"/>
+                                    </showDuration>
+                                </Tooltip>
+                            </tooltip>
+                        </RadioButton>
+                    </SettingHBox>
+                    <SettingHBox name="更新开发版" tabWindow="ADVANCED_SETTINGS" group="版本">
+                        <ConfigSwitch notificationManager="${notificationManager}" config="UPDATE_DEV"/>
+                    </SettingHBox>
+                    <SettingHBox name="自动更新" tabWindow="ADVANCED_SETTINGS" group="版本">
+                        <ConfigSwitch notificationManager="${notificationManager}" config="AUTO_UPDATE"/>
+                    </SettingHBox>
+                </VBox>
             </VBox>
         </TitledPane>
     </Navigation>

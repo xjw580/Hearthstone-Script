@@ -172,8 +172,7 @@
                                          prefWidth="${titledPaneControl.width}" visible="false" managed="false"/>
                         </VBox>
 
-                        <Button styleClass="android-promo" maxWidth="Infinity" prefHeight="52" minHeight="52"
-                                accessibleText="了解炉石脚本安卓端" onAction="#openAndroidPromotion">
+                        <Button styleClass="android-promo" maxWidth="Infinity" prefHeight="50" minHeight="50" onAction="#openAndroidPromotion">
                             <graphic>
                                 <HBox alignment="CENTER" spacing="8">
                                     <SVGPath fill="#14835B" fillRule="EVEN_ODD"

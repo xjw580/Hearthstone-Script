@@ -20,13 +20,13 @@
 }
 
 .settings-group {
-    -fx-spacing: 8;
+    -fx-spacing: 10;
 }
 
 .settings-group > .settings-hbox{
     -fx-padding: 0;
     -fx-effect: null;
-    -fx-background-radius: 0;
+    -fx-background-radius: 2;
     -fx-background-color: transparent;
     -fx-max-width: -1;
     -fx-pref-width: -1;

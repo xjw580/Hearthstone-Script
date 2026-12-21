@@ -6,9 +6,9 @@
 <?import javafx.scene.layout.VBox?>
 <VBox xmlns:fx="http://javafx.com/fxml" alignment="CENTER" spacing="10"
       style="-fx-background-color: #f1fbf6; -fx-padding: 24;">
-    <Label text="炉石脚本 · 安卓端" style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #096346;"/>
-    <Label text="在手机上自动对局，支持策略插件" style="-fx-text-fill: #326653;"/>
-    <ImageView fitWidth="250" preserveRatio="true" accessibleText="安卓端讨论频道二维码">
+    <Label text="安卓端已上线" style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #096346;"/>
+    <Label text="在手机上自动对局" style="-fx-text-fill: #326653;"/>
+    <ImageView fitWidth="250" preserveRatio="true">
         <Image url="@android-channel.jpg"/>
     </ImageView>
     <Label text="扫码加入安卓端讨论频道，了解购买方式" style="-fx-font-weight: bold; -fx-text-fill: #096346;"/>

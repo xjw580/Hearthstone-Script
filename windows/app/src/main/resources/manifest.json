@@ -1,21 +1,21 @@
 {
-  "appVersion": "v5.0.0-beta.1",
+  "appVersion": "v5.0.0-beta.2",
   "jar": {
-    "length": 3131216,
-    "sha256": "df823f6ac1f7346acf1e1b7867416fccf4a9f572b1bb96b1f73628f7c857d7ef"
+    "length": 3326052,
+    "sha256": "4c4514956faca34b883d22bc2e0fbc063f5951c76f392d248040669fa011a1d9"
   },
   "files": [
-    {
-      "path": "dll/bn.dll",
-      "target": "lib/dll/bn.dll",
-      "arch": "x86",
-      "sha256": "f356e541d093246ddf82fb795b48019c85de488c1866dc0156c2d49f31efec53"
-    },
     {
       "path": "dll/acsdk_trace_hook.dll",
       "target": "lib/dll/acsdk_trace_hook.dll",
       "arch": "x64",
-      "sha256": "1c2e1d9826bc95eb2da303ac5c990cba523fc9855ebbb0ff021aeb1fb7558aa9"
+      "sha256": "7efaab0bd8839adecdd6490e0b11ac7bce1747cf8eaad5521867384f66f7894d"
+    },
+    {
+      "path": "dll/bn.dll",
+      "target": "lib/dll/bn.dll",
+      "arch": "x86",
+      "sha256": "c044e835d9d24d0ca34cfe6c5511378752087e5bd80aaf18d2354f6d2f30b515"
     },
     {
       "path": "dll/capture_reader.dll",
@@ -27,7 +27,7 @@
       "path": "dll/csystem.dll",
       "target": "lib/dll/csystem.dll",
       "arch": "x64",
-      "sha256": "5ae9b57723d7e304cae0a8f62527630dda5a85dbb750be69431a27a1c141653d"
+      "sha256": "e9c277d02d9b8f83f09c6ff71aabc5bb78a53aebfe2f3144495020a2ecf23644"
     },
     {
       "path": "dll/gsystem.dll",
@@ -39,13 +39,13 @@
       "path": "dll/hs_base.dll",
       "target": "lib/dll/hs_base.dll",
       "arch": "x64",
-      "sha256": "e6d4de82af285815c976c960e86f2a16b4fb9a8540d9f8a5c37aca779cf928bd"
+      "sha256": "35d5591f605d966a593a4a9c8046017c88f43cb3c4a04fdb7f341a9927a52ca2"
     },
     {
       "path": "dll/hs.dll",
       "target": "lib/dll/hs.dll",
       "arch": "x64",
-      "sha256": "94e0d98e7ca9949d0be540655f1f5e9d85dfab940e092c369729d5b77af61d9e"
+      "sha256": "cd3815623426ee6dfaab39e2d4606162e96f447d8e8dcf85947ad5360eefc18f"
     },
     {
       "path": "dll/interception.dll",
@@ -75,7 +75,7 @@
       "path": "exe/hs-script.exe",
       "target": "hs-script.exe",
       "arch": "x64",
-      "sha256": "42d88deb55950237aa57591d74461eddefd54f6ad848ea2bffef10aa35b78ddf"
+      "sha256": "d380dbeb054e1c93c2ab4a2ec7b495429ea4d3695d60f8da81f80f78c4cc64c9"
     },
     {
       "path": "exe/update.exe",
