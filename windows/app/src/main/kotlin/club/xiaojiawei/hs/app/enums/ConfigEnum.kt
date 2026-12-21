@@ -335,11 +335,6 @@ enum class ConfigEnum(
     ),
 
     /**
-     * 最长匹配时间/s（超过重新匹配）
-     */
-    MATCH_MAXIMUM_TIME(group = BEHAVIOR_CONFIG_GROUP, defaultValueInitializer = { 90.toString() }),
-
-    /**
      * Power 日志无新增的最长时间（分钟）
      */
     IDLE_MAXIMUM_TIME(

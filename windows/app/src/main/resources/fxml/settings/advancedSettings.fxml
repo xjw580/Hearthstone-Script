@@ -141,13 +141,6 @@
                                        promptText="秒" prefWidth="${fieldWidth}"
                                        styleClass="text-field-ui, text-field-ui-small"/>
                 </SettingHBox>
-                <SettingHBox name="单次匹配最长时间/s" tip="超过此值将重新匹配"
-                             tabWindow="ADVANCED_SETTINGS" group="行为">
-                    <ConfigNumberField config="MATCH_MAXIMUM_TIME"
-                                       styleClass="text-field-ui, text-field-ui-small"
-                                       prefWidth="${fieldWidth}"
-                                       notificationManager="${notificationManager}"/>
-                </SettingHBox>
                 <SettingHBox name="最长空闲时间/min"
                              tip="工作期间 Power 日志超过此时间没有新增时重启游戏，包括大厅和匹配等待时间"
                              tabWindow="ADVANCED_SETTINGS" group="行为">
