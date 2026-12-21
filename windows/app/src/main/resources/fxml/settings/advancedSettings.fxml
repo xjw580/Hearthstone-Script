@@ -43,30 +43,34 @@
         <TitledPane text="窗口"
                     styleClass="titled-pane-ui, titled-pane-ui-big, titled-pane-ui-pure, item-titled-pane">
             <VBox styleClass="settings-list">
-                <SettingHBox name="游戏窗口不透明度" tip="不透明度为0时，鼠标将穿透游戏窗口"
-                             tabWindow="ADVANCED_SETTINGS" group="窗口">
-                    <ConfigNumberField config="GAME_WINDOW_OPACITY"
-                                       styleClass="text-field-ui, text-field-ui-small"
-                                       minValue="0" maxValue="255" prefWidth="${fieldWidth}"/>
-                </SettingHBox>
-                <SettingHBox name="战网窗口不透明度" tip="不透明度为0时，鼠标将穿透战网窗口"
-                             tabWindow="ADVANCED_SETTINGS" group="窗口">
-                    <ConfigNumberField config="PLATFORM_WINDOW_OPACITY"
-                                       styleClass="text-field-ui, text-field-ui-small"
-                                       minValue="0" maxValue="255" prefWidth="${fieldWidth}"/>
-                </SettingHBox>
-                <SettingHBox name="游戏窗口缩小倍数" tip="主显示器与游戏窗口高度之比"
-                             tabWindow="ADVANCED_SETTINGS" group="窗口">
-                    <ConfigFloatNumberField decimalCount="1" config="GAME_WINDOW_REDUCTION_FACTOR"
-                                            styleClass="text-field-ui, text-field-ui-small"
-                                            minValue="0" maxValue="100" prefWidth="${fieldWidth}"/>
-                </SettingHBox>
-                <SettingHBox name="战网窗口缩小倍数" tip="主显示器与战网窗口高度之比。设置为大于 0 时需要战网注入。"
-                             tabWindow="ADVANCED_SETTINGS" group="窗口">
-                    <ConfigFloatNumberField decimalCount="1" config="PLATFORM_WINDOW_REDUCTION_FACTOR"
-                                            styleClass="text-field-ui, text-field-ui-small"
-                                            minValue="0" maxValue="100" prefWidth="${fieldWidth}"/>
-                </SettingHBox>
+                <VBox styleClass="settings-group">
+                    <SettingHBox name="游戏窗口不透明度" tip="不透明度为0时，鼠标将穿透游戏窗口"
+                                 tabWindow="ADVANCED_SETTINGS" group="窗口">
+                        <ConfigNumberField config="GAME_WINDOW_OPACITY"
+                                           styleClass="text-field-ui, text-field-ui-small"
+                                           minValue="0" maxValue="255" prefWidth="${fieldWidth}"/>
+                    </SettingHBox>
+                    <SettingHBox name="战网窗口不透明度" tip="不透明度为0时，鼠标将穿透战网窗口"
+                                 tabWindow="ADVANCED_SETTINGS" group="窗口">
+                        <ConfigNumberField config="PLATFORM_WINDOW_OPACITY"
+                                           styleClass="text-field-ui, text-field-ui-small"
+                                           minValue="0" maxValue="255" prefWidth="${fieldWidth}"/>
+                    </SettingHBox>
+                </VBox>
+                <VBox styleClass="settings-group">
+                    <SettingHBox name="游戏窗口缩小倍数" tip="主显示器与游戏窗口高度之比"
+                                 tabWindow="ADVANCED_SETTINGS" group="窗口">
+                        <ConfigFloatNumberField decimalCount="1" config="GAME_WINDOW_REDUCTION_FACTOR"
+                                                styleClass="text-field-ui, text-field-ui-small"
+                                                minValue="0" maxValue="100" prefWidth="${fieldWidth}"/>
+                    </SettingHBox>
+                    <SettingHBox name="战网窗口缩小倍数" tip="主显示器与战网窗口高度之比。设置为大于 0 时需要战网注入。"
+                                 tabWindow="ADVANCED_SETTINGS" group="窗口">
+                        <ConfigFloatNumberField decimalCount="1" config="PLATFORM_WINDOW_REDUCTION_FACTOR"
+                                                styleClass="text-field-ui, text-field-ui-small"
+                                                minValue="0" maxValue="100" prefWidth="${fieldWidth}"/>
+                    </SettingHBox>
+                </VBox>
                 <SettingHBox name="置顶游戏窗口" tabWindow="ADVANCED_SETTINGS" group="窗口">
                     <ConfigSwitch fx:id="topGameWindow" notificationManager="${notificationManager}"
                                   config="TOP_GAME_WINDOW"/>
@@ -82,16 +86,18 @@
             <VBox styleClass="settings-list">
                 <VBox styleClass="settings-group">
                     <SettingHBox name="阻止游戏反作弊"
-                                 tip="拦截游戏本地反作弊插件接口，必须用本软件启动游戏才能生效。需要战网注入。" beta="true"
+                                 tip="拦截游戏反作弊插件的初始化。需要战网注入。" beta="true"
                                  tabWindow="ADVANCED_SETTINGS" group="行为">
                         <ConfigSwitch notificationManager="${notificationManager}" config="PREVENT_AC"/>
                     </SettingHBox>
-                    <SettingHBox name="运行状态" tabWindow="ADVANCED_SETTINGS" group="行为">
+                    <SettingHBox name="反作弊状态" tabWindow="ADVANCED_SETTINGS" group="行为">
                         <Button fx:id="refreshACBtn" text="刷新"
                                 styleClass="btn-ui, btn-ui-normal, btn-ui-small" onAction="#checkACStatus"
                                 contentDisplay="RIGHT"/>
                     </SettingHBox>
-                    <SettingHBox name="输出 Dump" tabWindow="ADVANCED_SETTINGS" group="行为">
+                    <SettingHBox name="输出 Dump"
+                                 tip="反作弊运行的抓包证据。开启阻止反作弊如果还有dump文件说明没有阻止成功"
+                                 tabWindow="ADVANCED_SETTINGS" group="行为">
                         <Button text="打开位置" onAction="#openAcsdkDumpDir"
                                 styleClass="btn-ui, btn-ui-normal, btn-ui-small"/>
                         <ConfigSwitch notificationManager="${notificationManager}" config="ACSDK_DUMP"/>
@@ -131,7 +137,7 @@
                                   config="PREVENT_ADMIN_LAUNCH_GAME"/>
                 </SettingHBox>
                 <SettingHBox name="工作时最小化"
-                             tip="工作时将关闭软件所有窗口仅保留托盘，此时只能检测到Java进程，推荐打开"
+                             tip="工作时将关闭软件所有窗口仅保留托盘"
                              tabWindow="ADVANCED_SETTINGS" group="行为">
                     <ConfigSwitch notificationManager="${notificationManager}" config="WORKING_MINIMIZE"/>
                 </SettingHBox>

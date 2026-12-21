@@ -72,7 +72,7 @@ enum class GameStartupModeEnum(
         }),
     WITHOUT_BATTLE_NET(
         "无战网启动",
-        "不通过战网启动炉石。未选择账号配置时由游戏自行登录。游戏更新仍需通过战网完成。",
+        "不通过战网启动炉石。未选择账号配置时由游戏自行登录。使用此项阻止反作弊无法生效。",
     );
 
     fun secondaryPlatformMode(): GameStartupModeEnum = when (this) {
