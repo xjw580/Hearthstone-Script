@@ -168,25 +168,28 @@ class TurnReadiness(private val defaults: () -> InteractionOptions) {
         val policy = check.options.sourceReadiness
         val expired = elapsed >= (check.options.readinessTimeout?.toMillis() ?: Long.MAX_VALUE)
         val timedOut = expired && policy == InputReadinessPolicyEnum.WAIT_THEN_EXECUTE
-        val reason = when {
-            policy == null || policy == InputReadinessPolicyEnum.IGNORE -> "不检查"
-            timedOut -> "等待超时"
-            expired && policy == InputReadinessPolicyEnum.WAIT_UNTIL_READY -> null
-            else -> sample
-        }
-        if (reason == null) {
-            val label = if (check.offer == null) "本方回合动作" else "时空扭曲商品"
-            if (expired && policy == InputReadinessPolicyEnum.WAIT_UNTIL_READY) {
-                request = null
-                detail = "等待${label}可用超时"
-            } else detail = "等待${label}可用"
-            return false
+        val waitExpired = expired && policy == InputReadinessPolicyEnum.WAIT_UNTIL_READY
+        when {
+            policy == null || policy == InputReadinessPolicyEnum.IGNORE -> Unit
+            timedOut -> log.warn(
+                marker, "策略调度超时放行：turn={}，choiceId={}，等待={}ms", turn?.number, check.offer?.id, elapsed
+            )
+
+            waitExpired || sample == null -> {
+                val label = if (check.offer == null) "本方回合动作" else "时空扭曲商品"
+                if (waitExpired) {
+                    request = null
+                    detail = "等待${label}可用超时"
+                } else detail = "等待${label}可用"
+                return false
+            }
+
+            else -> log.debug(
+                marker, "策略调度放行：turn={}，choiceId={}，依据={}，等待={}ms",
+                turn?.number, check.offer?.id, sample, elapsed
+            )
         }
         check.admitted = true
-        log.info(
-            marker, "策略调度放行：turn={}，choiceId={}，依据={}，等待={}ms，超时放行={}",
-            turn?.number, check.offer?.id, reason, elapsed, timedOut,
-        )
         clearPending()
         return true
     }
