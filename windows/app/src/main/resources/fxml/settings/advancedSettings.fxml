@@ -80,19 +80,21 @@
         <TitledPane text="行为"
                     styleClass="titled-pane-ui, titled-pane-ui-big, titled-pane-ui-pure, item-titled-pane">
             <VBox styleClass="settings-list">
-                <SettingHBox name="阻止游戏反作弊"
-                             tip="拦截游戏本地反作弊插件接口，必须用本软件启动游戏才能生效。需要战网注入。" beta="true"
-                             tabWindow="ADVANCED_SETTINGS" group="行为">
-                    <Button fx:id="refreshACBtn" text="刷新"
-                            styleClass="btn-ui, btn-ui-normal, btn-ui-small" onAction="#checkACStatus"
-                            contentDisplay="RIGHT"/>
-                    <Label text="输出 Dump" contentDisplay="RIGHT">
-                        <graphic>
-                            <ConfigSwitch notificationManager="${notificationManager}" config="ACSDK_DUMP"/>
-                        </graphic>
-                    </Label>
-                    <ConfigSwitch notificationManager="${notificationManager}" config="PREVENT_AC"/>
-                </SettingHBox>
+                <VBox styleClass="settings-group">
+                    <SettingHBox name="阻止游戏反作弊"
+                                 tip="拦截游戏本地反作弊插件接口，必须用本软件启动游戏才能生效。需要战网注入。" beta="true"
+                                 tabWindow="ADVANCED_SETTINGS" group="行为">
+                        <ConfigSwitch notificationManager="${notificationManager}" config="PREVENT_AC"/>
+                    </SettingHBox>
+                    <SettingHBox name="运行状态" tabWindow="ADVANCED_SETTINGS" group="行为">
+                        <Button fx:id="refreshACBtn" text="刷新"
+                                styleClass="btn-ui, btn-ui-normal, btn-ui-small" onAction="#checkACStatus"
+                                contentDisplay="RIGHT"/>
+                    </SettingHBox>
+                    <SettingHBox name="输出 Dump" tabWindow="ADVANCED_SETTINGS" group="行为">
+                        <ConfigSwitch notificationManager="${notificationManager}" config="ACSDK_DUMP"/>
+                    </SettingHBox>
+                </VBox>
                 <SettingHBox name="退出软件后卸载注入" tip="只能卸载游戏的"
                              tabWindow="ADVANCED_SETTINGS" group="行为">
                     <ConfigSwitch notificationManager="${notificationManager}"
