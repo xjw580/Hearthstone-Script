@@ -280,6 +280,16 @@ class AdvancedSettingsController : AdvancedSettingsView(), StageHook, Initializa
     }
 
     @FXML
+    private fun openAcsdkDumpDir() {
+        runCatching {
+            Files.createDirectories(ACSDK_TRACE_OUTPUT_PATH)
+            SystemUtil.openFile(ACSDK_TRACE_OUTPUT_PATH.toFile())
+        }.onFailure {
+            notificationManager.showError("打开 Dump 位置失败", it.message, 3)
+        }
+    }
+
+    @FXML
     private fun settingCustomUpdateSource() {
         var domain = ConfigEnum.CUSTOM_UPDATE_SERVER_DOMAIN.defaultValue
         var user = ConfigEnum.CUSTOM_UPDATE_SERVER_USER.defaultValue

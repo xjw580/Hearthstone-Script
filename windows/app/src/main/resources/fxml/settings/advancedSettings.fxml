@@ -92,6 +92,8 @@
                                 contentDisplay="RIGHT"/>
                     </SettingHBox>
                     <SettingHBox name="输出 Dump" tabWindow="ADVANCED_SETTINGS" group="行为">
+                        <Button text="打开位置" onAction="#openAcsdkDumpDir"
+                                styleClass="btn-ui, btn-ui-normal, btn-ui-small"/>
                         <ConfigSwitch notificationManager="${notificationManager}" config="ACSDK_DUMP"/>
                     </SettingHBox>
                 </VBox>
