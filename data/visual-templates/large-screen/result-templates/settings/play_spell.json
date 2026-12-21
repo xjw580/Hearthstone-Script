@@ -5,6 +5,6 @@
   "checkTarget" : true,
   "readinessTimeoutMillis" : 2000,
   "targetTimeoutMillis" : 4000,
-  "logTimeoutMillis" : 3000,
+  "logTimeoutMillis" : 1500,
   "checkIdentity" : false
 }
