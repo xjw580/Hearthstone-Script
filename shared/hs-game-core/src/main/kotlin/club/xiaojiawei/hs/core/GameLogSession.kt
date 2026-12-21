@@ -56,6 +56,7 @@ class GameLogSession(sessionId: String) {
 
     private fun applyEvents(parsed: ParseResult) {
         parsed.events.forEach { event ->
+            if (event is ProtocolEvent.ActionResponse) return@forEach
             val before = reducer.snapshot()
             val after = reducer.apply(event)
             if (after.version.epoch != history.cursor.epoch) {

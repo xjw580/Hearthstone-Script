@@ -35,8 +35,7 @@ import java.util.regex.Pattern
 
 /**
  * 面向完整 Power.log 行的增量单消费者解析器。
- * 实体状态以 PowerTaskList.DebugPrintPower 为准，忽略重复的 GameState.DebugPrintPower
- * 实体流。GameState 提供交互选择及玩家名称等元数据。
+ * 实体状态以 PowerTaskList.DebugPrintPower 为准。GameState 提供动作受理信号、交互选择及玩家名称等元数据。
  * 客户端任务边界与因果块分别发布；任务执行完成不伪造 BLOCK_END。
  * 待处理数据包由后续协议边界完成；磁盘读取器可显式暂定发布稳定尾部的 Options，保留包供后续追加。
 
@@ -51,6 +50,7 @@ class PowerLogParser {
     private var optionsObserved = false
     private var expectedHistoryContinuation = false
     private var blockDepth = 0
+    private var upstreamDepth = 0
     private var mulliganCreationOpen = false
     private var timelineResetPending = false
     private var timelineResetBlockOpen = false
@@ -172,7 +172,7 @@ class PowerLogParser {
             val reset = detectTimelineReset(method, content)
             if (reset != null) {
                 val authoritative = method == "PowerTaskList.DebugPrintPower"
-                if (authoritative) flushEntity(events, diagnostics)
+                if (authoritative) flushEntity(events, diagnostics) else upstreamDepth = 0
                 // 上游重置之后到达的选择属于新时间线，不能被延迟的权威重置标记丢弃。
                 if (!timelineResetPending) {
                     pendingChoice = null
@@ -222,6 +222,14 @@ class PowerLogParser {
                 }
 
                 "GameState.DebugPrintPower" -> {
+                    try {
+                        gameStateResponse(record, content)?.let(events::add)
+                    } catch (invalid: IllegalArgumentException) {
+                        diagnostics += ParseDiagnostic(
+                            record, ParseDiagnostic.SeverityEnum.WARNING, "INVALID_ACTION_RESPONSE",
+                            invalid.message.orEmpty()
+                        )
+                    }
                     // GameState 会在 PowerTaskList 开始同一对局之前输出启动元数据，
                     // 这些元数据不能应用到前一个纪元。
                     if (content == "CREATE_GAME" || content.startsWith("CREATE_GAME ")) {
@@ -373,6 +381,7 @@ class PowerLogParser {
         options.reset()
         optionsObserved = false
         expectedHistoryContinuation = false
+        upstreamDepth = 0
         blockDepth = 0
         mulliganCreationOpen = false
         timelineResetPending = false
@@ -401,6 +410,55 @@ class PowerLogParser {
             }
         }
         events.removeAll { it is OptionsStarted || it is OptionsOffered }
+    }
+
+    private fun parseBlockStart(record: LogRecord, content: String): BlockStarted {
+        val type: String = requiredField(content, "BlockType")
+        val entityStart = content.indexOf(" Entity=")
+        val entityEnd = content.indexOf(" EffectCardId=", entityStart)
+        require(!(entityStart < 0 || entityEnd < 0)) { "block source is missing" }
+        val source: EntityReference = reference(content.substring(entityStart + 8, entityEnd))
+        var target: EntityReference? = null
+        val targetStart = content.indexOf(" Target=", entityEnd)
+        if (targetStart >= 0) {
+            var targetEnd = content.indexOf(" SubOption=", targetStart)
+            if (targetEnd < 0) targetEnd = content.indexOf(" TriggerKeyword=", targetStart)
+            target = reference(content.substring(targetStart + 8, if (targetEnd < 0) content.length else targetEnd))
+        }
+        return BlockStarted(
+            record,
+            type,
+            source,
+            target,
+            field(content, "TriggerKeyword"),
+            field(content, "SubOption")?.toIntOrNull()
+        )
+    }
+
+    private fun gameStateResponse(record: LogRecord, content: String): ProtocolEvent.ActionResponse? {
+        when {
+            content == "CREATE_GAME" || content.startsWith("CREATE_GAME ") -> upstreamDepth = 0
+            content == "BLOCK_END" || content == "Block End=(null)" -> upstreamDepth =
+                (upstreamDepth - 1).coerceAtLeast(0)
+
+            content == "Block Start=(null)" -> upstreamDepth++
+            content.startsWith("BLOCK_START ") -> {
+                val topLevel = upstreamDepth++ == 0
+                if (field(content, "BlockType") in ACTION_BLOCKS) {
+                    return ProtocolEvent.ActionResponse(parseBlockStart(record, content), topLevel)
+                }
+            }
+
+            content.startsWith("TAG_CHANGE") && content.endsWith("tag=STEP value=MAIN_END") -> {
+                val tag = TAG_CHANGE.matcher(content)
+                if (tag.matches()) {
+                    return ProtocolEvent.ActionResponse(
+                        TagChanged(record, reference(tag.group(1)), tag.group(2), tag.group(3)), upstreamDepth == 0
+                    )
+                }
+            }
+        }
+        return null
     }
 
     private fun parsePower(
@@ -509,20 +567,8 @@ class PowerLogParser {
             blockDepth++
             events.add(BlockStarted(record, "UNKNOWN", EntityReference(null, "", "(null)"), null, null))
         } else if (content.startsWith("BLOCK_START")) {
-            val type: String = requiredField(content, "BlockType")
-            val entityStart = content.indexOf(" Entity=")
-            val entityEnd = content.indexOf(" EffectCardId=", entityStart)
-            require(!(entityStart < 0 || entityEnd < 0)) { "block source is missing" }
-            val source: EntityReference = reference(content.substring(entityStart + 8, entityEnd))
-            var target: EntityReference? = null
-            val targetStart = content.indexOf(" Target=", entityEnd)
-            if (targetStart >= 0) {
-                var targetEnd = content.indexOf(" SubOption=", targetStart)
-                if (targetEnd < 0) targetEnd = content.indexOf(" TriggerKeyword=", targetStart)
-                target = reference(content.substring(targetStart + 8, if (targetEnd < 0) content.length else targetEnd))
-            }
+            events.add(parseBlockStart(record, content))
             blockDepth++
-            events.add(BlockStarted(record, type, source, target, field(content, "TriggerKeyword"), field(content, "SubOption")?.toIntOrNull()))
         } else if (content == "BLOCK_END" || content == "Block End=(null)") {
             if (blockDepth == 0 && mulliganCreationOpen) {
                 mulliganCreationOpen = false
@@ -796,6 +842,7 @@ class PowerLogParser {
     }
 
     companion object {
+        private val ACTION_BLOCKS = setOf("ATTACK", "PLAY", "POWER", "DECK_ACTION", "MOVE_MINION")
         private val RESET_GAME = Pattern.compile("^RESET_GAME(?:\\s.*)?$")
         private val RESET_BLOCK = Pattern.compile("^BLOCK_START\\s+BlockType=GAME_RESET(?=\\s|$).*$")
 

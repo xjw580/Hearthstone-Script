@@ -428,6 +428,17 @@ sealed interface ProtocolEvent {
     }
 
     /**
+     * GameState 提前报告的动作块或回合结束信号，仅用于确认受理，不参与棋盘归并或历史记录。
+     */
+    data class ActionResponse(val signal: ProtocolEvent, val topLevel: Boolean) : ProtocolEvent {
+        init {
+            require(signal is BlockStarted || signal is TagChanged)
+        }
+
+        override fun record() = signal.record()
+    }
+
+    /**
      * 观测到客户端发送的选项、目标和位置。
      */
     data class OptionSent(val record: LogRecord, val optionIndex: Int, val subOptionIndex: Int, val targetEntityId: Int, val position: Int) : ProtocolEvent {

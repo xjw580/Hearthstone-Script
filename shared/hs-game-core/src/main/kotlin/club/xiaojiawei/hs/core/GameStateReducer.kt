@@ -58,6 +58,7 @@ class GameStateReducer(sessionId: String) {
     /** 所有访问共用同一个同步边界，包括快照复制。  */
     @Synchronized
     fun apply(event: ProtocolEvent): GameSnapshot {
+        if (event is ActionResponse) return snapshot()
         if (event is GameCreated) {
             clearState()
             currentTaskList = event.taskList
@@ -79,7 +80,7 @@ class GameStateReducer(sessionId: String) {
 
     private fun applyEvent(event: ProtocolEvent, order: Long): Boolean {
         when (val e = event) {
-            is GameCreated -> {}
+            is GameCreated, is ActionResponse -> {}
             is GameTypeObserved -> {
                 gameType = e.gameType
                 if (gameType == "GT_BATTLEGROUNDS" && started && !desynchronized && !rebuildingTimeline)

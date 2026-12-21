@@ -25,8 +25,10 @@ fun interface ActionExecutor {
     fun executionTimeout(context: DecisionContext, action: Decision.Action): Duration? =
         when (action.action) {
             is GameAction.Mulligan -> null
-            is GameAction.PlayCard -> Duration.ofSeconds(10).plus(ActionLogTracker.MAX_SETTLEMENT)
-            else -> Duration.ofSeconds(10)
+            is GameAction.EndTurn, is GameAction.SendEmote, is GameAction.Concede,
+            is GameAction.Choose, is GameAction.SelectHero -> Duration.ofSeconds(10)
+
+            else -> Duration.ofSeconds(10).plus(ActionLogTracker.MAX_SETTLEMENT)
         }
 
     /**

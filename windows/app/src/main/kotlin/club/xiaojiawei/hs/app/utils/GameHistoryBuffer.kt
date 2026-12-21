@@ -74,7 +74,7 @@ internal class GameHistoryBuffer(
                 is ProtocolEvent.GameCreated, is ProtocolEvent.TimelineResetObserved,
                 is ProtocolEvent.BlockEnded, is ProtocolEvent.ChoiceVisibilityChanged,
                 is ProtocolEvent.TaskListStarted, is ProtocolEvent.TaskListEnded,
-                is ProtocolEvent.OptionsStarted, is ProtocolEvent.OptionSent -> 0L
+                is ProtocolEvent.OptionsStarted, is ProtocolEvent.OptionSent, is ProtocolEvent.ActionResponse -> 0L
 
                 is ProtocolEvent.GameTypeObserved -> text(event.gameType)
                 is ProtocolEvent.EntityUpsert -> text(event.cardId) + text(event.name) +

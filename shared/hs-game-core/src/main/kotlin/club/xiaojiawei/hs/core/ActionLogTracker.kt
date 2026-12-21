@@ -50,14 +50,7 @@ class ActionLogTracker {
         override fun toString() = "Evidence(event=$event, description=$description)"
     }
 
-    data class SettlementDeadline(val at: Instant, val limit: Instant) {
-        val description: String
-            get() = if (at == limit) {
-                "结算超时，出牌已受理，等待 ${MAX_SETTLEMENT.seconds} 秒仍未确认结果"
-            } else {
-                "结算超时，出牌已受理，连续 ${SETTLEMENT_IDLE.seconds} 秒未收到相关日志"
-            }
-    }
+    data class PhaseDeadline(val at: Instant, val description: String)
 
     class Confirmation(
         actionId: String,
@@ -66,7 +59,7 @@ class ActionLogTracker {
         status: StatusEnum,
         evidence: List<Evidence>,
         reason: String,
-        val settlementDeadline: SettlementDeadline? = null,
+        val phaseDeadline: PhaseDeadline? = null,
     ) {
         val actionId: String
         val action: GameAction
@@ -93,9 +86,11 @@ class ActionLogTracker {
         fun evidence() = evidence
         fun reason() = reason
         override fun equals(other: Any?): Boolean =
-            other is Confirmation && actionId == other.actionId && action == other.action && beforeVersion == other.beforeVersion && status == other.status && evidence == other.evidence && reason == other.reason && settlementDeadline == other.settlementDeadline
+            other is Confirmation && actionId == other.actionId && action == other.action && beforeVersion == other.beforeVersion && status == other.status && evidence == other.evidence && reason == other.reason && phaseDeadline == other.phaseDeadline
 
-        override fun hashCode() = java.util.Objects.hash(actionId, action, beforeVersion, status, evidence, reason, settlementDeadline)
+        override fun hashCode() =
+            java.util.Objects.hash(actionId, action, beforeVersion, status, evidence, reason, phaseDeadline)
+
         override fun toString() =
             "Confirmation(actionId=$actionId, action=$action, beforeVersion=$beforeVersion, status=$status, evidence=$evidence, reason=$reason)"
     }
@@ -137,9 +132,12 @@ class ActionLogTracker {
                 cancel("different snapshots reuse the same observed version")
                 return
             }
-            latestFrame = frame // 即使没有新协议事件，输入追赶就绪状态也可能变化。
-            matchPlaySuspendedForChoice()
-            return
+            // GameState 的受理信号不改变棋盘版本。
+            if (frame.events.none { it is ActionResponse }) {
+                latestFrame = frame
+                matchPlaySuspendedForChoice()
+                return
+            }
         }
         latestFrame = frame
         if (frame.snapshot.syncStatus == SyncStatusEnum.DESYNCHRONIZED) {
@@ -158,6 +156,7 @@ class ActionLogTracker {
         val previousSequences = java.util.Map.copyOf<String, Long>(sequences)
         for (i in start..<events.size) {
             val event = events[i]
+            if (previous == next && event !is ActionResponse) continue
             if (event is TimelineResetObserved && event.authoritative && event.marker == ResetMarkerEnum.GAME_RESET_BLOCK)
                 blockDepth = 0
             val source: String? = source(event)
@@ -174,31 +173,35 @@ class ActionLogTracker {
                 choices!!.put(ChoiceOwnerKey(event.playerName(), event.choiceId), event)
             }
 
-            val eligible = pending != null && sameOrigin(pending!!.before!!.version, next)
-                    && next!!.revision > pending!!.before!!.version
-                .revision && sequence > pending!!.fence!!.getOrDefault(
-                source,
-                Long.MAX_VALUE
-            )!! && frame.snapshot.syncStatus != SyncStatusEnum.DESYNCHRONIZED
-            val active = pending
-            if (eligible && active?.settlementDeadline != null && blockDepth >= active.blockDepth &&
-                (event is BlockStarted || event is BlockEnded || event is TagChanged ||
-                        event is EntityUpsert || event is EntityHidden || event is DamageObserved)
-            ) active.progress(now)
+            val active = pending?.takeIf {
+                sameOrigin(it.before.version, next) && next!!.revision > it.before.version.revision &&
+                        sequence > it.fence.getOrDefault(source, Long.MAX_VALUE) &&
+                        frame.snapshot.syncStatus != SyncStatusEnum.DESYNCHRONIZED
+            }
+            val eligible = active != null
+            if (active != null && !active.acceptanceOnly) {
+                if (active.block == null) {
+                    when (event) {
+                        is OptionSent -> if (active.matchesSubmission(event)) active.submitted(event, now)
+                        is ActionResponse -> if (active.matchesResponse(event)) active.accepted(event, now)
+                        else -> Unit
+                    }
+                } else if (blockDepth >= active.blockDepth &&
+                    (event is BlockStarted || event is BlockEnded || event is TagChanged ||
+                            event is EntityUpsert || event is EntityHidden || event is DamageObserved)
+                ) active.progress(now)
+            }
             if (event is TaskListStarted) currentTaskList = event.taskList
             if (event is GameCreated) currentTaskList = event.taskList
             if (event is BlockStarted) {
-                if (eligible && pending!!.block != null) pending!!.placementOpen = false
-                if (eligible && (blockDepth == 0 || pending!!.before.gameType == "GT_BATTLEGROUNDS") && matchesBlock(
-                        event
-                    ) && (pending!!.requestedPosition == null || pending!!.block == null)
+                if (active?.block != null) active.placementOpen = false
+                if (active != null && active.matchesBlock(event, blockDepth == 0) &&
+                    (active.requestedPosition == null || active.block == null)
                 ) {
-                    pending!!.block = event
-                    pending!!.blockDepth = blockDepth + 1
-                    pending!!.blockTaskList = currentTaskList
-                    if (pending!!.action is PlayCard && !pending!!.acceptanceOnly && pending!!.before.gameType != "GT_BATTLEGROUNDS") {
-                        pending!!.progress(now)
-                    }
+                    active.block = event
+                    active.blockDepth = blockDepth + 1
+                    active.blockTaskList = currentTaskList
+                    if (!active.acceptanceOnly) active.progress(now)
                 }
                 blockDepth++
             } else if (event is BlockEnded) {
@@ -214,7 +217,9 @@ class ActionLogTracker {
                     )
                 }
                 val unresolved = pending
-                if (eligible && unresolved?.settlementDeadline != null && unresolved.blockDepth == blockDepth) {
+                if (eligible && unresolved?.action is PlayCard && unresolved.block != null &&
+                    unresolved.before.gameType != "GT_BATTLEGROUNDS" && unresolved.blockDepth == blockDepth
+                ) {
                     cancel("出牌动作已结束，日志未确认指定落位或磁力合体")
                 }
                 val forge = pending?.takeIf { it.action is Forge && it.blockDepth == blockDepth }
@@ -337,16 +342,21 @@ class ActionLogTracker {
     fun sent(actionId: String, sentAt: Instant, timeout: Duration) {
         val current = pending ?: return
         if (confirmation?.actionId != actionId || current.deadline != null) return
-        if (current.settlementDeadline == null) current.deadline = sentAt.plus(timeout)
+        if (current.phaseDeadline == null) current.deadline = sentAt.plus(timeout)
     }
 
     @Synchronized
     fun result(): Optional<Confirmation> {
         val current = confirmation ?: return Optional.empty()
-        val deadline = pending?.settlementDeadline ?: return Optional.of(current)
-        return Optional.of(Confirmation(
-            current.actionId, current.action, current.beforeVersion, current.status, current.evidence, current.reason, deadline
-        ))
+        val active = pending ?: return Optional.of(current)
+        val deadline = active.phaseDeadline ?: return Optional.of(current)
+        if (deadline == current.phaseDeadline) return Optional.of(current)
+        val update = Confirmation(
+            current.actionId, current.action, current.beforeVersion, current.status,
+            active.receipts(), current.reason, deadline
+        )
+        confirmation = update
+        return Optional.of(update)
     }
 
     @Synchronized
@@ -382,11 +392,9 @@ class ActionLogTracker {
     @Synchronized
     fun expire(now: Instant) {
         Objects.requireNonNull<Instant>(now, "now")
-        val settlement = pending?.settlementDeadline
-        val deadline = settlement?.at ?: pending?.deadline ?: return
-        if (!now.isBefore(deadline)) {
-            cancel(settlement?.description ?: "日志确认超时")
-        }
+        val current = pending ?: return
+        val deadline = current.phaseDeadline?.at ?: current.deadline ?: return
+        if (!now.isBefore(deadline)) cancel(current.phaseDeadline?.description ?: "日志确认超时")
     }
 
     @Synchronized
@@ -395,7 +403,7 @@ class ActionLogTracker {
         if (pending != null) {
             confirmation = Confirmation(
                 confirmation!!.actionId, confirmation!!.action, confirmation!!.beforeVersion,
-                StatusEnum.UNKNOWN, mutableListOf<Evidence>(), reason, pending?.settlementDeadline
+                StatusEnum.UNKNOWN, pending!!.receipts(), reason, pending?.phaseDeadline
             )
             pending = null
         }
@@ -540,47 +548,45 @@ class ActionLogTracker {
         if (target != null && !snapshot.entities
                 .containsKey(target)
         ) return Plan.Companion.unsupported("target entity is unknown")
-        return Plan(null, null, null, null)
+        return Plan(null, null, null, null, sourceId)
     }
 
-    private fun matchesBlock(block: BlockStarted?): Boolean {
-        val action = pending!!.action
+    private fun Pending.matchesResponse(event: ActionResponse): Boolean {
+        val sent = submission ?: return false
+        if (event.record().sequence <= sent.record.sequence || response != null) return false
+        return when (val signal = event.signal) {
+            is BlockStarted -> matchesBlock(signal, event.topLevel)
+            is TagChanged -> action is EndTurn && isTurnExit(signal)
+            else -> false
+        }
+    }
+
+    private fun Pending.matchesBlock(event: BlockStarted, topLevel: Boolean): Boolean {
+        val sourceId = plan.protocolSourceId ?: return false
+        val tavern = before.gameType == "GT_BATTLEGROUNDS"
+        if ((!topLevel && !tavern) || event.entity?.entityId != sourceId ||
+            event.target?.entityId != (target(action) ?: 0)
+        ) return false
         if (action is PlayCard && action.choiceEntityId != null) {
-            val options = pending!!.before.options.options.filter { it.entityId == action.entityId }
-            val branch = options.flatMap { it.subOptions }.singleOrNull { it.entityId == action.choiceEntityId }
-                ?: return false
-            if (block?.subOption != branch.index) return false
+            val branch = before.options.options.filter { it.entityId == sourceId }.flatMap { it.subOptions }
+                .singleOrNull { it.entityId == action.choiceEntityId } ?: return false
+            if (event.subOption != branch.index) return false
         }
-        if (pending!!.before.gameType == "GT_BATTLEGROUNDS") {
-            val type = if (action is MoveMinion) "MOVE_MINION" else "PLAY"
-            return block?.type == type && block.entity?.entityId == pending!!.plan.protocolSourceId &&
-                    block.target?.entityId == (target(action) ?: 0)
+        if (tavern) return event.type == if (action is MoveMinion) "MOVE_MINION" else "PLAY"
+        return when (action) {
+            is Trade, is Forge -> event.type == "DECK_ACTION"
+            is PlayCard -> event.type == "PLAY"
+            is Attack -> event.type == "ATTACK"
+            is UsePower -> {
+                val ability = action.abilityEntityId
+                if (ability != null && event.subOption != MinionAbilities.index(before, sourceId, ability)) return false
+                val source = before.entities[sourceId]
+                event.type == "PLAY" || event.type == "POWER" &&
+                        (source?.cardType == CardTypeEnum.LOCATION || source?.isLaunchpad == true)
+            }
+
+            else -> false
         }
-        val sourceId: Int
-        val type: String?
-        if (action is Trade) {
-            sourceId = action.entityId
-            type = "DECK_ACTION"
-        } else if (action is Forge) {
-            sourceId = action.entityId
-            type = "DECK_ACTION"
-        } else if (action is PlayCard) {
-            sourceId = action.entityId
-            type = "PLAY"
-        } else if (action is UsePower) {
-            sourceId = action.entityId
-            if (action.abilityEntityId != null && block?.subOption !=
-                MinionAbilities.index(pending!!.before, sourceId, action.abilityEntityId!!)) return false
-            val source = pending!!.before.entities[sourceId]
-            type = if ((source?.cardType == CardTypeEnum.LOCATION || source?.isLaunchpad == true) && block?.type == "POWER")
-                "POWER" else "PLAY"
-        } else if (action is Attack) {
-            sourceId = action.attackerId
-            type = "ATTACK"
-        } else return false
-        val target: Int? = target(action)
-        return type == block!!.type && block.entity!!.entityId == sourceId
-                && block.target != null && block.target!!.entityId == if (target == null) 0 else target
     }
 
     /**
@@ -762,16 +768,15 @@ class ActionLogTracker {
         )
     }
 
-    private fun matchTurnExit(change: TagChanged?) {
-        if (pending!!.action !is GameAction.EndTurn) return
-        val game = change!!.entity.entityId == pending!!.plan!!.gameEntityId
-                || change.entity.entityId == null && change.entity.name == "GameEntity"
-        if (game && change.tag() == "STEP" && change.value() == "MAIN_END") {
+    private fun matchTurnExit(change: TagChanged) {
+        val current = pending ?: return
+        if (current.action !is EndTurn) return
+        if (current.isTurnExit(change)) {
             observed(
                 java.util.List.of<Evidence>(Evidence(change, "the requested turn entered MAIN_END")),
                 "the requested turn exited its action phase; timer and other causes are not distinguished"
             )
-        } else if (game && change.tag() == "TURN" && (change.value() != pending!!.plan!!.turn)) {
+        } else if (current.isGameEntity(change) && change.tag == "TURN" && change.value != current.plan.turn) {
             cancel("turn advanced without observing the requested turn's exit boundary")
         } else if (references(
                 change.entity,
@@ -812,7 +817,7 @@ class ActionLogTracker {
             confirmation!!.action,
             confirmation!!.beforeVersion,
             if (multipleTargets) StatusEnum.UNKNOWN else StatusEnum.OBSERVED,
-            evidence,
+            checkNotNull(pending).receipts() + evidence,
             if (multipleTargets) "出牌日志仅能关联首次目标，无法确认整条连续指向已完成" else reason
         )
         pending = null
@@ -870,13 +875,70 @@ class ActionLogTracker {
         val plan: Plan
         val fence: MutableMap<String, Long>
         var deadline: Instant? = null
-        var settlementDeadline: SettlementDeadline? = null
+        var phaseDeadline: PhaseDeadline? = null
             private set
+        var submission: OptionSent? = null
+            private set
+        var response: ActionResponse? = null
+            private set
+        private var settlementLimit: Instant? = null
+        private var lastProgress: Instant? = null
+
+        fun isGameEntity(change: TagChanged): Boolean =
+            change.entity.entityId?.let { it == plan.gameEntityId } ?: (change.entity.name == "GameEntity")
+
+        fun isTurnExit(change: TagChanged): Boolean =
+            isGameEntity(change) && change.tag == "STEP" && change.value == "MAIN_END"
+
+        fun matchesSubmission(sent: OptionSent): Boolean {
+            if (submission != null || !LegalActions.hasCurrentOptions(before) ||
+                sent.targetEntityId != (target(action) ?: 0)
+            ) return false
+            val option = before.options.options.singleOrNull { it.index == sent.optionIndex } ?: return false
+            if (action is EndTurn) return option.type == "END_TURN" && sent.subOptionIndex == -1 && sent.position == 0
+            val source = plan.protocolSourceId ?: return false
+            if (option.entityId != source || option.error != "NONE") return false
+            if (option.type != "POWER" && !(action is MoveMinion && option.type == "MOVE_MINION")) return false
+            val branch = when (action) {
+                is PlayCard -> action.choiceEntityId
+                is UsePower -> action.abilityEntityId
+                else -> null
+            }
+            if (branch == null) {
+                if (sent.subOptionIndex != -1) return false
+            } else if (option.subOptions.none { it.index == sent.subOptionIndex && it.entityId == branch }) return false
+            val position = when (action) {
+                is PlayCard -> action.position
+                is MoveMinion -> action.position
+                else -> null
+            }
+            return position == null || sent.position == position + 1
+        }
+
+        fun receipts(): List<Evidence> = buildList {
+            submission?.let { add(Evidence(it, "客户端已提交匹配的动作选项")) }
+            response?.let { add(Evidence(it, "GameState 已受理匹配动作")) }
+        }
+
+        fun submitted(sent: OptionSent, now: Instant) {
+            submission = sent
+            phaseDeadline = PhaseDeadline(now.plus(RESPONSE_TIMEOUT), "动作已提交，等待游戏受理超时")
+        }
+
+        fun accepted(event: ActionResponse, now: Instant) {
+            response = event
+            phaseDeadline = PhaseDeadline(now.plus(SYNC_TIMEOUT), "动作已受理，等待游戏状态同步超时")
+        }
 
         fun progress(now: Instant) {
-            deadline = null
-            val limit = settlementDeadline?.limit ?: now.plus(MAX_SETTLEMENT)
-            settlementDeadline = SettlementDeadline(minOf(limit, now.plus(SETTLEMENT_IDLE)), limit)
+            if (lastProgress == now) return
+            lastProgress = now
+            val limit = settlementLimit ?: now.plus(MAX_SETTLEMENT).also { settlementLimit = it }
+            val at = minOf(limit, now.plus(SETTLEMENT_IDLE))
+            val subject = if (action is PlayCard) "出牌" else "动作"
+            val reason = if (at == limit) "等待 ${MAX_SETTLEMENT.seconds} 秒仍未确认结果"
+            else "连续 ${SETTLEMENT_IDLE.seconds} 秒未收到相关日志"
+            phaseDeadline = PhaseDeadline(at, "结算超时，${subject}已受理，$reason")
         }
 
         val choiceContext: ChoicesOffered?
@@ -910,6 +972,8 @@ class ActionLogTracker {
     }
 
     companion object {
+        private val RESPONSE_TIMEOUT = Duration.ofSeconds(3)
+        private val SYNC_TIMEOUT = Duration.ofSeconds(5)
         val MAX_SETTLEMENT: Duration = Duration.ofSeconds(30)
         val SETTLEMENT_IDLE: Duration = Duration.ofSeconds(3)
 
