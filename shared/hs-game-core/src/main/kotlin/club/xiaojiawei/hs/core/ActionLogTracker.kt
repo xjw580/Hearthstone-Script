@@ -56,7 +56,8 @@ class ActionLogTracker {
         beforeVersion: StateVersion,
         status: StatusEnum,
         evidence: List<Evidence>,
-        reason: String
+        reason: String,
+        val settlementDeadline: Instant? = null,
     ) {
         val actionId: String
         val action: GameAction
@@ -83,9 +84,9 @@ class ActionLogTracker {
         fun evidence() = evidence
         fun reason() = reason
         override fun equals(other: Any?): Boolean =
-            other is Confirmation && actionId == other.actionId && action == other.action && beforeVersion == other.beforeVersion && status == other.status && evidence == other.evidence && reason == other.reason
+            other is Confirmation && actionId == other.actionId && action == other.action && beforeVersion == other.beforeVersion && status == other.status && evidence == other.evidence && reason == other.reason && settlementDeadline == other.settlementDeadline
 
-        override fun hashCode() = java.util.Objects.hash(actionId, action, beforeVersion, status, evidence, reason)
+        override fun hashCode() = java.util.Objects.hash(actionId, action, beforeVersion, status, evidence, reason, settlementDeadline)
         override fun toString() =
             "Confirmation(actionId=$actionId, action=$action, beforeVersion=$beforeVersion, status=$status, evidence=$evidence, reason=$reason)"
     }
@@ -170,6 +171,11 @@ class ActionLogTracker {
                 source,
                 Long.MAX_VALUE
             )!! && frame.snapshot.syncStatus != SyncStatusEnum.DESYNCHRONIZED
+            val active = pending
+            if (eligible && active?.settlementDeadline != null && blockDepth >= active.blockDepth &&
+                (event is BlockStarted || event is BlockEnded || event is TagChanged ||
+                        event is EntityUpsert || event is EntityHidden || event is DamageObserved)
+            ) active.progress(now)
             if (event is TaskListStarted) currentTaskList = event.taskList
             if (event is GameCreated) currentTaskList = event.taskList
             if (event is BlockStarted) {
@@ -181,6 +187,9 @@ class ActionLogTracker {
                     pending!!.block = event
                     pending!!.blockDepth = blockDepth + 1
                     pending!!.blockTaskList = currentTaskList
+                    if (pending!!.action is PlayCard && !pending!!.acceptanceOnly && pending!!.before.gameType != "GT_BATTLEGROUNDS") {
+                        pending!!.progress(now)
+                    }
                 }
                 blockDepth++
             } else if (event is BlockEnded) {
@@ -194,6 +203,10 @@ class ActionLogTracker {
                         ) + pending!!.placementEvidence + listOfNotNull(pending!!.forgeEvidence),
                         "matching game action block was observed, without input-causality attestation"
                     )
+                }
+                val unresolved = pending
+                if (eligible && unresolved?.settlementDeadline != null && unresolved.blockDepth == blockDepth) {
+                    cancel("出牌动作已结束，日志未确认指定落位或磁力合体")
                 }
                 val forge = pending?.takeIf { it.action is Forge && it.blockDepth == blockDepth }
                 if (forge != null) {
@@ -231,10 +244,10 @@ class ActionLogTracker {
         val play = current.action as? PlayCard ?: return
         val start = current.block ?: return
         if (current.acceptanceOnly || current.before.gameType == "GT_BATTLEGROUNDS" ||
-            play.position != null || play.magneticTargetEntityId != null || play.targetEntityIds.size > 1
+            !current.placementMatches || play.magneticTargetEntityId != null || play.targetEntityIds.size > 1
         ) return
         observed(
-            listOf(Evidence(start, "匹配到出牌动作的起始记录")),
+            listOf(Evidence(start, "匹配到出牌动作的起始记录")) + current.placementEvidence,
             "日志已确认出牌，效果可能仍在结算"
         )
     }
@@ -315,12 +328,16 @@ class ActionLogTracker {
     fun sent(actionId: String, sentAt: Instant, timeout: Duration) {
         val current = pending ?: return
         if (confirmation?.actionId != actionId || current.deadline != null) return
-        current.deadline = sentAt.plus(timeout)
+        if (current.settlementDeadline == null) current.deadline = sentAt.plus(timeout)
     }
 
     @Synchronized
     fun result(): Optional<Confirmation> {
-        return Optional.ofNullable<Confirmation?>(confirmation)
+        val current = confirmation ?: return Optional.empty()
+        val deadline = pending?.settlementDeadline ?: return Optional.of(current)
+        return Optional.of(Confirmation(
+            current.actionId, current.action, current.beforeVersion, current.status, current.evidence, current.reason, deadline
+        ))
     }
 
     @Synchronized
@@ -356,8 +373,10 @@ class ActionLogTracker {
     @Synchronized
     fun expire(now: Instant) {
         Objects.requireNonNull<Instant>(now, "now")
-        val deadline = pending?.deadline ?: return
-        if (!now.isBefore(deadline)) cancel("deadline elapsed without matching protocol evidence")
+        val deadline = pending?.settlementDeadline ?: pending?.deadline ?: return
+        if (!now.isBefore(deadline)) {
+            cancel(if (pending?.settlementDeadline != null) SETTLEMENT_TIMEOUT else "日志确认超时")
+        }
     }
 
     @Synchronized
@@ -366,7 +385,7 @@ class ActionLogTracker {
         if (pending != null) {
             confirmation = Confirmation(
                 confirmation!!.actionId, confirmation!!.action, confirmation!!.beforeVersion,
-                StatusEnum.UNKNOWN, mutableListOf<Evidence>(), reason
+                StatusEnum.UNKNOWN, mutableListOf<Evidence>(), reason, pending?.settlementDeadline
             )
             pending = null
         }
@@ -841,6 +860,16 @@ class ActionLogTracker {
         val plan: Plan
         val fence: MutableMap<String, Long>
         var deadline: Instant? = null
+        private var settlementLimit: Instant? = null
+        var settlementDeadline: Instant? = null
+            private set
+
+        fun progress(now: Instant) {
+            deadline = null
+            val limit = settlementLimit ?: now.plus(MAX_SETTLEMENT).also { settlementLimit = it }
+            settlementDeadline = minOf(limit, now.plusSeconds(3))
+        }
+
         val choiceContext: ChoicesOffered?
         val choiceDisplays: MutableMap<Int, ChoiceVisibilityChanged?> = HashMap<Int, ChoiceVisibilityChanged?>()
         var block: BlockStarted? = null
@@ -872,6 +901,9 @@ class ActionLogTracker {
     }
 
     companion object {
+        val MAX_SETTLEMENT: Duration = Duration.ofSeconds(30)
+        const val SETTLEMENT_TIMEOUT = "出牌已受理，等待结算证据超时"
+
         private val AUTHORITATIVE_TAG: Pattern? = Pattern.compile(
             "^(?:[DWEI] +[0-9:.]+ +)?PowerTaskList\\.DebugPrintPower\\(\\)\\s*-\\s*TAG_CHANGE(?:\\s.*)$"
         )

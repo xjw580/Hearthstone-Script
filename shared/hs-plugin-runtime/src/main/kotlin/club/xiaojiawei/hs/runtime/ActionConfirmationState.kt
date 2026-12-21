@@ -26,6 +26,7 @@ class ActionConfirmationState(
     private var accepted = false
     private var unconfirmedPlacement: String? = null
     private var logDeadline: Instant? = null
+    private var settlementDeadline: Instant? = null
     private var visualDeadline: Instant? = null
 
     @JvmOverloads
@@ -96,12 +97,13 @@ class ActionConfirmationState(
                 }
 
                 ActionLogTracker.StatusEnum.UNKNOWN, ActionLogTracker.StatusEnum.UNSUPPORTED -> if (flow.options.log == true) {
+                    if (log.settlementDeadline != null) return ObservationResult(result = unknown(log.reason))
                     val timedOut = logDeadline?.let { !now.isBefore(it) } == true
                     return ObservationResult(result = if (timedOut) timeoutResult("日志确认超时")
                         else result(ActionResult.StatusEnum.UNKNOWN, log.reason))
                 }
 
-                ActionLogTracker.StatusEnum.WAITING -> Unit
+                ActionLogTracker.StatusEnum.WAITING -> settlementDeadline = log.settlementDeadline
             }
         }
         if (flow.stage == ConfirmationFlow.StageEnum.INPUT) return ObservationResult(waiting = true)
@@ -130,7 +132,7 @@ class ActionConfirmationState(
     fun finish(now: Instant, startLog: (Instant, Duration) -> Unit, cancelLog: (String) -> Unit): ActionResult? {
         if (flow.stage == ConfirmationFlow.StageEnum.LOG) {
             endTurnRetryDue = false
-            val deadline = logDeadline ?: now.plus(timeout).also {
+            val deadline = settlementDeadline ?: logDeadline ?: now.plus(timeout).also {
                 logDeadline = it
                 // EndTurn 的日志监听跨重试保留，由当前确认阶段管理超时。
                 if (!retryEnabled) startLog(now, timeout)
@@ -139,6 +141,10 @@ class ActionConfirmationState(
                 if (canRetryEndTurn(null)) {
                     signalEndTurnRetry(true)
                     return null
+                }
+                if (settlementDeadline != null) {
+                    cancelLog(ActionLogTracker.SETTLEMENT_TIMEOUT)
+                    return unknown(ActionLogTracker.SETTLEMENT_TIMEOUT)
                 }
                 val message = "日志确认超时"
                 cancelLog(message)

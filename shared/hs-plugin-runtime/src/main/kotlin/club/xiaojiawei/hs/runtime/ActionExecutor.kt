@@ -5,6 +5,7 @@
 package club.xiaojiawei.hs.runtime
 
 import club.xiaojiawei.hs.api.GameAction
+import club.xiaojiawei.hs.core.ActionLogTracker
 import club.xiaojiawei.hs.sdk.Decision
 import club.xiaojiawei.hs.sdk.DecisionContext
 import java.time.Duration
@@ -22,7 +23,11 @@ fun interface ActionExecutor {
      * 准备派发后的独立执行时限。换牌等待当前请求确认或取消，返回空表示由请求生命周期控制。
      */
     fun executionTimeout(context: DecisionContext, action: Decision.Action): Duration? =
-        if (action.action is GameAction.Mulligan) null else Duration.ofSeconds(10)
+        when (action.action) {
+            is GameAction.Mulligan -> null
+            is GameAction.PlayCard -> Duration.ofSeconds(10).plus(ActionLogTracker.MAX_SETTLEMENT)
+            else -> Duration.ofSeconds(10)
+        }
 
     /**
      * 执行期限到达时提供已知的拒绝或未知结果；返回空时将本次动作记为超时。

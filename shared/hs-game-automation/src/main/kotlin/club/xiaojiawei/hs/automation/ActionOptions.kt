@@ -31,7 +31,12 @@ object ActionOptions {
         log: Boolean = operation.supportsLog,
         visual: Boolean = operation.isEmote || operation == ConfirmationOperationEnum.ENTER_TOURNAMENT ||
                 operation == ConfirmationOperationEnum.START_MATCHING,
-        logTimeoutMillis: Long = defaultLogTimeout.toMillis(),
+        logTimeoutMillis: Long = when (operation) {
+            ConfirmationOperationEnum.PLAY_MINION, ConfirmationOperationEnum.PLAY_SPELL,
+            ConfirmationOperationEnum.PLAY_WEAPON, ConfirmationOperationEnum.PLAY_HERO,
+            ConfirmationOperationEnum.PLAY_LOCATION -> 1500L
+            else -> defaultLogTimeout.toMillis()
+        },
     ): OperationDefaults = if (operation.type == ConfirmationOperationTypeEnum.PLAY_CARD) {
         OperationDefaults(
             log = log,
