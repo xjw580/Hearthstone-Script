@@ -223,7 +223,6 @@ class GameExecutionBridge(
                 ready,
                 readiness.decisionPlayerId,
                 executor.mulliganInput,
-                readiness
             ),
             readiness.observationPlayerId,
         )

@@ -115,15 +115,9 @@ class GameLogSession(sessionId: String) {
             history = history.withCompleteness(HistoryCompletenessEnum.GAPPED)
         val pendingPacket = !finished && parser.hasPendingPacket()
         val ready = !finished && !pendingPacket && reducer.isDecisionReady()
-        val waitReason = when {
-            ready || !snapshot.step.contains("MULLIGAN") -> null
-            finished -> "日志输入已结束"
-            pendingPacket -> "协议包尚未接收完整"
-            else -> reducer.mulliganWaitDetail()
-        }
         return Frame(
             snapshot, parsed.events, parsed.diagnostics, reducer.drainDiagnostics(),
-            ready, history, waitReason
+            ready, history
         )
     }
 
@@ -175,7 +169,6 @@ class GameLogSession(sessionId: String) {
         val snapshot: GameSnapshot, events: List<ProtocolEvent>, parseDiagnostics: List<ParseDiagnostic>,
         stateDiagnostics: List<StateDiagnostic>, val decisionReady: Boolean,
         val history: GameHistory = GameHistory.empty(snapshot.version.sessionId, snapshot.version.epoch),
-        val mulliganWaitReason: String? = null,
     ) {
         val events: List<ProtocolEvent> = java.util.List.copyOf(events)
         val parseDiagnostics: List<ParseDiagnostic> = java.util.List.copyOf(parseDiagnostics)

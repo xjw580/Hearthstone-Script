@@ -100,7 +100,7 @@ class DiskMatchContinuity {
                 )
             }
             Observation(GameLogSession.Frame(current, frame.events, frame.parseDiagnostics, frame.stateDiagnostics,
-                frame.decisionReady && caughtUp, combined, frame.mulliganWaitReason), resolved)
+                frame.decisionReady && caughtUp, combined), resolved)
         }
         if (caughtUp && result.frame.snapshot.syncStatus in setOf(SyncStatusEnum.SYNCHRONIZED, SyncStatusEnum.ENDED)) latest = result
         return result
