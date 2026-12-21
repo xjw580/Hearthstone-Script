@@ -7,6 +7,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.Group?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
 <?import javafx.scene.text.*?>
 <?import javafx.util.Duration?>
 <?import java.lang.Double?>
@@ -171,6 +172,20 @@
                                          prefWidth="${titledPaneControl.width}" visible="false" managed="false"/>
                         </VBox>
 
+                        <Button styleClass="android-promo" maxWidth="Infinity" prefHeight="52" minHeight="52"
+                                accessibleText="了解炉石脚本安卓端" onAction="#openAndroidPromotion">
+                            <graphic>
+                                <HBox alignment="CENTER" spacing="8">
+                                    <SVGPath fill="#14835B" fillRule="EVEN_ODD"
+                                             content="M4 0 H15 Q19 0 19 4 V26 Q19 30 15 30 H4 Q0 30 0 26 V4 Q0 0 4 0 Z M2 4 H17 V24 H2 Z M7 26 H12 V28 H7 Z"/>
+                                    <VBox alignment="CENTER_LEFT">
+                                        <Label text="安卓端已上线" styleClass="promo-title"/>
+                                        <Label text="手机也能自动打炉石" styleClass="promo-caption"/>
+                                    </VBox>
+                                    <SVGPath stroke="#14835B" strokeWidth="2" fill="transparent" content="M0 0 L5 5 L0 10"/>
+                                </HBox>
+                            </graphic>
+                        </Button>
                         <HBox alignment="CENTER">
                             <Button onAction="#openSettings" text="设置" styleClass="btn-ui, btn-ui-small">
                                 <graphic>

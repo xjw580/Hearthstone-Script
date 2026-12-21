@@ -89,6 +89,9 @@ tasks.processResources {
         include("favicon.png", "payment-code.jpg", "channel.jpg")
         into("resources/img")
     }
+    from(publicRoot.file("static/android-channel.jpg")) {
+        into("fxml")
+    }
     from(publicRoot.file("doc/releases/${project.version}.md")) {
         rename { "release-notes.md" }
     }

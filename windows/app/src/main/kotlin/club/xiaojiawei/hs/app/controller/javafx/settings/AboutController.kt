@@ -64,6 +64,11 @@ class AboutController : Initializable {
     }
 
     @FXML
+    private fun openAndroidPromotion() {
+        WindowUtil.showStage(WindowEnum.ANDROID_PROMOTION, rootPane.scene.window)
+    }
+
+    @FXML
     private fun unlockDeveloperOptions(event: MouseEvent) {
         if (event.button != MouseButton.PRIMARY ||
             ConfigEnum.DEVELOPER_OPTIONS_UNLOCKED_VERSION.getString() == BuildInfo.VERSION

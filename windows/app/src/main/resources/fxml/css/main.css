@@ -1,3 +1,22 @@
+.android-promo {
+    -fx-background-color: #e4f7ee;
+    -fx-background-radius: 9;
+    -fx-padding: 4;
+    -fx-cursor: hand;
+}
+.android-promo:hover, .android-promo:focused {
+    -fx-background-color: #c9efdf;
+}
+.android-promo .promo-title {
+    -fx-text-fill: #096346;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+.android-promo .promo-caption {
+    -fx-text-fill: #326653;
+    -fx-font-size: 12px;
+}
+
 .copyLog{
     -fx-fill: #1982fd;
     -fx-text-fill: #1982fd;

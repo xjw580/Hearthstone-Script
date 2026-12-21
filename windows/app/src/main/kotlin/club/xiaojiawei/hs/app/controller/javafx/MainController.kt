@@ -419,6 +419,11 @@ class MainController : MainView() {
     }
 
     @FXML
+    private fun openAndroidPromotion() {
+        WindowUtil.showStage(WindowEnum.ANDROID_PROMOTION, rootPane.scene.window)
+    }
+
+    @FXML
     private fun openSettings() {
         WindowUtil.showStage(WindowEnum.SETTINGS, rootPane.scene.window)
     }

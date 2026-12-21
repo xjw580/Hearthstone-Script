@@ -71,13 +71,19 @@ enum class WindowEnum(
     ABOUT(
         "settings/about.fxml", "关于", alwaysOnTop = true
     ),
+    ANDROID_PROMOTION(
+        "androidPromotion.fxml",
+        formatTitle("安卓端"),
+        alwaysOnTop = true,
+        cache = false
+    ),
     MAIN(
         "main.fxml",
         PROGRAM_NAME,
         215.0,
-        590.0,
+        652.0,
         SCREEN_WIDTH - 210.0,
-        (SCREEN_HEIGHT - 590.0) / 2,
+        (SCREEN_HEIGHT - 652.0) / 2,
         alwaysOnTop = true,
     ),
     GAME_FRAME("gameFrame.fxml", title = formatTitle("游戏画面"), cache = false, alwaysOnTop = true),

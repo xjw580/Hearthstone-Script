@@ -86,6 +86,16 @@
                 </HBox>
             </VBox>
         </TitledPane>
+        <TitledPane text="安卓端"
+                    styleClass="titled-pane-ui, titled-pane-ui-big, titled-pane-ui-pure, item-titled-pane">
+            <VBox styleClass="settings-list">
+                <HBox styleClass="settings-hbox" alignment="CENTER_LEFT" spacing="12">
+                    <Label text="在安卓手机上自动对局，支持策略插件。"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="了解与购买" styleClass="btn-ui, btn-ui-small" onAction="#openAndroidPromotion"/>
+                </HBox>
+            </VBox>
+        </TitledPane>
         <TitledPane text="第三方库" expanded="false"
                     styleClass="titled-pane-ui, titled-pane-ui-big, titled-pane-ui-pure, item-titled-pane">
             <VBox styleClass="settings-list">

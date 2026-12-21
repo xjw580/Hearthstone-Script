@@ -54,7 +54,9 @@
 
 <img src="static/channel.jpg" alt="Image description" width="250">
 
-#### 安卓端现已可用，可加入频道购买使用 ↑
+#### 安卓端讨论与购买
+
+<img src="static/android-channel.jpg" alt="安卓端讨论频道二维码" width="250">
 
 
 
