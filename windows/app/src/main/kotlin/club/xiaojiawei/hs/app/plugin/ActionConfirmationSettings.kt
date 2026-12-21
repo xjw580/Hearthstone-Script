@@ -1,6 +1,6 @@
 package club.xiaojiawei.hs.app.plugin
 
-import club.xiaojiawei.hs.app.consts.DATA_DIR
+import club.xiaojiawei.hs.app.consts.LARGE_SCREEN_DIR
 import club.xiaojiawei.hs.app.enums.ConfigEnum
 import club.xiaojiawei.hs.app.utils.ConfigUtil
 import club.xiaojiawei.hs.automation.ActionConfirmationSettingsCodec
@@ -29,10 +29,10 @@ internal val ConfirmationOperationEnum.choiceBorder: BorderObjectTypeEnum?
  * @date 2026/10/28 14:48
  */
 class ActionConfirmationSettings(
-    private val directory: Path = DATA_DIR.resolve("visual-templates/large-screen/result-templates/settings"),
+    private val directory: Path = LARGE_SCREEN_DIR.resolve("result-templates/settings"),
     private val read: (ConfigEnum) -> String = ConfigUtil::getString,
 ) {
-    constructor(read: (ConfigEnum) -> String) : this(DATA_DIR.resolve("visual-templates/large-screen/result-templates/settings"), read)
+    constructor(read: (ConfigEnum) -> String) : this(LARGE_SCREEN_DIR.resolve("result-templates/settings"), read)
 
     fun resolve(operation: ConfirmationOperationEnum, explicit: ConfirmationOptions?): ConfirmationOptions =
         ActionOptions.confirmation(operation, explicit) {

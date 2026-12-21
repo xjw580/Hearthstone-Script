@@ -49,6 +49,19 @@ val KEYBOARD_DRIVE_PATH: String by lazy { Path.of(DRIVE_PATH, "keyboard.sys").to
 
 val DATA_DIR: Path by lazy { Path.of(ROOT_PATH, "data") }
 
+val LARGE_SCREEN_DIR: Path by lazy {
+    Path.of(System.getProperty("hs.largeScreenDir", DATA_DIR.resolve("visual-templates/large-screen").toString()))
+        .toAbsolutePath().normalize()
+}
+
+/**
+ * 大屏模板可独立于标定截图存放，手动选择的其他工作区自行管理截图。
+ */
+fun visualSourceRoot(directory: Path): Path {
+    val root = directory.toAbsolutePath().normalize()
+    return if (root == LARGE_SCREEN_DIR) DATA_DIR.resolve("visual-templates/large-screen") else root
+}
+
 val CARD_GROUP_DIR: Path by lazy { Path.of(DATA_DIR.toString(), "cardgroup") }
 
 

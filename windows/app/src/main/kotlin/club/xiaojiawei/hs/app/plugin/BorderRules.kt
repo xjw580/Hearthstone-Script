@@ -2,7 +2,8 @@ package club.xiaojiawei.hs.app.plugin
 
 import com.fasterxml.jackson.annotation.JsonInclude
 import club.xiaojiawei.hs.app.bean.GameRect
-import club.xiaojiawei.hs.app.consts.DATA_DIR
+import club.xiaojiawei.hs.app.consts.LARGE_SCREEN_DIR
+import club.xiaojiawei.hs.app.consts.visualSourceRoot
 import club.xiaojiawei.hs.automation.ActionSources
 import club.xiaojiawei.hs.common.geometry.BandAdjustment
 import club.xiaojiawei.hs.common.geometry.BandAdjustmentKey
@@ -24,7 +25,7 @@ import java.util.concurrent.atomic.AtomicLong
  * @author 肖嘉威
  * @date 2026/10/28 21:23
  */
-class BorderRules(val directory: Path = DATA_DIR.resolve("visual-templates/large-screen/border-rules/json")) {
+class BorderRules(val directory: Path = LARGE_SCREEN_DIR.resolve("border-rules/json")) {
     private val mapper = jacksonObjectMapper()
     private val changes = AtomicLong()
     val revision: Long get() = changes.get()
@@ -90,7 +91,7 @@ class BorderRules(val directory: Path = DATA_DIR.resolve("visual-templates/large
             throw IOException("规则格式或坐标系不匹配，请重新配置")
         val draft = mapper.treeToValue(tree, BorderRuleDraft::class.java).also(::validatePresent)
         return draft.copy(source = draft.source?.let {
-            directory.toAbsolutePath().resolve("../..").resolve(it).normalize().toString()
+            visualSourceRoot(directory.resolve("../..")).resolve(it).normalize().toString()
         })
     }
 

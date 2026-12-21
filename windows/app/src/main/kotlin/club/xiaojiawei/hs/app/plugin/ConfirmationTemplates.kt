@@ -10,7 +10,8 @@ import club.xiaojiawei.hs.app.bean.GameRect
 import club.xiaojiawei.hs.app.catalog.CardArtworkService
 import club.xiaojiawei.hs.app.config.actionLogMarker
 import club.xiaojiawei.hs.app.config.log
-import club.xiaojiawei.hs.app.consts.DATA_DIR
+import club.xiaojiawei.hs.app.consts.LARGE_SCREEN_DIR
+import club.xiaojiawei.hs.app.consts.visualSourceRoot
 import club.xiaojiawei.hs.app.enums.ConfigEnum
 import club.xiaojiawei.hs.app.service.AutomationBlockedException
 import club.xiaojiawei.hs.app.utils.*
@@ -44,7 +45,7 @@ import java.util.concurrent.CompletionStage
  * @date 2026/10/28 16:59
  */
 class ConfirmationTemplates(
-    val directory: Path = DATA_DIR.resolve("visual-templates/large-screen"),
+    val directory: Path = LARGE_SCREEN_DIR,
     private val cacheCardFeatures: () -> Boolean = { ConfigEnum.CACHE_CARD_FEATURES.getBoolean() },
     private val loadArtwork: (String) -> CompletionStage<ByteArray?> = CardArtworkService::load,
     internal val visualLayout: VisualLayoutEnum = VisualLayoutEnum.LARGE_SCREEN,
@@ -525,7 +526,7 @@ class ConfirmationTemplates(
         val structures = document.structureRegions.map(TemplateStructureRegion::gameRect)
         val source = document.source?.let {
             if (it.isBlank()) throw IOException("模板样本来源必须为图片路径")
-            directory.toAbsolutePath().resolve(it).normalize()
+            visualSourceRoot(directory).resolve(it).normalize()
         }
         val threshold = document.threshold ?: throw IncompleteTemplateException("模板缺少数值字段：threshold")
         return Region(

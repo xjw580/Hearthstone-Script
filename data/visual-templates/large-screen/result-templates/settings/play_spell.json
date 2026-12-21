@@ -2,7 +2,7 @@
   "log" : true,
   "visual" : false,
   "sourceReadiness" : "WAIT_THEN_EXECUTE",
-  "checkTarget" : true,
+  "checkTarget" : false,
   "readinessTimeoutMillis" : 2000,
   "targetTimeoutMillis" : 4000,
   "logTimeoutMillis" : 1500,

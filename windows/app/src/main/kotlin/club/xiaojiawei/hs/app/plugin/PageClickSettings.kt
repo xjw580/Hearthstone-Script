@@ -3,7 +3,7 @@ package club.xiaojiawei.hs.app.plugin
 import club.xiaojiawei.hs.app.bean.CommentedGameRect
 import club.xiaojiawei.hs.app.bean.GameRect
 import club.xiaojiawei.hs.app.config.log
-import club.xiaojiawei.hs.app.consts.DATA_DIR
+import club.xiaojiawei.hs.app.consts.LARGE_SCREEN_DIR
 import club.xiaojiawei.hs.app.enums.ConfigEnum
 import club.xiaojiawei.hs.common.geometry.*
 import club.xiaojiawei.hs.runtime.visual.PageControls
@@ -16,7 +16,7 @@ import java.nio.file.Path
  * @author 肖嘉威
  * @date 2026/10/28 21:39
  */
-class PageClickSettings(val directory: Path = DATA_DIR.resolve("visual-templates/large-screen/page-controls")) {
+class PageClickSettings(val directory: Path = LARGE_SCREEN_DIR.resolve("page-controls")) {
     private val coordinatesLog = VisualConfirmationLog(ConfigEnum.LOG_PAGE_CONTROL_COORDINATES)
     private val invalidControls = mutableMapOf<Path, Set<String>>()
 
