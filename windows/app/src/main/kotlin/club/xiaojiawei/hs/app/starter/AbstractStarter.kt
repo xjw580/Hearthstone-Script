@@ -4,9 +4,11 @@ import club.xiaojiawei.hs.app.auth.AuthErrorCodeEnum
 import club.xiaojiawei.hs.app.auth.AuthException
 import club.xiaojiawei.hs.app.config.EXTRA_THREAD_POOL
 import club.xiaojiawei.hs.app.config.log
+import club.xiaojiawei.hs.app.enums.GameStartupModeEnum
 import club.xiaojiawei.hs.app.interfaces.closer.ScheduledCloser
 import club.xiaojiawei.hs.app.service.AutomationTask
 import club.xiaojiawei.hs.app.service.WorkAccountCoordinator
+import club.xiaojiawei.hs.app.utils.ConfigExUtil
 import club.xiaojiawei.hs.app.utils.SystemUtil
 import java.util.concurrent.ScheduledFuture
 
@@ -25,14 +27,15 @@ abstract class AbstractStarter : ScheduledCloser {
     private var activeTask: StarterTask? = null
     private var scheduledFuture: ScheduledFuture<*>? = null
 
-    fun start() = start(null) { true }
+    fun start() = start(null, ConfigExUtil.getGameStartupMode()) { true }
 
-    internal fun start(attempt: Long) = start(attempt, WorkAccountCoordinator.task(attempt).isCurrent)
+    internal fun start(attempt: Long) =
+        start(attempt, ConfigExUtil.getGameStartupMode(), WorkAccountCoordinator.task(attempt).isCurrent)
 
-    private fun start(attempt: Long?, canStart: () -> Boolean) {
+    private fun start(attempt: Long?, startupMode: GameStartupModeEnum, canStart: () -> Boolean) {
         val task = synchronized(this) {
             if (!canStart()) return
-            StarterTask(attempt).also {
+            StarterTask(attempt, startupMode).also {
                 activeTask = it
                 cancelScheduled()
             }
@@ -62,7 +65,11 @@ abstract class AbstractStarter : ScheduledCloser {
 
     protected abstract fun execStart(task: StarterTask)
 
-    protected inner class StarterTask internal constructor(val attempt: Long?) {
+    protected inner class StarterTask internal constructor(
+        val attempt: Long?,
+        val startupMode: GameStartupModeEnum,
+    ) {
+        val startWithoutBattleNet = startupMode == GameStartupModeEnum.WITHOUT_BATTLE_NET
         val ownsNode: Boolean get() = activeTask === this
         val execution = if (attempt != null) WorkAccountCoordinator.task(attempt) { ownsNode }
         else AutomationTask({ ownsNode }, ::reportFailure)
@@ -85,7 +92,13 @@ abstract class AbstractStarter : ScheduledCloser {
                 if (advancing || !execution.isCurrent()) return
                 advancing = true
                 cancelScheduled()
-                if (starter != null) EXTRA_THREAD_POOL.execute { starter.start(attempt, execution.isCurrent) }
+                if (starter != null) EXTRA_THREAD_POOL.execute {
+                    starter.start(
+                        attempt,
+                        startupMode,
+                        execution.isCurrent
+                    )
+                }
             }
         }
 

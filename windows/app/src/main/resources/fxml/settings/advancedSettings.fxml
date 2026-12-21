@@ -119,7 +119,7 @@
                     </Label>
                 </SettingHBox>
                 <SettingHBox name="游戏启动方式偏好" tabWindow="ADVANCED_SETTINGS" group="行为">
-                    <ConfigComboBox fx:id="gameStartupModeComboBox" config="GAME_STARTUP_MODE"
+                    <ConfigComboBox fx:id="gameStartupModeComboBox" config="GAME_STARTUP_PREFERENCE"
                                     styleClass="combo-box-ui, combo-box-ui-small, combo-box-ui-normal"/>
                 </SettingHBox>
                 <SettingHBox name="避免以管理员权限启动游戏" tabWindow="ADVANCED_SETTINGS" group="行为">

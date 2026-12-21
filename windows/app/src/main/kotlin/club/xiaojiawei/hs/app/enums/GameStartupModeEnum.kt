@@ -20,18 +20,11 @@ import java.io.IOException
  * @author 肖嘉威
  * @date 2025/10/7 15:48
  */
-enum class GameStartupModeEnum(val label: String, override val comment: String, val exec: () -> Unit) : Comment {
-
-//    GAME_ARG(
-//        GAME_CN_NAME,
-//        "通过向${GAME_CN_NAME}传递参数的方式启动",
-//        {
-//            Path(ConfigEnum.GAME_PATH.getString(), GAME_PROGRAM_NAME).let {
-//                it.exists().ifTrue {
-//                    CMDUtil.directExec(it.toString(), "-launch", "-uid", "hs_beta")
-//                }
-//            }
-//        }),
+enum class GameStartupModeEnum(
+    val label: String,
+    override val comment: String,
+    private val platformAction: (() -> Unit)? = null,
+) : Comment {
 
     UI_AUTOMATION_INVOKE(
         "UIAutomation",
@@ -77,7 +70,18 @@ enum class GameStartupModeEnum(val label: String, override val comment: String, 
                 MouseControlModeEnum.MESSAGE.code,
             )
         }),
-    ;
+    WITHOUT_BATTLE_NET(
+        "无战网启动",
+        "不通过战网启动炉石。未选择账号配置时由游戏自行登录。游戏更新仍需通过战网完成。",
+    );
+
+    fun secondaryPlatformMode(): GameStartupModeEnum = when (this) {
+        UI_AUTOMATION_INVOKE -> MESSAGE_INVOKE
+        MESSAGE_INVOKE -> UI_AUTOMATION_INVOKE
+        WITHOUT_BATTLE_NET -> error("无战网启动不使用战网客户端")
+    }
+
+    fun launchViaPlatform() = checkNotNull(platformAction).invoke()
 
     override fun toString(): String = label
 }

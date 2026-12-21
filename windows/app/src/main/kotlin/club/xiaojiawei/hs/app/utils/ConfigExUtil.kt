@@ -191,16 +191,8 @@ object ConfigExUtil {
         ConfigUtil.putString(ConfigEnum.WORK_TIME_SETTING, objectMapper.writeValueAsString(workRuleSetting))
     }
 
-    fun getGameStartupMode(): MutableList<GameStartupModeEnum> {
-        return ConfigUtil.getArray(
-            ConfigEnum.GAME_STARTUP_MODE,
-            GameStartupModeEnum::class.java,
-        ) ?: GameStartupModeEnum.entries.toMutableList()
-    }
-
-    fun storeGameStartupMode(gameStartupModeEnums: List<GameStartupModeEnum>) {
-        ConfigUtil.putString(ConfigEnum.GAME_STARTUP_MODE, objectMapper.writeValueAsString(gameStartupModeEnums))
-    }
+    fun getGameStartupMode(): GameStartupModeEnum =
+        GameStartupModeEnum.valueOf(ConfigUtil.getString(ConfigEnum.GAME_STARTUP_PREFERENCE))
 
     fun getSoftProtectedMode(): SoftProtectedModeEnum {
         return ConfigUtil.getObject(

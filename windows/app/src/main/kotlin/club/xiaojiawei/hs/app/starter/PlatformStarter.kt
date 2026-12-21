@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit
 class PlatformStarter : AbstractStarter() {
 
     override fun execStart(task: StarterTask) {
-        if (ConfigEnum.START_WITHOUT_BATTLE_NET.getBoolean()) {
+        if (task.startWithoutBattleNet) {
             task.next()
             return
         }

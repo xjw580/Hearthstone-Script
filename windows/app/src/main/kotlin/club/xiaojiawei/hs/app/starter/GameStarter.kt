@@ -35,7 +35,7 @@ class GameStarter : AbstractStarter() {
             next(gameHWND, task)
             return
         }
-        val startWithoutBattleNet = ConfigEnum.START_WITHOUT_BATTLE_NET.getBoolean()
+        val startWithoutBattleNet = task.startWithoutBattleNet
         val webTokenWritten = startWithoutBattleNet && launchWithoutBattleNet()
         var startTime = System.currentTimeMillis()
         var firstLogLaunch = true
@@ -78,19 +78,19 @@ class GameStarter : AbstractStarter() {
                                 break
                             }
                             if (diffTime > 10_000) {
-                                val startupModeEnum = ConfigExUtil.getGameStartupMode().last()
+                                val startupModeEnum = task.startupMode.secondaryPlatformMode()
                                 if (firstLogSecondaryLaunch) {
                                     firstLogSecondaryLaunch = false
                                     log.info { "以${startupModeEnum.name}方式启动${GAME_CN_NAME}" }
                                 }
-                                startupModeEnum.exec()
+                                startupModeEnum.launchViaPlatform()
                             } else {
-                                val startupModeEnum = ConfigExUtil.getGameStartupMode().first()
+                                val startupModeEnum = task.startupMode
                                 if (firstLogLaunch) {
                                     firstLogLaunch = false
                                     log.info { "以${startupModeEnum.name}方式启动${GAME_CN_NAME}" }
                                 }
-                                startupModeEnum.exec()
+                                startupModeEnum.launchViaPlatform()
                             }
                             Thread.sleep(500)
                         }
@@ -117,11 +117,11 @@ class GameStarter : AbstractStarter() {
                 log.info { GAME_CN_NAME + "正在运行" }
             }
             if (!task.execution.isCurrent()) return@go
-            if (!ConfigEnum.START_WITHOUT_BATTLE_NET.getBoolean() &&
+            if (!task.startWithoutBattleNet &&
                 ConfigEnum.CLOSE_PLATFORM_AFTER_START_GAME.getBoolean()
             ) {
                 GameUtil.killPlatform()
-            } else if (!ConfigEnum.START_WITHOUT_BATTLE_NET.getBoolean() &&
+            } else if (!task.startWithoutBattleNet &&
                 ConfigEnum.BOTTOM_PLACEMENT_PLATFORM_AFTER_START_GAME.getBoolean()
             ) {
 //        将战网窗口置底

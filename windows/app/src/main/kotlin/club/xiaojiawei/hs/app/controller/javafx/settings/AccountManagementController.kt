@@ -83,10 +83,6 @@ class AccountManagementController : AccountManagementView(), Initializable, Stag
     override fun initialize(url: URL?, resourceBundle: ResourceBundle?) {
         val saved = BattleNetAuthService.settings()
         profileRoot.text = saved.profileRoot.ifBlank { LoginSettings().profileRoot }
-        startWithoutBattleNet.status = ConfigUtil.getBoolean(ConfigEnum.START_WITHOUT_BATTLE_NET)
-        startWithoutBattleNet.statusProperty().addListener { _, _, enabled ->
-            ConfigUtil.putBoolean(ConfigEnum.START_WITHOUT_BATTLE_NET, enabled)
-        }
         profiles.setCellFactory {
             object : ListCell<LoginProfileInfo>() {
 

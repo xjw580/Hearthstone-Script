@@ -398,19 +398,10 @@ enum class ConfigEnum(
     /**
      * 游戏启动方式
      */
-    GAME_STARTUP_MODE(
+    GAME_STARTUP_PREFERENCE(
         group = BEHAVIOR_CONFIG_GROUP,
-        defaultValueInitializer = {
-            objectMapper.writeValueAsString(GameStartupModeEnum.entries.toTypedArray())
-        },
+        defaultValueInitializer = { GameStartupModeEnum.UI_AUTOMATION_INVOKE.name },
         optionsInitializer = { GameStartupModeEnum.entries },
-        optionParser = {
-            runCatching { objectMapper.readValue(it, Array<GameStartupModeEnum>::class.java).firstOrNull() }
-                .getOrNull() ?: GameStartupModeEnum.entries.first()
-        },
-        optionSerializer = { selected ->
-            objectMapper.writeValueAsString(GameStartupModeEnum.entries.sortedBy { if (it == selected) 0 else 1 })
-        },
     ),
 
     /**
@@ -639,14 +630,6 @@ enum class ConfigEnum(
     BATTLE_NET_LOGIN(
         group = OTHER_CONFIG_GROUP,
         defaultValueInitializer = { "{}" },
-    ),
-
-    /**
-     * 不启动战网客户端，直接启动游戏
-     */
-    START_WITHOUT_BATTLE_NET(
-        group = BEHAVIOR_CONFIG_GROUP,
-        defaultValueInitializer = { FALSE_STR },
     ),
 
     /**

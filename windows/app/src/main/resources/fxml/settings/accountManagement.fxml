@@ -3,7 +3,6 @@
 <?import club.xiaojiawei.controls.ico.*?>
 <?import club.xiaojiawei.controls.NotificationManager?>
 <?import club.xiaojiawei.controls.ProgressModal?>
-<?import club.xiaojiawei.controls.Switch?>
 <?import club.xiaojiawei.hs.app.component.TipNode?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
@@ -22,12 +21,6 @@
                     </graphic>
                 </Button>
             </HBox>
-            <HBox alignment="CENTER_LEFT" spacing="8">
-                <Label text="无战网启动"/>
-                <TipNode text="启用后直接启动炉石，不启动战网客户端；已选账号配置将通过官方认证服务换取一次性登录令牌。游戏更新仍需通过战网完成。"/>
-                <Region HBox.hgrow="ALWAYS"/>
-                <Switch fx:id="startWithoutBattleNet"/>
-            </HBox>
             <FlowPane fx:id="loginActions" hgap="8" vgap="8">
                 <Label fx:id="waiting" text="等待网页登录" styleClass="login-state"/>
                 <Button fx:id="complete" text="完成登录"
@@ -37,7 +30,7 @@
             </FlowPane>
             <HBox alignment="CENTER_LEFT" spacing="8">
                 <Label text="账号配置"/>
-                <TipNode text="使用账号配置登录，需要战网注入。"/>
+                <TipNode text="通过战网启动时，使用账号配置登录需要战网注入。"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Button fx:id="importBtn" text="导入" styleClass="btn-ui, btn-ui-small" onAction="#importProfile">
                     <graphic>
