@@ -14,14 +14,23 @@ import kotlin.math.min
 internal object RadicalPlanner {
     data class HandPlan(val score: Double = 0.0, val cards: List<EntitySnapshot> = emptyList())
 
-    fun hand(cards: List<EntitySnapshot>, mana: Int, slots: Int, settings: RadicalSettings, magnetic: Set<EntityId> = emptySet()): HandPlan {
+    fun hand(
+        cards: List<EntitySnapshot>,
+        mana: Int,
+        slots: Int,
+        settings: RadicalSettings,
+        magnetic: Set<EntityId> = emptySet(),
+        alternativeCost: Set<EntityId> = emptySet(),
+    ): HandPlan {
         val plans = linkedMapOf((0 to 0) to HandPlan())
         for (card in cards.filterNot { it.isCoin }) {
+            // alternativeCost 中的牌已由客户端授权以残骸、生命等替代资源支付，不占法力预算。
+            val manaCost = if (card.id in alternativeCost) 0 else card.cost
             val space = if (card.id !in magnetic && card.cardType in setOf(CardTypeEnum.MINION, CardTypeEnum.LOCATION)) 1 else 0
             for ((used, plan) in plans.toList()) {
-                val next = used.first + card.cost to used.second + space
+                val next = used.first + manaCost to used.second + space
                 if (next.first > mana || next.second > slots) continue
-                val score = plan.score + card.cost + settings.weight(card)
+                val score = plan.score + manaCost + settings.weight(card)
                 if (score > (plans[next]?.score ?: Double.NEGATIVE_INFINITY))
                     plans[next] = HandPlan(score, plan.cards + card)
             }
