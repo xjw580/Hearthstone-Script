@@ -64,7 +64,9 @@ class BasicStrategySession(
         val mana = context.me.availableResources
         val slots = ((context.me.maxSlotsPerPlayerOverride.takeIf { it > 0 } ?: 7) - context.me.board.size).coerceAtLeast(0)
         val magnetic = plays.filter { it.magneticTargetEntityId != null }.map { it.entityId }.toSet()
-        val plan = RadicalPlanner.hand(playable, mana, slots, settings, magnetic)
+        // 客户端已授权出牌的标价高于可用法力时，实际以残骸、生命等替代资源支付。
+        val alternativeCost = plays.map { it.entityId }.filter { id -> context.entity(id)!!.cost > mana }.toSet()
+        val plan = RadicalPlanner.hand(playable, mana, slots, settings, magnetic, alternativeCost)
         val coin = playable.firstOrNull { it.isCoin }
         val withCoin = if (coin != null) {
             val unlocked = context.me.hand.filter { card ->
@@ -74,7 +76,7 @@ class BasicStrategySession(
                         (option.targets.isEmpty() || option.targets.any { it.error == "NONE" })
                 }
             }
-            RadicalPlanner.hand((playable + unlocked).distinctBy { it.id }, mana + 1, slots, settings, magnetic)
+            RadicalPlanner.hand((playable + unlocked).distinctBy { it.id }, mana + 1, slots, settings, magnetic, alternativeCost)
         } else null
         val attacks = entries.mapNotNull { it.action as? GameAction.Attack }
         val lethal = attacks.firstOrNull { context.entity(it.targetId)?.let { target ->
